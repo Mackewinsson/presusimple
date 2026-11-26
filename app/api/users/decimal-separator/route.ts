@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { requireAuth } from "@/lib/auth-middleware";
 import { dbConnect } from "@/lib/mongoose";
 import User from "@/models/User";
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
       }
       userEmail = authResult.user.email;
     } else {
-      const session = await getServerSession();
+      const session = await getServerSession(authOptions);
       if (!session?.user?.email) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
@@ -64,7 +65,7 @@ export async function PUT(request: NextRequest) {
       }
       userEmail = authResult.user.email;
     } else {
-      const session = await getServerSession();
+      const session = await getServerSession(authOptions);
       if (!session?.user?.email) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }

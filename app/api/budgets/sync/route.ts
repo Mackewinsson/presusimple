@@ -2,32 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongoose";
 import Budget from "@/models/Budget";
 import Category from "@/models/Category";
+import User from "@/models/User";
 import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getServerSession(authOptions);
     if (!session?.user?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     await dbConnect();
 
-    // Get the user ID
-    const userRes = await fetch(
-      `${request.nextUrl.origin}/api/users?email=${encodeURIComponent(
-        session.user.email
-      )}`
-    );
-    if (!userRes.ok) {
+    // Get the user ID directly from the database
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-    const users = await userRes.json();
-    const userId = users[0]?._id;
-
-    if (!userId) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
+    const userId = user._id;
 
     // Get the current budget for the user
     const budget = await Budget.findOne({ user: userId });

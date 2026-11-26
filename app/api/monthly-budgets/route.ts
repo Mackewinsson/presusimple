@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongoose";
 import MonthlyBudget from "@/models/MonthlyBudget";
+import User from "@/models/User";
 import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { buildExactNameRegex } from "@/lib/utils/normalizeName";
 
 const DUPLICATE_MONTHLY_BUDGET_NAME_ERROR =
@@ -86,7 +88,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     await dbConnect();
-    const session = await getServerSession();
+    const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -104,21 +106,12 @@ export async function POST(request: NextRequest) {
       expenses,
     } = body;
 
-    // Get the user ID
-    const userRes = await fetch(
-      `${request.nextUrl.origin}/api/users?email=${encodeURIComponent(
-        session.user.email
-      )}`
-    );
-    if (!userRes.ok) {
+    // Get the user ID directly from the database
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-    const users = await userRes.json();
-    const userId = users[0]?._id;
-
-    if (!userId) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
+    const userId = user._id;
 
     const trimmedName = name?.trim();
     if (!trimmedName) {
