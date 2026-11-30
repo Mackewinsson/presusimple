@@ -80,10 +80,10 @@ export function QuickPresetChips({ categories, onSelectPreset }: QuickPresetChip
   return (
     <div className="space-y-2 py-1">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium">
-        <Sparkles className="h-3.5 w-3.5 text-accent-foreground/80" />
+        <Sparkles className="h-3.5 w-3.5 text-success shrink-0" />
         <span>{t("quickPresets")}</span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {PRESETS.map((preset) => {
           const IconComponent = preset.icon;
           return (
@@ -93,11 +93,11 @@ export function QuickPresetChips({ categories, onSelectPreset }: QuickPresetChip
               variant="outline"
               size="sm"
               onClick={() => handleChipClick(preset)}
-              className="h-8 gap-1.5 text-xs rounded-full border-border/70 hover:bg-accent hover:text-accent-foreground transition-all duration-150"
+              className="h-9 shrink-0 touch-manipulation gap-1.5 rounded-full border-border/70 px-3 text-xs transition-all duration-150 active:scale-[0.97] hover:bg-accent hover:text-accent-foreground sm:h-8"
             >
-              <IconComponent className="h-3.5 w-3.5" />
+              <IconComponent className="h-3.5 w-3.5 shrink-0" />
               <span>{t(preset.labelKey as any) || preset.defaultDescription}</span>
-              <span className="text-[10px] opacity-75 font-mono">
+              <span className="text-[11px] opacity-75 font-mono tabular-nums">
                 {formatMoney(preset.defaultAmount)}
               </span>
             </Button>

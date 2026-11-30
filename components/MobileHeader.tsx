@@ -84,18 +84,18 @@ export default function MobileHeader({
       "pt-[env(safe-area-inset-top)]",
       className
     )}>
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           {shouldShowBackButton() && (
             <Link
               href={getBackHref()}
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-muted hover:bg-muted/80 transition-colors"
+              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all active:scale-95 hover:bg-muted/80"
             >
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </Link>
           )}
           {shouldShowBackButton() && (
-            <h1 className="text-lg font-semibold text-foreground">
+            <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
               {getTitle()}
             </h1>
           )}
@@ -103,19 +103,19 @@ export default function MobileHeader({
         
         {/* Centered title for main budget page */}
         {!shouldShowBackButton() && (
-          <h1 className="text-lg font-semibold text-foreground text-center flex-1">
+          <h1 className="min-w-0 flex-1 truncate text-center text-base font-semibold text-foreground sm:text-lg">
             {getTitle()}
           </h1>
         )}
         
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {pathname === budgetBase && <StreakWidget />}
           <PrivateModeToggle />
           {/* Home button for quick access to main budget page */}
           {pathname !== budgetBase && !pathname.startsWith(budgetBase + "/") && (
             <Link
               href={budgetBase}
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-muted hover:bg-muted/80 transition-colors"
+              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all active:scale-95 hover:bg-muted/80"
             >
               <Home className="h-4 w-4 text-foreground" />
             </Link>

@@ -135,11 +135,13 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
             <Input
               id="amount"
               type="number"
+              inputMode="decimal"
               placeholder="0.00"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               min="0"
               step="0.01"
+              className="h-11 text-base sm:h-10 sm:text-sm"
               required
             />
           </div>
@@ -151,7 +153,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
             value={type}
             onValueChange={(value: TransactionType) => setType(value)}
           >
-            <SelectTrigger>
+            <SelectTrigger className="h-11 sm:h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -190,6 +192,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
           placeholder={t('whatWasThisFor')}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          className="h-11 text-base sm:h-10 sm:text-sm"
           required
         />
       </div>
@@ -198,7 +201,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
         <div className="space-y-2 min-w-0">
           <Label htmlFor="category">{t('category')}</Label>
           <Select value={categoryId} onValueChange={setCategoryId}>
-            <SelectTrigger>
+            <SelectTrigger className="h-11 sm:h-10">
               <SelectValue placeholder={t('selectACategory')} />
             </SelectTrigger>
             <SelectContent>
@@ -222,7 +225,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
             value={date}
             onChange={(e) => setDate(e.target.value)}
             required
-            className="min-w-0 max-w-full [&::-webkit-calendar-picker-indicator]:opacity-100"
+            className="h-11 min-w-0 max-w-full text-base sm:h-10 sm:text-sm [&::-webkit-calendar-picker-indicator]:opacity-100"
           />
         </div>
       </div>
@@ -231,7 +234,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
         type="submit"
         variant="default"
         size="lg"
-        className="w-full font-semibold shadow-md hover:shadow-lg transition-shadow accent-fill hover:bg-accent/90"
+        className="min-h-[46px] w-full touch-manipulation rounded-xl font-semibold shadow-md transition-all active:scale-[0.98] hover:shadow-lg accent-fill hover:bg-accent/90 sm:rounded-md"
         disabled={createExpenseMutation.isPending}
       >
         {createExpenseMutation.isPending ? (

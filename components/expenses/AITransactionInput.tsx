@@ -349,7 +349,7 @@ const TransactionPreview = ({ transactions, transcript, availableBudget, availab
                 <div className="text-sm text-muted-foreground space-y-2">
                   <span className="block">{t('category')}:</span>
                   <Select value={currentCategory} onValueChange={(value) => handleCategoryChange(index, value)}>
-                    <SelectTrigger className="w-full h-9 text-sm">
+                    <SelectTrigger className="w-full h-11 text-sm sm:h-9">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -421,11 +421,11 @@ const TransactionPreview = ({ transactions, transcript, availableBudget, availab
         <Button
           onClick={handleConfirm}
           disabled={isSaving || hasInsufficientBudget || reviewTransactions.length === 0}
-          className={`w-full sm:flex-1 ${
+          className={`min-h-[44px] w-full touch-manipulation active:scale-[0.98] sm:min-h-[40px] sm:flex-1 ${
             hasInsufficientBudget 
               ? "bg-destructive text-destructive-foreground opacity-50 cursor-not-allowed" 
               : "accent-fill hover:bg-accent/90 font-semibold shadow-lg hover:shadow-xl"
-          } transition-colors border-0`}
+          } transition-all border-0`}
         >
           {isSaving ? t("savingEllipsis") : `${t("saveTransactionsButton")}${newCategoriesToCreate.length > 0 ? ` ${t("andCreateCategories")} (${newCategoriesToCreate.length})` : ''}`}
         </Button>
@@ -433,7 +433,7 @@ const TransactionPreview = ({ transactions, transcript, availableBudget, availab
           variant="outline"
           onClick={onCancel}
           disabled={isSaving}
-          className="w-full sm:w-auto bg-secondary text-secondary-foreground border-0 hover:bg-secondary/80 transition-colors"
+          className="min-h-[44px] w-full touch-manipulation active:scale-[0.98] sm:min-h-[40px] sm:w-auto bg-secondary text-secondary-foreground border-0 hover:bg-secondary/80 transition-all"
         >
           {t('cancel')}
         </Button>
@@ -1124,31 +1124,37 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
 
           {imageBase64 && (
             <div className="relative w-full border-b border-border/30 bg-muted/30 p-3">
-              <div className="flex items-center gap-3">
-                <div className="group/img relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border border-border/50 shadow-sm">
-                  <img
-                    src={imageBase64}
-                    alt="Receipt preview"
-                    className="h-full w-full object-cover"
-                  />
-                  <button
-                    onClick={removeImage}
-                    className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white opacity-0 transition-opacity hover:bg-destructive group-hover/img:opacity-100"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border/50 shadow-sm sm:h-16 sm:w-16">
+                    <img
+                      src={imageBase64}
+                      alt="Receipt preview"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 text-sm text-muted-foreground">
+                    <p className="truncate font-medium text-foreground">
+                      {imageFile?.name || t("pastedImage")}
+                    </p>
+                    <p className="text-xs">{t("readyForAI")}</p>
+                  </div>
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  <p className="font-medium text-foreground">
-                    {imageFile?.name || t("pastedImage")}
-                  </p>
-                  <p className="text-xs">{t("readyForAI")}</p>
-                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={removeImage}
+                  className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-destructive sm:min-h-[36px] sm:min-w-[36px]"
+                  aria-label="Remove image"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           )}
 
-          <div className="px-4 pt-3 pb-1 border-b border-border/20">
+          <div className="px-3 pt-2.5 pb-1.5 border-b border-border/20 sm:px-4 sm:pt-3 sm:pb-1">
             <QuickPresetChips
               categories={categories || []}
               onSelectPreset={(preset) => {
@@ -1157,7 +1163,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             />
           </div>
 
-          <div className="flex items-center gap-3 px-4 py-3">
+          <div className="flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
             <Sparkles
               className={`h-5 w-5 flex-shrink-0 text-success ${
                 isParsing ? "animate-spin ai-gradient-text" : ""
@@ -1178,11 +1184,23 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               rows={1}
               style={{ fieldSizing: "content" } as React.CSSProperties}
             />
+            {description && !isParsing && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setDescription("")}
+                className="min-h-[40px] min-w-[40px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[34px] sm:min-w-[34px]"
+                aria-label="Clear description"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
           </div>
 
           {!isRecording && (
-            <div className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
-              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap sm:gap-1.5">
+            <div className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-1 sm:items-center sm:gap-1.5">
                 <input
                   type="file"
                   accept="image/jpeg, image/png, image/webp"
@@ -1192,25 +1210,25 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                 />
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon"
+                  variant="outline"
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[44px] min-w-[44px] flex-shrink-0 touch-manipulation rounded-full text-muted-foreground transition-colors hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
+                  className="min-h-[44px] w-full touch-manipulation gap-1.5 rounded-xl border-border/70 bg-background/60 px-3 text-xs font-medium text-foreground transition-all active:scale-[0.98] hover:bg-muted sm:min-h-[36px] sm:w-auto sm:rounded-full sm:border-transparent sm:bg-transparent sm:px-2.5 sm:text-muted-foreground sm:hover:text-foreground"
                   disabled={isParsing}
                   title={t("uploadReceiptImage")}
                   aria-label={t("uploadReceiptImage")}
                 >
-                  <ImageIcon className="h-5 w-5" />
+                  <ImageIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                  <span className="sm:hidden">{t("photoShort")}</span>
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleToggleRecording}
                   className={cn(
-                    "min-h-[44px] shrink-0 touch-manipulation gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors sm:min-h-[36px]",
+                    "min-h-[44px] w-full touch-manipulation gap-1.5 rounded-xl px-3 text-xs font-medium transition-all active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:rounded-full sm:px-3.5",
                     canUseVoiceInput
-                      ? "border-border/70 text-foreground hover:bg-accent hover:text-accent-foreground"
-                      : "border-border/60 text-muted-foreground hover:text-foreground"
+                      ? "border-border/70 bg-background/60 text-foreground hover:bg-accent hover:text-accent-foreground sm:bg-transparent"
+                      : "border-border/60 bg-background/40 text-muted-foreground hover:text-foreground sm:bg-transparent"
                   )}
                   disabled={isParsing || (canUseVoiceInput && (isLoadingCategories || categories?.length === 0))}
                   title={
@@ -1230,18 +1248,6 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                     <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                   )}
                 </Button>
-                {description && !isParsing && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setDescription("")}
-                    className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
-                    aria-label="Clear description"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
                 <span className="ml-1 hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
                   <Zap className="h-3 w-3" />
                   {(t as (key: string) => string)("pressEnterMagic")}
@@ -1256,7 +1262,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   isLoadingCategories ||
                   categories?.length === 0
                 }
-                className={`min-h-[44px] w-full shrink-0 touch-manipulation rounded-lg px-4 transition-all duration-300 sm:min-h-[36px] sm:w-auto sm:px-5 ${
+                className={`min-h-[46px] w-full shrink-0 touch-manipulation rounded-xl px-4 transition-all duration-200 active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:rounded-lg sm:px-5 ${
                   !hasAnyInput
                     ? "bg-secondary text-secondary-foreground"
                     : "accent-fill shadow-sm hover:bg-accent/90 hover:shadow-md"
