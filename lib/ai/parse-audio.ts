@@ -1,11 +1,15 @@
 const AUDIO_DATA_URL_PATTERN =
-  /^data:(audio\/[a-zA-Z0-9.+-]+)(?:;[^;,=]+=[^;,]+)*;base64,(.+)$/;
+  /^data:((?:audio|video)\/[a-zA-Z0-9.+-]+)(?:\s*;\s*[^;,=]+=[^;,]+)*\s*;base64,(.+)$/;
 
 const MIME_ALIASES: Record<string, string> = {
   "audio/x-m4a": "audio/mp4",
   "audio/m4a": "audio/mp4",
+  "video/mp4": "audio/mp4",
+  "video/webm": "audio/webm",
   "audio/mp3": "audio/mpeg",
   "audio/x-wav": "audio/wav",
+  "audio/wave": "audio/wav",
+  "audio/x-aac": "audio/aac",
 };
 
 export const SUPPORTED_AUDIO_MIME_TYPES = new Set([

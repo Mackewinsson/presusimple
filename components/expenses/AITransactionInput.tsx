@@ -1180,111 +1180,98 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-border/30 bg-muted/20 px-3 py-2.5 sm:gap-3 sm:px-4">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5">
-              <input
-                type="file"
-                accept="image/jpeg, image/png, image/webp"
-                className="hidden"
-                ref={fileInputRef}
-                onChange={handleImageUpload}
-              />
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => fileInputRef.current?.click()}
-                className="min-h-[44px] min-w-[44px] flex-shrink-0 touch-manipulation rounded-full text-muted-foreground transition-colors hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
-                disabled={isParsing || isRecording}
-                title={t("uploadReceiptImage")}
-                aria-label={t("uploadReceiptImage")}
-              >
-                <ImageIcon className="h-5 w-5" />
-              </Button>
-              <Button
-                type="button"
-                variant={isRecording ? "destructive" : "outline"}
-                onClick={handleToggleRecording}
-                className={cn(
-                  "min-h-[44px] shrink-0 touch-manipulation gap-1.5 rounded-full px-3 text-xs font-medium transition-colors sm:min-h-[36px] sm:px-3.5",
-                  isRecording
-                    ? "bg-destructive/15 text-destructive border-destructive/40 hover:bg-destructive/25"
-                    : canUseVoiceInput
-                      ? "border-border/70 text-foreground hover:bg-accent hover:text-accent-foreground"
-                      : "border-border/60 text-muted-foreground hover:text-foreground"
-                )}
-                disabled={isParsing || (canUseVoiceInput && (isLoadingCategories || categories?.length === 0))}
-                title={
-                  !canUseVoiceInput
-                    ? t("paidProRequiredVoice")
-                    : isRecording
-                      ? t("stopVoiceRecording")
-                      : t("recordVoiceExpense")
-                }
-                aria-label={
-                  !canUseVoiceInput
-                    ? t("paidProRequiredVoice")
-                    : isRecording
-                      ? t("stopVoiceRecording")
-                      : t("recordVoiceExpense")
-                }
-              >
-                {isRecording ? (
-                  <>
-                    <Square className="h-3.5 w-3.5 fill-current" />
-                    <span>{t("stopVoiceRecording")}</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="h-4 w-4 shrink-0" />
-                    <span>{t("voiceShort")}</span>
-                    {!canUseVoiceInput && (
-                      <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-                    )}
-                  </>
-                )}
-              </Button>
-              {description && !isParsing && (
+          {!isRecording && (
+            <div className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap sm:gap-1.5">
+                <input
+                  type="file"
+                  accept="image/jpeg, image/png, image/webp"
+                  className="hidden"
+                  ref={fileInputRef}
+                  onChange={handleImageUpload}
+                />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  onClick={() => setDescription("")}
-                  className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
-                  aria-label="Clear description"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="min-h-[44px] min-w-[44px] flex-shrink-0 touch-manipulation rounded-full text-muted-foreground transition-colors hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
+                  disabled={isParsing}
+                  title={t("uploadReceiptImage")}
+                  aria-label={t("uploadReceiptImage")}
                 >
-                  <X className="h-4 w-4" />
+                  <ImageIcon className="h-5 w-5" />
                 </Button>
-              )}
-              <span className="ml-1 hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
-                <Zap className="h-3 w-3" />
-                {(t as (key: string) => string)("pressEnterMagic")}
-              </span>
-            </div>
-
-            <Button
-              onClick={handleParse}
-              disabled={
-                !hasAnyInput ||
-                isParsing ||
-                isLoadingCategories ||
-                categories?.length === 0
-              }
-              className={`min-h-[44px] shrink-0 touch-manipulation rounded-lg px-4 transition-all duration-300 sm:min-h-[36px] sm:px-5 ${
-                !hasAnyInput
-                  ? "bg-secondary text-secondary-foreground"
-                  : "accent-fill shadow-sm hover:bg-accent/90 hover:shadow-md"
-              }`}
-            >
-              {isParsing ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-accent-foreground" />
-              ) : (
-                <span className="text-sm font-semibold">
-                  {t("transformWithAI")}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleToggleRecording}
+                  className={cn(
+                    "min-h-[44px] shrink-0 touch-manipulation gap-1.5 rounded-full px-3.5 text-xs font-medium transition-colors sm:min-h-[36px]",
+                    canUseVoiceInput
+                      ? "border-border/70 text-foreground hover:bg-accent hover:text-accent-foreground"
+                      : "border-border/60 text-muted-foreground hover:text-foreground"
+                  )}
+                  disabled={isParsing || (canUseVoiceInput && (isLoadingCategories || categories?.length === 0))}
+                  title={
+                    !canUseVoiceInput
+                      ? t("paidProRequiredVoice")
+                      : t("recordVoiceExpense")
+                  }
+                  aria-label={
+                    !canUseVoiceInput
+                      ? t("paidProRequiredVoice")
+                      : t("recordVoiceExpense")
+                  }
+                >
+                  <Mic className="h-4 w-4 shrink-0" />
+                  <span>{t("voiceShort")}</span>
+                  {!canUseVoiceInput && (
+                    <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  )}
+                </Button>
+                {description && !isParsing && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setDescription("")}
+                    className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
+                    aria-label="Clear description"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+                <span className="ml-1 hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+                  <Zap className="h-3 w-3" />
+                  {(t as (key: string) => string)("pressEnterMagic")}
                 </span>
-              )}
-            </Button>
-          </div>
+              </div>
+
+              <Button
+                onClick={handleParse}
+                disabled={
+                  !hasAnyInput ||
+                  isParsing ||
+                  isLoadingCategories ||
+                  categories?.length === 0
+                }
+                className={`min-h-[44px] w-full shrink-0 touch-manipulation rounded-lg px-4 transition-all duration-300 sm:min-h-[36px] sm:w-auto sm:px-5 ${
+                  !hasAnyInput
+                    ? "bg-secondary text-secondary-foreground"
+                    : "accent-fill shadow-sm hover:bg-accent/90 hover:shadow-md"
+                }`}
+              >
+                {isParsing ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-accent-foreground" />
+                ) : (
+                  <span className="text-sm font-semibold">
+                    {t("transformWithAI")}
+                  </span>
+                )}
+              </Button>
+            </div>
+          )}
 
           <div className="flex items-center justify-between gap-2 border-t border-border/20 px-4 py-2 sm:hidden">
             <span className="flex items-center gap-1 text-xs text-muted-foreground">

@@ -10,13 +10,19 @@ describe("parseAudioBase64", () => {
     });
   });
 
-  it("normalizes m4a and mp3 aliases to Gemini-compatible mime types", () => {
+  it("normalizes m4a, mp3, and Safari video/mp4 audio-only aliases", () => {
     expect(normalizeAudioMimeType("audio/x-m4a")).toBe("audio/mp4");
     expect(normalizeAudioMimeType("audio/mp3;codecs=mp3")).toBe("audio/mpeg");
+    expect(normalizeAudioMimeType("video/mp4")).toBe("audio/mp4");
 
     expect(parseAudioBase64("data:audio/x-m4a;base64,m4adata")).toEqual({
       mimeType: "audio/mp4",
       data: "m4adata",
+    });
+
+    expect(parseAudioBase64("data:video/mp4; codecs=mp4a.40.2;base64,safarimp4")).toEqual({
+      mimeType: "audio/mp4",
+      data: "safarimp4",
     });
   });
 

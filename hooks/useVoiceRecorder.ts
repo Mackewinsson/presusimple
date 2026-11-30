@@ -40,15 +40,44 @@ export function formatRecordingDuration(seconds: number): string {
 }
 
 function mapMediaError(error: unknown): VoiceRecorderErrorCode {
-  if (error instanceof DOMException) {
-    if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
-      return "permission_denied";
-    }
-    if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
-      return "not_found";
-    }
+  const name =
+    error && typeof error === "object" && "name" in error
+      ? String((error as { name?: unknown }).name)
+      : "";
+
+  if (
+    name === "NotAllowedError" ||
+    name === "PermissionDeniedError" ||
+    name === "SecurityError"
+  ) {
+    return "permission_denied";
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+    return "not_found";
   }
   return "recording_failed";
+}
+
+async function requestAudioStream(): Promise<MediaStream> {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+  } catch (error) {
+    const name =
+      error && typeof error === "object" && "name" in error
+        ? String((error as { name?: unknown }).name)
+        : "";
+    if (name === "OverconstrainedError" || name === "TypeError") {
+      return navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+    throw error;
+  }
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -178,14 +207,7 @@ export function useVoiceRecorder(maxDurationSeconds = MAX_VOICE_RECORDING_SECOND
     chunksRef.current = [];
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await requestAudioStream();
       streamRef.current = stream;
 
       const mimeType = getPreferredAudioMimeType();
@@ -244,6 +266,14 @@ export function useVoiceRecorder(maxDurationSeconds = MAX_VOICE_RECORDING_SECOND
 
         try {
           const blob = new Blob(chunks, { type: recordedMimeType });
+          if (blob.size === 0) {
+            setErrorCode("recording_failed");
+            if (stopResolverRef.current) {
+              stopResolverRef.current(null);
+              stopResolverRef.current = null;
+            }
+            return;
+          }
           const base64 = await blobToDataUrl(blob);
           const url = URL.createObjectURL(blob);
           revokeCurrentAudioUrl();
@@ -267,7 +297,7 @@ export function useVoiceRecorder(maxDurationSeconds = MAX_VOICE_RECORDING_SECOND
         }
       };
 
-      recorder.start(250);
+      recorder.start();
 
       timerRef.current = setInterval(() => {
         const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
