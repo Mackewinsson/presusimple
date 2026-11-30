@@ -28,6 +28,9 @@ export async function callGeminiTool<T>({
     const model = getClient().getGenerativeModel({
       model: getGeminiModel(),
       systemInstruction,
+      generationConfig: {
+        temperature: 0.1,
+      },
       tools: [{ functionDeclarations: [toolDeclaration] }],
       toolConfig: {
         functionCallingConfig: {

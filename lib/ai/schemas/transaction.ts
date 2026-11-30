@@ -2,10 +2,14 @@ import { FunctionDeclaration, SchemaType } from "@google/generative-ai";
 
 export const transactionFunctionDeclaration: FunctionDeclaration = {
   name: "extract_transactions",
-  description: "Extracts a list of transactions from natural language input",
+  description: "Extract transactions from text, image, or voice audio",
   parameters: {
     type: SchemaType.OBJECT,
     properties: {
+      transcript: {
+        type: SchemaType.STRING,
+        description: "Brief verbatim transcript when audio is provided",
+      },
       transactions: {
         type: SchemaType.ARRAY,
         items: {
@@ -22,8 +26,7 @@ export const transactionFunctionDeclaration: FunctionDeclaration = {
             suggestedCategories: {
               type: SchemaType.ARRAY,
               items: { type: SchemaType.STRING },
-              description:
-                "Optional: Suggested better category names if the chosen category is not ideal",
+              description: "Alternative category names only if match is weak",
             },
           },
           required: ["description", "amount", "type", "category"],
@@ -35,6 +38,7 @@ export const transactionFunctionDeclaration: FunctionDeclaration = {
 };
 
 export type ExtractTransactionsResponse = {
+  transcript?: string;
   transactions: Array<{
     description: string;
     amount: number;

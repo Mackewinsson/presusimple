@@ -9,6 +9,12 @@ export const FEATURES = {
     description: "Convert text descriptions into transactions with AI",
     plans: ["pro"]
   },
+  transactionVoiceInput: {
+    label: "Voice-to-Transaction Input",
+    description: "Dictate daily expenses by voice with AI (Paid Pro)",
+    plans: ["pro"],
+    paidOnly: true,
+  },
   exportCSV: {
     label: "CSV Export",
     description: "Export your budget data to CSV format",

@@ -15,13 +15,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Sparkles, Zap, XCircle, CheckCircle, AlertCircle, Plus, Minus, AlertTriangle, X, Camera, ImageIcon } from "lucide-react";
+import { Sparkles, Zap, XCircle, CheckCircle, AlertCircle, Plus, Minus, AlertTriangle, X, Camera, ImageIcon, Mic, Square, Volume2, Crown } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
+import { useFeatureFlags } from "@/lib/hooks/useFeatureFlags";
 import { AITransactionLoading } from "@/components/ui/ai-transaction-loading";
+import { UpgradeToProCTA } from "@/components/UpgradeToProCTA";
 import { cn } from "@/lib/utils";
 import { QuickPresetChips } from "./QuickPresetChips";
+import {
+  useVoiceRecorder,
+  formatRecordingDuration,
+  MAX_VOICE_RECORDING_SECONDS,
+  VoiceRecorderErrorCode,
+} from "@/hooks/useVoiceRecorder";
 
 interface ParsedTransaction {
   description: string;
@@ -73,6 +81,7 @@ function buildMissingCategories(
 
 interface TransactionPreviewProps {
   transactions: ParsedTransaction[];
+  transcript?: string | null;
   availableBudget: number;
   availableCategories: any[];
   onConfirm: (transactions: ParsedTransaction[], newCategoriesToCreate: CategoryBudget[]) => void;
@@ -80,7 +89,7 @@ interface TransactionPreviewProps {
   isSaving: boolean;
 }
 
-const TransactionPreview = ({ transactions, availableBudget, availableCategories, onConfirm, onCancel, isSaving }: TransactionPreviewProps) => {
+const TransactionPreview = ({ transactions, transcript, availableBudget, availableCategories, onConfirm, onCancel, isSaving }: TransactionPreviewProps) => {
   const { t } = useTranslation();
   const { formatAmount, isPrivateMode } = useFormatMoney();
   const [reviewTransactions, setReviewTransactions] = useState(transactions);
@@ -176,6 +185,16 @@ const TransactionPreview = ({ transactions, availableBudget, availableCategories
         <CheckCircle className="h-4 w-4 text-success animate-pulse" />
         <span>{t("aiFound")} {reviewTransactions.length} {t("transactionsExclamation")}</span>
       </div>
+
+      {transcript && (
+        <div className="rounded-lg border border-border/60 bg-muted/30 p-3 text-sm">
+          <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Mic className="h-3.5 w-3.5" />
+            <span>{t("voiceTranscriptLabel")}</span>
+          </div>
+          <p className="italic text-foreground">&ldquo;{transcript}&rdquo;</p>
+        </div>
+      )}
       
       {/* Budget Summary */}
       <div className="p-3 sm:p-4 border border-accent/30 rounded-lg bg-accent/10">
@@ -427,19 +446,37 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
   const { t } = useTranslation();
   const { formatAmount } = useFormatMoney();
   const [isOpen, setIsOpen] = useState(false);
+  const [showVoiceUpgradeDialog, setShowVoiceUpgradeDialog] = useState(false);
   const [description, setDescription] = useState("");
   const [parsedTransactions, setParsedTransactions] = useState<ParsedTransaction[]>([]);
+  const [transcript, setTranscript] = useState<string | null>(null);
   const [availableBudget, setAvailableBudget] = useState(0);
   const [isParsing, setIsParsing] = useState(false);
+  const [parsingMode, setParsingMode] = useState<"text" | "image" | "voice">("text");
   const [isSaving, setIsSaving] = useState(false);
   const [currentStep, setCurrentStep] = useState<"analyzing" | "parsing" | "matching" | "complete">("analyzing");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const {
+    isRecording,
+    recordingDuration,
+    audioBase64,
+    audioUrl,
+    audioDuration,
+    errorCode: voiceErrorCode,
+    startRecording,
+    stopRecording,
+    cancelRecording,
+    clearAudio,
+  } = useVoiceRecorder();
   
   const { toast } = useToast();
   const userId = useUserId();
   const queryClient = useQueryClient();
+  const { hasFeatureAccess } = useFeatureFlags();
+  const canUseVoiceInput = hasFeatureAccess("transactionVoiceInput");
 
   // Fetch categories for this budget
   const { data: categories, isLoading: isLoadingCategories, refetch: refetchCategories } = useCategoriesByBudget(budgetId);
@@ -463,16 +500,38 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
     }
   }, [budgetData]);
 
+  React.useEffect(() => {
+    if (!voiceErrorCode) return;
+
+    const messageByCode: Record<VoiceRecorderErrorCode, string> = {
+      unsupported: t("voiceNotSupported"),
+      permission_denied: t("voicePermissionDenied"),
+      not_found: t("voiceMicNotFound"),
+      recording_failed: t("voiceRecordingFailed"),
+    };
+
+    toast({
+      title: t("error"),
+      description: messageByCode[voiceErrorCode],
+      variant: "destructive",
+    });
+  }, [voiceErrorCode, t, toast]);
+
   const parseTransactions = useMutation({
-    mutationFn: async (description: string) => {
+    mutationFn: async (payload: {
+      description: string;
+      imageBase64: string | null;
+      audioBase64: string | null;
+    }) => {
       const categoryNames = (categories || []).map((cat: any) => cat.name);
       
       const response = await fetch('/api/transactions/ai-parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          description,
-          imageBase64,
+          description: payload.description,
+          imageBase64: payload.imageBase64,
+          audioBase64: payload.audioBase64,
           userId: userId?.data,
           budgetId,
           categories: categoryNames // Pass available categories
@@ -619,29 +678,11 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
   };
 
   const handleParse = async () => {
-    // Input validation
-    if (!description.trim() && !imageBase64) {
-      toast({
-        title: t("error"),
-        description: t("enterDescriptionOrImage"),
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (description.length > 500) {
       toast({
         title: t("error"),
         description: t("descriptionTooLong"),
         variant: "destructive",
-      });
-      return;
-    }
-
-    if (!imageBase64 && !/\d/.test(description)) {
-      toast({
-        title: (t as any)('missingAmount'),
-        description: (t as any)('missingAmountDesc'),
       });
       return;
     }
@@ -655,8 +696,6 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       });
       return;
     }
-
-
 
     if (!userId?.data) {
       toast({
@@ -676,29 +715,54 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       return;
     }
 
-    if (categories?.length === 0) {
+    let effectiveAudioBase64 = audioBase64;
+    if (isRecording) {
+      if (!canUseVoiceInput) {
+        cancelRecording();
+        setShowVoiceUpgradeDialog(true);
+        return;
+      }
+      const recorded = await stopRecording();
+      effectiveAudioBase64 = recorded?.base64 ?? null;
+    }
+
+    if (effectiveAudioBase64 && !canUseVoiceInput) {
+      clearAudio();
+      setShowVoiceUpgradeDialog(true);
+      return;
+    }
+
+    // Input validation
+    if (!description.trim() && !imageBase64 && !effectiveAudioBase64) {
       toast({
         title: t("error"),
-        description: t("noCategoriesSetup"),
+        description: t("enterDescriptionImageOrVoice"),
         variant: "destructive",
       });
       return;
     }
 
+    if (!imageBase64 && !effectiveAudioBase64 && !/\d/.test(description)) {
+      toast({
+        title: (t as any)('missingAmount'),
+        description: (t as any)('missingAmountDesc'),
+      });
+      return;
+    }
+
+    setParsingMode(effectiveAudioBase64 ? "voice" : imageBase64 ? "image" : "text");
     setIsParsing(true);
     setCurrentStep("analyzing");
-    
+
+    const parsingTimer = setTimeout(() => setCurrentStep("parsing"), 450);
+    const matchingTimer = setTimeout(() => setCurrentStep("matching"), 1100);
+
     try {
-      // Step 1: Analyzing (1.5 seconds)
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      setCurrentStep("parsing");
-
-      // Step 2: Parsing (2 seconds)
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      setCurrentStep("matching");
-
-      // Step 3: API call and matching (1.5 seconds)
-      const result = await parseTransactions.mutateAsync(description);
+      const result = await parseTransactions.mutateAsync({
+        description,
+        imageBase64,
+        audioBase64: effectiveAudioBase64,
+      });
 
       if (!result.transactions || result.transactions.length === 0) {
         toast({
@@ -732,10 +796,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         return;
       }
 
-      // Step 4: Complete
       setCurrentStep("complete");
-      await new Promise(resolve => setTimeout(resolve, 500));
-
+      setTranscript(typeof result.transcript === "string" && result.transcript.trim() ? result.transcript.trim() : null);
       setParsedTransactions(validTransactions);
       setIsOpen(true);
       
@@ -757,6 +819,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       }
       toast({ title: t("error"), description: errorMessage, variant: "destructive", });
     } finally {
+      clearTimeout(parsingTimer);
+      clearTimeout(matchingTimer);
       setIsParsing(false);
     }
   };
@@ -876,6 +940,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       setDescription("");
       setImageFile(null);
       setImageBase64(null);
+      clearAudio();
+      setTranscript(null);
       setParsedTransactions([]);
       setIsOpen(false);
       
@@ -917,9 +983,29 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
     setDescription("");
     setImageFile(null);
     setImageBase64(null);
+    cancelRecording();
+    clearAudio();
+    setTranscript(null);
     setParsedTransactions([]);
     setIsOpen(false);
   };
+
+  const handleToggleRecording = () => {
+    if (!canUseVoiceInput) {
+      setShowVoiceUpgradeDialog(true);
+      return;
+    }
+
+    if (isRecording) {
+      void stopRecording();
+    } else {
+      void startRecording();
+    }
+  };
+
+  const hasAnyInput = Boolean(
+    description.trim() || imageBase64 || audioBase64 || isRecording
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -930,7 +1016,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
 
   return (
     <>
-      <AITransactionLoading isProcessing={isParsing} currentStep={currentStep} />
+      <AITransactionLoading isProcessing={isParsing} currentStep={currentStep} inputMode={parsingMode} />
       
       {/* Command bar */}
       <div className="group relative mb-2 w-full transition-all duration-300">
@@ -941,6 +1027,101 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         />
 
         <div className="relative flex flex-col overflow-hidden rounded-xl border border-border/60 bg-card text-card-foreground shadow-lg">
+          {isRecording && (
+            <div className="w-full border-b border-destructive/30 bg-destructive/10 px-3 py-3 sm:px-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="relative flex h-3 w-3 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-destructive" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                      <span>{t("voiceListening")}</span>
+                      <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                        {formatRecordingDuration(recordingDuration)} / {formatRecordingDuration(MAX_VOICE_RECORDING_SECONDS)}
+                      </span>
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {t("voiceSpeakPrompt")}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+                  <Button
+                    type="button"
+                    onClick={() => void handleParse()}
+                    disabled={isParsing || isLoadingCategories || categories?.length === 0}
+                    className="accent-fill min-h-[44px] flex-1 touch-manipulation gap-1.5 px-4 font-semibold shadow-sm sm:min-h-[36px] sm:flex-initial"
+                  >
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    <span>{t("doneAndAnalyze")}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => void stopRecording()}
+                    className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation border-destructive/40 text-destructive hover:bg-destructive/10 sm:min-h-[36px] sm:min-w-[36px]"
+                    title={t("stopVoiceRecording")}
+                    aria-label={t("stopVoiceRecording")}
+                  >
+                    <Square className="h-4 w-4 fill-current" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={cancelRecording}
+                    className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation text-muted-foreground hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
+                    title={t("cancelVoiceRecording")}
+                    aria-label={t("cancelVoiceRecording")}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!isRecording && audioBase64 && (
+            <div className="relative w-full border-b border-border/30 bg-muted/30 p-3">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-accent/20 text-foreground">
+                    <Volume2 className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1 text-sm text-muted-foreground">
+                    <p className="truncate font-medium text-foreground">
+                      {t("voiceRecordingLabel")} ({formatRecordingDuration(audioDuration)})
+                    </p>
+                    <p className="text-xs">{t("readyForAI")}</p>
+                  </div>
+                </div>
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  {audioUrl && (
+                    <audio
+                      controls
+                      src={audioUrl}
+                      className="h-10 min-w-0 flex-1 sm:h-8 sm:w-[240px]"
+                    />
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={clearAudio}
+                    className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-destructive sm:min-h-[36px] sm:min-w-[36px]"
+                    title={t("removeVoiceRecording")}
+                    aria-label={t("removeVoiceRecording")}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {imageBase64 && (
             <div className="relative w-full border-b border-border/30 bg-muted/30 p-3">
               <div className="flex items-center gap-3">
@@ -991,17 +1172,16 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                 isParsing || isLoadingCategories || categories?.length === 0
               }
               placeholder={
-                imageBase64 ? t("addOptionalDescription") : t("aiExample")
+                imageBase64 || audioBase64 ? t("addOptionalDescription") : t("aiExample")
               }
-              autoFocus
               className="min-h-[44px] max-h-[150px] w-full flex-1 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0"
               rows={1}
               style={{ fieldSizing: "content" } as React.CSSProperties}
             />
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-border/30 bg-muted/20 px-4 py-2.5">
-            <div className="flex min-w-0 flex-1 items-center gap-1">
+          <div className="flex items-center justify-between gap-2 border-t border-border/30 bg-muted/20 px-3 py-2.5 sm:gap-3 sm:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <input
                 type="file"
                 accept="image/jpeg, image/png, image/webp"
@@ -1014,11 +1194,55 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                 variant="ghost"
                 size="icon"
                 onClick={() => fileInputRef.current?.click()}
-                className="h-9 w-9 flex-shrink-0 rounded-full text-muted-foreground transition-colors hover:text-foreground"
-                disabled={isParsing}
+                className="min-h-[44px] min-w-[44px] flex-shrink-0 touch-manipulation rounded-full text-muted-foreground transition-colors hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
+                disabled={isParsing || isRecording}
                 title={t("uploadReceiptImage")}
+                aria-label={t("uploadReceiptImage")}
               >
                 <ImageIcon className="h-5 w-5" />
+              </Button>
+              <Button
+                type="button"
+                variant={isRecording ? "destructive" : "outline"}
+                onClick={handleToggleRecording}
+                className={cn(
+                  "min-h-[44px] shrink-0 touch-manipulation gap-1.5 rounded-full px-3 text-xs font-medium transition-colors sm:min-h-[36px] sm:px-3.5",
+                  isRecording
+                    ? "bg-destructive/15 text-destructive border-destructive/40 hover:bg-destructive/25"
+                    : canUseVoiceInput
+                      ? "border-border/70 text-foreground hover:bg-accent hover:text-accent-foreground"
+                      : "border-border/60 text-muted-foreground hover:text-foreground"
+                )}
+                disabled={isParsing || (canUseVoiceInput && (isLoadingCategories || categories?.length === 0))}
+                title={
+                  !canUseVoiceInput
+                    ? t("paidProRequiredVoice")
+                    : isRecording
+                      ? t("stopVoiceRecording")
+                      : t("recordVoiceExpense")
+                }
+                aria-label={
+                  !canUseVoiceInput
+                    ? t("paidProRequiredVoice")
+                    : isRecording
+                      ? t("stopVoiceRecording")
+                      : t("recordVoiceExpense")
+                }
+              >
+                {isRecording ? (
+                  <>
+                    <Square className="h-3.5 w-3.5 fill-current" />
+                    <span>{t("stopVoiceRecording")}</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="h-4 w-4 shrink-0" />
+                    <span>{t("voiceShort")}</span>
+                    {!canUseVoiceInput && (
+                      <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                    )}
+                  </>
+                )}
               </Button>
               {description && !isParsing && (
                 <Button
@@ -1026,7 +1250,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   variant="ghost"
                   size="icon"
                   onClick={() => setDescription("")}
-                  className="h-9 w-9 rounded-full text-muted-foreground hover:text-foreground"
+                  className="min-h-[44px] min-w-[44px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[36px] sm:min-w-[36px]"
+                  aria-label="Clear description"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -1040,13 +1265,13 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             <Button
               onClick={handleParse}
               disabled={
-                (!description.trim() && !imageBase64) ||
+                !hasAnyInput ||
                 isParsing ||
                 isLoadingCategories ||
                 categories?.length === 0
               }
-              className={`h-9 shrink-0 rounded-lg px-5 transition-all duration-300 ${
-                !description.trim() && !imageBase64
+              className={`min-h-[44px] shrink-0 touch-manipulation rounded-lg px-4 transition-all duration-300 sm:min-h-[36px] sm:px-5 ${
+                !hasAnyInput
                   ? "bg-secondary text-secondary-foreground"
                   : "accent-fill shadow-sm hover:bg-accent/90 hover:shadow-md"
               }`}
@@ -1097,6 +1322,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4">
             <TransactionPreview
               transactions={parsedTransactions}
+              transcript={transcript}
               availableBudget={availableBudget}
               availableCategories={categories || []}
               onConfirm={handleConfirm}
@@ -1104,6 +1330,16 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               isSaving={isSaving}
             />
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showVoiceUpgradeDialog} onOpenChange={setShowVoiceUpgradeDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="sr-only">
+            <DialogTitle>{t("proFeature")}</DialogTitle>
+            <DialogDescription>{t("paidProRequiredVoice")}</DialogDescription>
+          </DialogHeader>
+          <UpgradeToProCTA feature="transactionVoiceInput" className="border-0 shadow-none" />
         </DialogContent>
       </Dialog>
     </>

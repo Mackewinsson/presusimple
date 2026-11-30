@@ -7,10 +7,11 @@ import { useTranslation } from "@/lib/i18n";
 interface AITransactionLoadingProps {
   isProcessing: boolean;
   currentStep?: "analyzing" | "parsing" | "matching" | "complete";
+  inputMode?: "text" | "image" | "voice";
   className?: string;
 }
 
-export const AITransactionLoading = ({ isProcessing, currentStep = "analyzing", className }: AITransactionLoadingProps) => {
+export const AITransactionLoading = ({ isProcessing, currentStep = "analyzing", inputMode = "text", className }: AITransactionLoadingProps) => {
   const { t } = useTranslation();
 
   if (!isProcessing) return null;
@@ -49,7 +50,9 @@ export const AITransactionLoading = ({ isProcessing, currentStep = "analyzing", 
             {t("aiTransactionProcessing")}
           </h3>
           <p className="text-sm text-slate-700 dark:text-white/70 animate-pulse">
-            {t("convertingTextToEntries")}
+            {inputMode === "voice"
+              ? t("convertingVoiceToEntries")
+              : t("convertingTextToEntries")}
           </p>
         </div>
 

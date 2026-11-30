@@ -34,10 +34,26 @@ export function hasEffectiveProAccess(
   return getEffectiveUserTier(user) === "pro";
 }
 
+/**
+ * Returns true only for users with a paid Pro subscription (or permanent admin Pro grant),
+ * excluding unpaid trial and billing-grace users.
+ */
+export function hasPaidProAccess(
+  user: IUser | null | undefined
+): boolean {
+  if (!user) return false;
+  if (user.isPaid) return true;
+  return user.plan === "pro" && !user.trialEnd && hasPermanentProGrant(user);
+}
+
 export function hasAccess(user: IUser | null | undefined, featureKey: FeatureKey): boolean {
   if (!user) return false;
 
   const feature = FEATURES[featureKey];
+  if ("paidOnly" in feature && feature.paidOnly) {
+    return hasPaidProAccess(user);
+  }
+
   const userPlan = getEffectiveUserTier(user);
 
   return (feature.plans as readonly string[]).includes(userPlan);
@@ -49,11 +65,10 @@ export function getUserPlan(user: IUser | null | undefined): UserTier {
 
 export function getAvailableFeatures(user: IUser | null | undefined): FeatureKey[] {
   if (!user) return [];
-  
-  const userPlan = getUserPlan(user);
-  return Object.entries(FEATURES)
-    .filter(([_, feature]) => (feature.plans as readonly string[]).includes(userPlan))
-    .map(([key, _]) => key as FeatureKey);
+
+  return (Object.keys(FEATURES) as FeatureKey[]).filter((key) =>
+    hasAccess(user, key)
+  );
 }
 
 export function getProFeatures(): FeatureKey[] {

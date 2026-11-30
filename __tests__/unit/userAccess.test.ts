@@ -2,6 +2,7 @@ import {
   getEffectiveUserTier,
   hasAccess,
   hasEffectiveProAccess,
+  hasPaidProAccess,
   getUserPlan,
   getAvailableFeatures,
   getProFeatures,
@@ -56,6 +57,25 @@ describe("userAccess helpers", () => {
     expect(hasAccess(mockUserPro, proOnly)).toBe(true);
     expect(hasAccess(mockUserExpiredTrial, proOnly)).toBe(false);
     expect(hasAccess(mockUserActiveTrial, proOnly)).toBe(true);
+  });
+
+  it("restricts paidOnly features such as transactionVoiceInput to paying Pro users", () => {
+    expect(hasPaidProAccess(mockUserPro)).toBe(true);
+    expect(hasPaidProAccess(mockUserManualPro)).toBe(true);
+    expect(hasPaidProAccess(mockUserActiveTrial)).toBe(false);
+    expect(hasPaidProAccess(mockUserFree)).toBe(false);
+    expect(hasPaidProAccess(mockUserExpiredTrial)).toBe(false);
+
+    expect(hasAccess(mockUserPro, "transactionVoiceInput")).toBe(true);
+    expect(hasAccess(mockUserManualPro, "transactionVoiceInput")).toBe(true);
+    expect(hasAccess(mockUserActiveTrial, "transactionVoiceInput")).toBe(false);
+    expect(hasAccess(mockUserFree, "transactionVoiceInput")).toBe(false);
+    expect(hasAccess(mockUserExpiredTrial, "transactionVoiceInput")).toBe(false);
+
+    // Trial users still keep non-paidOnly Pro features like text AI input
+    expect(hasAccess(mockUserActiveTrial, "transactionTextInput")).toBe(true);
+    expect(getAvailableFeatures(mockUserActiveTrial)).not.toContain("transactionVoiceInput");
+    expect(getAvailableFeatures(mockUserPro)).toContain("transactionVoiceInput");
   });
 
   it("getAvailableFeatures returns features for effective tier", () => {

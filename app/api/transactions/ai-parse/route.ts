@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isGeminiConfigured } from "@/lib/ai/config";
 import { AIServiceError } from "@/lib/ai/errors";
+import { parseAudioBase64 } from "@/lib/ai/parse-audio";
 import { aiServiceErrorResponse } from "@/lib/ai/route-errors";
 import { extractTransactionsFromInput } from "@/lib/ai/transaction-extract";
 import { dbConnect } from "@/lib/mongoose";
@@ -33,7 +34,7 @@ function checkRateLimit(userId: string): boolean {
  * /api/transactions/ai-parse:
  *   post:
  *     summary: Parse transaction using AI
- *     description: Use Google Gemini to intelligently parse and categorize transaction descriptions
+ *     description: Use Google Gemini to intelligently parse and categorize transaction descriptions, receipt images, or voice audio
  *     tags: [AI, Transactions]
  *     requestBody:
  *       required: true
@@ -41,20 +42,30 @@ function checkRateLimit(userId: string): boolean {
  *         application/json:
  *           schema:
  *             type: object
- *             required: [description, userId]
+ *             required: [userId, budgetId]
  *             properties:
  *               description:
  *                 type: string
  *                 description: Raw transaction description to parse
  *                 example: "STARBUCKS COFFEE #1234 NEW YORK NY"
+ *               imageBase64:
+ *                 type: string
+ *                 description: Optional base64-encoded receipt or statement image
+ *               audioBase64:
+ *                 type: string
+ *                 description: Optional base64-encoded voice recording data URL
  *               userId:
  *                 type: string
  *                 description: User ID for rate limiting
  *                 example: "688250e72a4d1976843ee892"
- *               amount:
- *                 type: number
- *                 description: Transaction amount (optional, helps with categorization)
- *                 example: 4.50
+ *               budgetId:
+ *                 type: string
+ *                 description: Budget ID
+ *               categories:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 description: Available budget category names
  *     responses:
  *       200:
  *         description: Transaction parsed successfully
@@ -106,16 +117,42 @@ function checkRateLimit(userId: string): boolean {
  *             example:
  *               error: "Failed to parse transaction"
  */
+const MAX_AUDIO_BASE64_LENGTH = 6 * 1024 * 1024;
+
 export async function POST(request: NextRequest) {
   try {
-    const { description, imageBase64, userId, budgetId, categories } = await request.json();
+    const { description, imageBase64, audioBase64, userId, budgetId, categories } = await request.json();
 
     // Edge case: Validate required fields
-    if ((!description && !imageBase64) || !userId || !budgetId) {
+    if ((!description && !imageBase64 && !audioBase64) || !userId || !budgetId) {
       return NextResponse.json(
-        { error: "Description or image, userId, and budgetId are required" },
+        { error: "Description, image, or audio, plus userId and budgetId are required" },
         { status: 400 }
       );
+    }
+
+    if (audioBase64) {
+      if (typeof audioBase64 !== "string" || audioBase64.length > MAX_AUDIO_BASE64_LENGTH) {
+        return NextResponse.json(
+          { error: "Audio recording is invalid or too large. Please keep recordings brief." },
+          { status: 400 }
+        );
+      }
+
+      try {
+        const parsed = parseAudioBase64(audioBase64);
+        if (!parsed.data) {
+          return NextResponse.json(
+            { error: "Audio recording is empty. Please try recording again." },
+            { status: 400 }
+          );
+        }
+      } catch (error) {
+        return NextResponse.json(
+          { error: error instanceof Error ? error.message : "Unsupported audio format" },
+          { status: 400 }
+        );
+      }
     }
 
     // Edge case: Validate description length if provided
@@ -150,6 +187,13 @@ export async function POST(request: NextRequest) {
 
     await dbConnect();
     const user = await User.findById(userId);
+    if (audioBase64 && !hasAccess(user, "transactionVoiceInput")) {
+      return NextResponse.json(
+        { error: "Paid Pro subscription required for AI voice transaction input" },
+        { status: 403 }
+      );
+    }
+
     if (!hasAccess(user, "transactionTextInput")) {
       return NextResponse.json(
         { error: "Pro subscription required for AI transaction input" },
@@ -162,6 +206,7 @@ export async function POST(request: NextRequest) {
       transactionData = await extractTransactionsFromInput({
         description,
         imageBase64,
+        audioBase64,
         categories,
       });
     } catch (error) {
@@ -244,8 +289,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const trimmedTranscript =
+      typeof transactionData.transcript === "string"
+        ? transactionData.transcript.trim()
+        : undefined;
+
     return NextResponse.json({
-      transactions: transactionData.transactions
+      transactions: transactionData.transactions,
+      ...(trimmedTranscript ? { transcript: trimmedTranscript } : {}),
     });
 
   } catch (error) {

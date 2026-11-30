@@ -1,5 +1,6 @@
 import { Part } from "@google/generative-ai";
 import { callGeminiTool } from "@/lib/ai/gemini-client";
+import { parseAudioBase64 } from "@/lib/ai/parse-audio";
 import { parseImageBase64 } from "@/lib/ai/parse-image";
 import { transactionSystemPrompt } from "@/lib/ai/prompts/transaction";
 import {
@@ -8,49 +9,68 @@ import {
 } from "@/lib/ai/schemas/transaction";
 
 function buildTransactionPrompt(categories?: string[]): string {
-  const availableCategories =
-    categories && categories.length > 0
-      ? `\n\nAVAILABLE CATEGORIES (you MUST use ONLY these): ${categories.join(", ")}`
-      : "";
+  if (!categories || categories.length === 0) {
+    return transactionSystemPrompt;
+  }
 
-  return (
-    transactionSystemPrompt +
-    availableCategories +
-    "\n\nCRITICAL: You MUST use ONLY the available categories listed above. NEVER create new categories. If no exact match exists, choose the closest available category from the list provided.\n\nWhen categorizing transactions:\n- For food/dining: prefer categories like \"Food\", \"Groceries\", \"Dining\"\n- For transportation: prefer categories like \"Transport\", \"Gas\", \"Transportation\"\n- For housing: prefer categories like \"Rent\", \"Housing\", \"Utilities\"\n- For entertainment: prefer categories like \"Entertainment\", \"Leisure\", \"Fun\"\n- For income: prefer categories like \"Income\", \"Salary\", \"Savings\"\n\nIf the best category is not available, suggest the next best alternative from the available list."
-  );
+  return `${transactionSystemPrompt}\n\nAVAILABLE CATEGORIES (use ONLY these): ${categories.join(", ")}`;
 }
 
 function buildUserParts(
   description?: string,
-  imageBase64?: string
+  imageBase64?: string,
+  audioBase64?: string
 ): Part[] {
-  if (imageBase64) {
-    const { mimeType, data } = parseImageBase64(imageBase64);
-    return [
-      {
-        text:
-          description ||
-          "Extract the transactions from this receipt or bank statement screenshot.",
-      },
-      { inlineData: { mimeType, data } },
-    ];
+  const parts: Part[] = [];
+  const trimmedDescription = description?.trim();
+
+  if (audioBase64 && imageBase64) {
+    parts.push({
+      text: trimmedDescription
+        ? `${trimmedDescription}\nTranscribe audio and extract transactions from audio + image.`
+        : "Transcribe audio and extract transactions from audio and image.",
+    });
+  } else if (audioBase64) {
+    parts.push({
+      text: trimmedDescription
+        ? `${trimmedDescription}\nTranscribe audio and extract all transactions.`
+        : "Transcribe audio and extract all transactions.",
+    });
+  } else if (imageBase64) {
+    parts.push({
+      text: trimmedDescription || "Extract transactions from this image.",
+    });
+  } else {
+    parts.push({ text: description ?? "" });
   }
 
-  return [{ text: description ?? "" }];
+  if (audioBase64) {
+    const { mimeType, data } = parseAudioBase64(audioBase64);
+    parts.push({ inlineData: { mimeType, data } });
+  }
+
+  if (imageBase64) {
+    const { mimeType, data } = parseImageBase64(imageBase64);
+    parts.push({ inlineData: { mimeType, data } });
+  }
+
+  return parts;
 }
 
 export async function extractTransactionsFromInput({
   description,
   imageBase64,
+  audioBase64,
   categories,
 }: {
   description?: string;
   imageBase64?: string;
+  audioBase64?: string;
   categories?: string[];
 }): Promise<ExtractTransactionsResponse> {
   return callGeminiTool<ExtractTransactionsResponse>({
     systemInstruction: buildTransactionPrompt(categories),
-    userParts: buildUserParts(description, imageBase64),
+    userParts: buildUserParts(description, imageBase64, audioBase64),
     toolDeclaration: transactionFunctionDeclaration,
   });
 }
