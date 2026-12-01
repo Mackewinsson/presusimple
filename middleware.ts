@@ -2,7 +2,46 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { applyReferralCookie } from "@/lib/referrals/capture";
 
+export function getCanonicalRedirectUrl(request: NextRequest): URL | null {
+  const configuredAppUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
+  if (!configuredAppUrl) return null;
+
+  try {
+    const canonical = new URL(configuredAppUrl);
+    const requestHost =
+      request.headers.get("x-forwarded-host") ||
+      request.headers.get("host") ||
+      request.nextUrl.hostname;
+    const bareRequestHost = requestHost.split(":")[0].toLowerCase();
+    const canonicalHost = canonical.hostname.toLowerCase();
+
+    if (
+      bareRequestHost !== canonicalHost &&
+      `www.${bareRequestHost}` === canonicalHost &&
+      (request.method === "GET" || request.method === "HEAD")
+    ) {
+      const target = new URL(
+        `${request.nextUrl.pathname}${request.nextUrl.search}`,
+        canonical.origin
+      );
+      return target;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
 export async function middleware(request: NextRequest) {
+  const canonicalRedirect = getCanonicalRedirectUrl(request);
+  if (canonicalRedirect) {
+    return applyReferralCookie(
+      request,
+      NextResponse.redirect(canonicalRedirect, 308)
+    );
+  }
+
   const { pathname } = request.nextUrl;
 
   // Define protected routes

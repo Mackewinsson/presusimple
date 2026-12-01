@@ -14,6 +14,31 @@ import {
   clearReferralAfterAuth,
 } from "@/lib/referrals/claim";
 
+const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days
+const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60; // 24 hours
+
+export function getSharedCookieDomain(nextAuthUrl?: string): string | undefined {
+  if (!nextAuthUrl || !nextAuthUrl.startsWith("https://")) {
+    return undefined;
+  }
+  try {
+    const hostname = new URL(nextAuthUrl).hostname;
+    if (hostname === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(hostname)) {
+      return undefined;
+    }
+    const parts = hostname.split(".");
+    if (parts.length >= 2) {
+      return `.${parts.slice(-2).join(".")}`;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+const isHttpsAuth = Boolean(process.env.NEXTAUTH_URL?.startsWith("https://"));
+const sharedCookieDomain = getSharedCookieDomain(process.env.NEXTAUTH_URL);
+
 export const authOptions = {
   providers: [
     GoogleProvider({
@@ -26,7 +51,28 @@ export const authOptions = {
   },
   session: {
     strategy: "jwt" as const,
+    maxAge: SESSION_MAX_AGE_SECONDS,
+    updateAge: SESSION_UPDATE_AGE_SECONDS,
   },
+  jwt: {
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  },
+  ...(isHttpsAuth
+    ? {
+        cookies: {
+          sessionToken: {
+            name: "__Secure-next-auth.session-token",
+            options: {
+              httpOnly: true,
+              sameSite: "lax" as const,
+              path: "/",
+              secure: true,
+              ...(sharedCookieDomain ? { domain: sharedCookieDomain } : {}),
+            },
+          },
+        },
+      }
+    : {}),
   callbacks: {
     async signIn({ user, account, profile }: any) {
       if (account?.provider === "google") {

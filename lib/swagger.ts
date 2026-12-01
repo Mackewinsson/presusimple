@@ -68,7 +68,7 @@ This API supports two authentication methods:
 ## 🔧 Development
 
 - **Base URL**: \`http://localhost:3000\` (development)
-- **Production URL**: \`https://www.presusimple.com\`
+- **Production URL**: \`https://www.presusimple.online\`
 - **Rate Limiting**: AI endpoints have rate limits (5-10 requests/minute)
 - **Error Handling**: Comprehensive error responses with details`,
       contact: {
@@ -82,7 +82,7 @@ This API supports two authentication methods:
         description: 'Development server',
       },
       {
-        url: 'https://www.presusimple.com',
+        url: 'https://www.presusimple.online',
         description: 'Production server',
       },
     ],

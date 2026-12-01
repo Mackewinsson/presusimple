@@ -6,30 +6,30 @@ Presusimple helps users assign every dollar (or peso) a job, track spending in r
 
 ## Key pages
 
-- Home (English): https://www.presusimple.com/
-- Home (Spanish): https://www.presusimple.com/es
-- Blog (English): https://www.presusimple.com/blog
-- Blog (Spanish): https://www.presusimple.com/es/blog
-- Privacy Policy: https://www.presusimple.com/privacy
-- Terms of Service: https://www.presusimple.com/terms
+- Home (English): https://www.presusimple.online/
+- Home (Spanish): https://www.presusimple.online/es
+- Blog (English): https://www.presusimple.online/blog
+- Blog (Spanish): https://www.presusimple.online/es/blog
+- Privacy Policy: https://www.presusimple.online/privacy
+- Terms of Service: https://www.presusimple.online/terms
 
 ## Blog articles (English)
 
-- Getting Started with Zero-Based Budgeting: https://www.presusimple.com/blog/getting-started-zero-based-budgeting
-- How to Make a Monthly Budget: https://www.presusimple.com/blog/how-to-make-a-monthly-budget
-- 50/30/20 vs Zero-Based Budgeting: https://www.presusimple.com/blog/50-30-20-vs-zero-based-budgeting
-- How to Track Expenses Daily: https://www.presusimple.com/blog/how-to-track-expenses-daily
-- Emergency Fund — How Much to Save: https://www.presusimple.com/blog/emergency-fund-how-much-to-save
-- How to Stop Overspending: https://www.presusimple.com/blog/how-to-stop-overspending
+- Getting Started with Zero-Based Budgeting: https://www.presusimple.online/blog/getting-started-zero-based-budgeting
+- How to Make a Monthly Budget: https://www.presusimple.online/blog/how-to-make-a-monthly-budget
+- 50/30/20 vs Zero-Based Budgeting: https://www.presusimple.online/blog/50-30-20-vs-zero-based-budgeting
+- How to Track Expenses Daily: https://www.presusimple.online/blog/how-to-track-expenses-daily
+- Emergency Fund — How Much to Save: https://www.presusimple.online/blog/emergency-fund-how-much-to-save
+- How to Stop Overspending: https://www.presusimple.online/blog/how-to-stop-overspending
 
-## Blog articles (Spanish)
+## Blog articles (Español)
 
-- Cómo Empezar con el Presupuesto Base Cero: https://www.presusimple.com/es/blog/comenzar-presupuesto-base-cero
-- Cómo Hacer un Presupuesto Mensual: https://www.presusimple.com/es/blog/como-hacer-un-presupuesto-mensual
-- Regla 50/30/20 vs Presupuesto Base Cero: https://www.presusimple.com/es/blog/regla-50-30-20-vs-presupuesto-base-cero
-- Cómo Controlar Gastos Diarios: https://www.presusimple.com/es/blog/como-controlar-gastos-diarios
-- Fondo de Emergencia — Cuánto Ahorrar: https://www.presusimple.com/es/blog/fondo-de-emergencia-cuanto-ahorrar
-- Cómo Dejar de Gastar de Más: https://www.presusimple.com/es/blog/como-dejar-de-gastar-de-mas
+- Cómo Empezar con el Presupuesto Base Cero: https://www.presusimple.online/es/blog/comenzar-presupuesto-base-cero
+- Cómo Hacer un Presupuesto Mensual: https://www.presusimple.online/es/blog/como-hacer-un-presupuesto-mensual
+- Regla 50/30/20 vs Presupuesto Base Cero: https://www.presusimple.online/es/blog/regla-50-30-20-vs-presupuesto-base-cero
+- Cómo Controlar Gastos Diarios: https://www.presusimple.online/es/blog/como-controlar-gastos-diarios
+- Fondo de Emergencia — Cuánto Ahorrar: https://www.presusimple.online/es/blog/fondo-de-emergencia-cuanto-ahorrar
+- Cómo Dejar de Gastar de Más: https://www.presusimple.online/es/blog/como-dejar-de-gastar-de-mas
 
 ## Features
 
@@ -47,7 +47,7 @@ Presusimple helps users assign every dollar (or peso) a job, track spending in r
 - Next.js 15 (App Router), React 18, TypeScript
 - MongoDB with Mongoose
 - NextAuth.js
-- Deployed on Vercel at https://www.presusimple.com
+- Hosted at https://www.presusimple.online
 
 ## API
 
@@ -55,7 +55,7 @@ REST API under `/api/` for budgets, expenses, categories, features, and billing 
 
 ## Sitemap
 
-https://www.presusimple.com/sitemap.xml
+https://www.presusimple.online/sitemap.xml
 
 ## Contact
 

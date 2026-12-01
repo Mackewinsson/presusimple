@@ -13,7 +13,7 @@ export interface LegalDocument {
 
 const CONTACT_EMAIL = "mackewinsson@gmail.com";
 const APP_NAME = "Presusimple";
-const APP_URL = "https://www.presusimple.com";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://www.presusimple.online";
 
 export const privacyPolicyEn: LegalDocument = {
   title: "Privacy Policy",
