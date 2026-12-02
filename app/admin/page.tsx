@@ -34,6 +34,7 @@ import {
   History,
   Eye,
   EyeOff,
+  Clock,
 } from "lucide-react";
 import { FEATURES } from "@/lib/features";
 import { getAuthorizedAdminEmails } from "@/lib/auth/admin-config";
@@ -127,6 +128,16 @@ export default function UnifiedAdminDashboard() {
   const [notificationHistory, setNotificationHistory] = useState<NotificationHistory[]>([]);
   const [lastSendStats, setLastSendStats] = useState<NotificationSendStats | null>(null);
   const [testSending, setTestSending] = useState(false);
+  const [dailyReminderSlot, setDailyReminderSlot] = useState<"auto" | "morning" | "afternoon" | "evening">("auto");
+  const [dailyReminderSending, setDailyReminderSending] = useState<"self" | "all" | null>(null);
+  const [lastDailyReminderResult, setLastDailyReminderResult] = useState<{
+    target: "self" | "all";
+    slot: string;
+    sent: number;
+    failed: number;
+    pruned: number;
+    message: string;
+  } | null>(null);
 
   // Loading states
   const [loading, setLoading] = useState(false);
@@ -366,6 +377,52 @@ export default function UnifiedAdminDashboard() {
       toast.error('Failed to send test notification');
     } finally {
       setTestSending(false);
+    }
+  };
+
+  const triggerDailyReminder = async (target: "self" | "all") => {
+    try {
+      setDailyReminderSending(target);
+      setLastDailyReminderResult(null);
+
+      const response = await fetch("/api/admin/notifications/daily-reminder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          target,
+          ...(dailyReminderSlot !== "auto" ? { slot: dailyReminderSlot } : {}),
+        }),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        toast.success(data.message || "Daily reminder sent");
+        setLastDailyReminderResult({
+          target,
+          slot: data.slot,
+          sent: data.sent ?? 0,
+          failed: data.failed ?? 0,
+          pruned: data.pruned ?? 0,
+          message: data.message,
+        });
+        if (target === "all") {
+          loadNotificationStats();
+          loadNotificationHistory();
+        }
+      } else if (response.status === 410 || data.needsResubscribe) {
+        toast.error(
+          data.error ||
+            "Your push subscription expired. Open the app and enable notifications again."
+        );
+        loadNotificationStats();
+      } else {
+        toast.error(data.error || "Failed to send daily reminder");
+      }
+    } catch (error) {
+      console.error("Error triggering daily reminder:", error);
+      toast.error("Failed to send daily reminder");
+    } finally {
+      setDailyReminderSending(null);
     }
   };
 
@@ -945,6 +1002,81 @@ export default function UnifiedAdminDashboard() {
                           ? ` (${lastSendStats.pruned} stale subscriptions removed)`
                           : ""}
                         .
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    Daily Expense Reminder (3x/Day)
+                  </CardTitle>
+                  <CardDescription>
+                    Scheduled automatically at 09:30, 14:30, and 20:30 (Europe/Madrid). Test it on your device or send immediately to all active subscribers.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="max-w-xs space-y-2">
+                    <Label htmlFor="daily-reminder-slot">Reminder Slot</Label>
+                    <Select
+                      value={dailyReminderSlot}
+                      onValueChange={(value) =>
+                        setDailyReminderSlot(value as "auto" | "morning" | "afternoon" | "evening")
+                      }
+                    >
+                      <SelectTrigger id="daily-reminder-slot">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="auto">Auto (by current Madrid hour)</SelectItem>
+                        <SelectItem value="morning">Morning · Buenos días (09:30)</SelectItem>
+                        <SelectItem value="afternoon">Afternoon · Mediodía (14:30)</SelectItem>
+                        <SelectItem value="evening">Evening · Cierre del día (20:30)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => triggerDailyReminder("self")}
+                      disabled={dailyReminderSending !== null || loading || testSending}
+                    >
+                      <Bell className="h-4 w-4 mr-2" />
+                      {dailyReminderSending === "self"
+                        ? "Sending test reminder..."
+                        : "Test reminder on my device"}
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => triggerDailyReminder("all")}
+                      disabled={
+                        dailyReminderSending !== null ||
+                        loading ||
+                        testSending ||
+                        notificationStats.activeSubscribers === 0
+                      }
+                    >
+                      <Send className="h-4 w-4 mr-2" />
+                      {dailyReminderSending === "all"
+                        ? "Sending to all..."
+                        : "Send reminder to all subscribers"}
+                    </Button>
+                  </div>
+
+                  {lastDailyReminderResult && (
+                    <Alert>
+                      <AlertDescription>
+                        {lastDailyReminderResult.message} (slot: {lastDailyReminderResult.slot}, sent:{" "}
+                        {lastDailyReminderResult.sent}, failed: {lastDailyReminderResult.failed}
+                        {lastDailyReminderResult.pruned
+                          ? `, pruned: ${lastDailyReminderResult.pruned}`
+                          : ""}
+                        )
                       </AlertDescription>
                     </Alert>
                   )}
