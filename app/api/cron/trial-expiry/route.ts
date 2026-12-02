@@ -3,16 +3,7 @@ import { dbConnect } from "@/lib/mongoose";
 import User from "@/models/User";
 import { sendTrialExpiryEmail } from "@/lib/email";
 import { calculateTrialDaysLeft } from "@/lib/utils";
-
-function isAuthorizedCron(request: NextRequest): boolean {
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret) {
-    return process.env.NODE_ENV === "development";
-  }
-
-  const authHeader = request.headers.get("authorization");
-  return authHeader === `Bearer ${cronSecret}`;
-}
+import { isAuthorizedCron } from "@/lib/cron-auth";
 
 /**
  * Daily cron: send trial expiry warning (3 days left) and expired notices.
