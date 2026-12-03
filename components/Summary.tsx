@@ -188,63 +188,62 @@ const Summary: React.FC<SummaryProps> = ({ budget, categories, expenses }) => {
 
   return (
     <Card className="glass-card hover-card">
-      <CardHeader>
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 sm:gap-0">
-          <div>
-            <CardTitle className="text-xl sm:text-2xl font-semibold text-foreground">
+      <CardHeader className="px-3.5 pt-3.5 pb-2.5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <CardTitle className="text-lg sm:text-2xl font-semibold text-foreground truncate">
               {t('budgetSummary')}
             </CardTitle>
-            <CardDescription className="text-sm sm:text-base">
+            <CardDescription className="hidden sm:block text-sm sm:text-base">
               {t('overviewBudgetCategories')}
             </CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={handleExportToExcel}
-              className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm"
+              className="btn-compact flex items-center gap-1.5 sm:gap-2 h-8 px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
             >
-              <FileSpreadsheet className="h-3 w-3 sm:h-4 sm:w-4" />
+              <FileSpreadsheet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">{t('excel')}</span>
               <span className="sm:hidden">XLS</span>
             </Button>
-
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
-          <div className="p-3 sm:p-4 rounded-xl bg-secondary/50 backdrop-blur text-center">
-            <div className="text-xs sm:text-sm text-muted-foreground mb-1">
+      <CardContent className="px-3.5 pb-3.5 pt-0 sm:p-6 sm:pt-0">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-8">
+          <div className="p-2.5 sm:p-4 rounded-xl bg-secondary/50 backdrop-blur text-center">
+            <div className="text-[11px] sm:text-sm text-muted-foreground mb-0.5 sm:mb-1 truncate">
               {t('totalBudgeted')}
             </div>
-            <div className="text-lg sm:text-xl md:text-2xl font-semibold">
+            <div className="text-sm sm:text-xl md:text-2xl font-semibold tabular-nums truncate">
                               <span className={cn(isPrivateMode && "sensitive-amount")}>
                                 {formatAmount(calculatedTotalBudgeted, currentCurrency, decimalSeparator)}
                               </span>
             </div>
           </div>
 
-          <div className="p-3 sm:p-4 rounded-xl bg-primary/5 backdrop-blur text-center">
-            <div className="text-xs sm:text-sm text-muted-foreground mb-1">
+          <div className="p-2.5 sm:p-4 rounded-xl bg-primary/5 backdrop-blur text-center">
+            <div className="text-[11px] sm:text-sm text-muted-foreground mb-0.5 sm:mb-1 truncate">
               {t('totalSpent')}
             </div>
-            <div className="text-lg sm:text-xl md:text-2xl font-semibold">
+            <div className="text-sm sm:text-xl md:text-2xl font-semibold tabular-nums truncate">
                               <span className={cn(isPrivateMode && "sensitive-amount")}>
                                 {formatAmount(totalSpent, currentCurrency, decimalSeparator)}
                               </span>
             </div>
           </div>
 
-          <div className={`p-3 sm:p-4 rounded-xl backdrop-blur text-center sm:col-span-2 lg:col-span-1 ${
+          <div className={`p-2.5 sm:p-4 rounded-xl backdrop-blur text-center ${
             calculatedTotalBudgeted - totalSpent < 0 ? "bg-destructive/10" : "bg-accent/10"
           }`}>
-            <div className="text-xs sm:text-sm text-muted-foreground mb-1">
+            <div className="text-[11px] sm:text-sm text-muted-foreground mb-0.5 sm:mb-1 truncate">
               {t('remaining')}
             </div>
             <div
-              className={`text-lg sm:text-xl md:text-2xl font-semibold ${
+              className={`text-sm sm:text-xl md:text-2xl font-semibold tabular-nums truncate ${
                 calculatedTotalBudgeted - totalSpent < 0
                   ? "text-destructive"
                   : "text-success"

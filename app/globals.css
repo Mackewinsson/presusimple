@@ -288,12 +288,16 @@
   }
 
   /* Touch-friendly interactive elements */
-  button,
-  [role="button"],
-  input[type="submit"],
-  input[type="button"] {
+  button:not(.btn-compact),
+  [role="button"]:not(.btn-compact),
+  input[type="submit"]:not(.btn-compact),
+  input[type="button"]:not(.btn-compact) {
     min-height: 44px;
     min-width: 44px;
+    touch-action: manipulation;
+  }
+
+  .btn-compact {
     touch-action: manipulation;
   }
 
@@ -381,7 +385,7 @@
 
 /* Budget progress bars */
 .budget-progress {
-  @apply h-3 rounded-full overflow-hidden backdrop-blur-sm;
+  @apply h-1.5 sm:h-2 rounded-full overflow-hidden backdrop-blur-sm;
 }
 
 .dark .budget-progress,

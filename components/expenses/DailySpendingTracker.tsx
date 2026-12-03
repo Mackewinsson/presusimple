@@ -68,24 +68,41 @@ const DailySpendingTracker: React.FC<DailySpendingTrackerProps> = ({
 
   return (
     <Card className="border-border/60 bg-card shadow-md ring-1 ring-border/40">
-      <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <CardHeader className="px-3.5 pt-3 pb-2.5 sm:p-6 sm:pb-4">
+        {/* Mobile: single compact available-to-spend strip */}
+        <div className="flex items-center justify-between gap-2 sm:hidden">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t("availableToSpend")}
+          </span>
+          <span
+            className={cn(
+              "text-base font-bold tabular-nums",
+              remaining < 0 ? "text-destructive" : "text-success",
+              isPrivateMode && "sensitive-amount"
+            )}
+          >
+            {formatAmount(remaining, undefined, decimalSeparator)}
+          </span>
+        </div>
+
+        {/* Desktop: full header */}
+        <div className="hidden sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="space-y-1">
-            <CardTitle className="text-lg font-semibold sm:text-2xl">
+            <CardTitle className="text-2xl font-semibold">
               {t("dailySpending")}
             </CardTitle>
-            <CardDescription className="text-xs sm:text-base">
+            <CardDescription className="text-base">
               {t("trackDailyExpenses")}
             </CardDescription>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-border/50 bg-muted/30 px-3.5 py-2 sm:flex-col sm:items-end sm:gap-0.5 sm:px-4 sm:py-2.5">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:text-xs">
+          <div className="flex flex-col items-end gap-0.5 rounded-lg border border-border/50 bg-muted/30 px-4 py-2.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t("availableToSpend")}
             </span>
             <span
               className={cn(
-                "text-lg font-semibold tabular-nums sm:text-2xl",
+                "text-2xl font-semibold tabular-nums",
                 remaining < 0 ? "text-destructive" : "text-success",
                 isPrivateMode && "sensitive-amount"
               )}
@@ -96,14 +113,14 @@ const DailySpendingTracker: React.FC<DailySpendingTrackerProps> = ({
         </div>
       </CardHeader>
 
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+      <CardContent className="px-3.5 pb-3.5 pt-0 sm:p-6 sm:pt-0">
         <Tabs
           key={isLoadingPlan ? "loading" : canUseAIInput ? "with-ai" : "without-ai"}
           defaultValue={canUseAIInput ? "ai" : "add"}
           className="w-full"
         >
           <TabsList
-            className={`mb-4 grid h-12 w-full gap-1 rounded-xl bg-muted/50 p-1 sm:mb-6 sm:h-11 ${
+            className={`mb-3 grid h-10 w-full gap-1 rounded-xl bg-muted/50 p-1 sm:mb-6 sm:h-11 ${
               canUseAIInput ? "grid-cols-3" : "grid-cols-2"
             }`}
           >
@@ -111,7 +128,7 @@ const DailySpendingTracker: React.FC<DailySpendingTrackerProps> = ({
               <TabsTrigger
                 value="ai"
                 variant="accent"
-                className="h-10 touch-manipulation gap-1.5 rounded-lg text-xs font-medium transition-all data-[state=active]:shadow-sm sm:h-9 sm:text-sm"
+                className="btn-compact h-8 touch-manipulation gap-1.5 rounded-lg text-xs font-medium transition-all data-[state=active]:shadow-sm sm:h-9 sm:text-sm"
               >
                 <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="hidden sm:inline truncate">{t("aiQuickInput")}</span>
@@ -121,7 +138,7 @@ const DailySpendingTracker: React.FC<DailySpendingTrackerProps> = ({
             <TabsTrigger
               value="add"
               variant="accent"
-              className="h-10 touch-manipulation gap-1.5 rounded-lg text-xs font-medium transition-all data-[state=active]:shadow-sm sm:h-9 sm:text-sm"
+              className="btn-compact h-8 touch-manipulation gap-1.5 rounded-lg text-xs font-medium transition-all data-[state=active]:shadow-sm sm:h-9 sm:text-sm"
             >
               <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 hidden sm:block" />
               <span className="hidden sm:inline truncate">{t("addTransaction")}</span>
@@ -130,7 +147,7 @@ const DailySpendingTracker: React.FC<DailySpendingTrackerProps> = ({
             <TabsTrigger
               value="history"
               variant="accent"
-              className="h-10 touch-manipulation gap-1.5 rounded-lg text-xs font-medium transition-all data-[state=active]:shadow-sm sm:h-9 sm:text-sm"
+              className="btn-compact h-8 touch-manipulation gap-1.5 rounded-lg text-xs font-medium transition-all data-[state=active]:shadow-sm sm:h-9 sm:text-sm"
             >
               <History className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 hidden sm:block" />
               <span className="hidden sm:inline truncate">{t("transactionHistory")}</span>

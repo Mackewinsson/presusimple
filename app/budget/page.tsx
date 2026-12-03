@@ -197,14 +197,18 @@ function BudgetAppContent() {
           </div>
         </header>
 
-      <main className="flex-1 container mx-auto px-4 sm:px-6 py-4 sm:py-6 md:py-8 pb-28 md:pb-8">
-        {/* Trial Status */}
-        <TrialStatus />
+      <main className="flex-1 container mx-auto px-3.5 sm:px-6 pt-2.5 pb-28 sm:py-6 md:py-8">
+        {/* Trial Status - Desktop top, Mobile below hero */}
+        <div className="hidden md:block">
+          <TrialStatus />
+        </div>
 
-        <div className="grid gap-4 sm:gap-6 md:gap-8 grid-cols-1 xl:grid-cols-2">
+        <div className="grid gap-5 sm:gap-6 md:gap-8 grid-cols-1 xl:grid-cols-2">
           {/* LEFT COLUMN: DailySpendingTracker and Summary goes first */}
-          <div className="space-y-4 sm:space-y-6 md:space-y-8 flex flex-col order-1">
-            <SubscriptionButton />
+          <div className="space-y-5 sm:space-y-6 md:space-y-8 flex flex-col order-1">
+            <div className="hidden md:block">
+              <SubscriptionButton />
+            </div>
             
             {budget && accessControl.canAccessExpenses && (
               <DailySpendingTracker
@@ -213,6 +217,12 @@ function BudgetAppContent() {
                 expenses={expenses}
               />
             )}
+
+            {/* Mobile subscription/trial status placed below the first-frame capture hero */}
+            <div className="md:hidden space-y-3">
+              <TrialStatus />
+              <SubscriptionButton />
+            </div>
 
             {budget && accessControl.canAccessBudget && (
               <Summary

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { parseDecimalInput } from "@/lib/utils/formatMoney";
@@ -32,6 +31,7 @@ interface BudgetCategoryItemProps {
   onUpdate: (categoryId: string, name: string, budgeted: number) => void;
   totalAvailable: number;
   existingCategoryNames: string[];
+  isEditMode?: boolean;
   dragHandleProps?: any; // DraggableProvidedDragHandleProps from @hello-pangea/dnd
   draggableProps?: any; // DraggableProvidedDraggableProps from @hello-pangea/dnd
   innerRef?: (element: HTMLElement | null) => void;
@@ -43,6 +43,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   onUpdate,
   totalAvailable,
   existingCategoryNames,
+  isEditMode = true,
   dragHandleProps,
   draggableProps,
   innerRef,
@@ -118,26 +119,31 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     }
   };
 
+  const safePercentage =
+    category.budgeted > 0 ? (category.spent / category.budgeted) * 100 : 0;
+
   const getProgressColor = () => {
-    const percentage = (category.spent / category.budgeted) * 100;
-    if (percentage >= 100) return "danger";
-    if (percentage >= 80) return "warning";
+    if (safePercentage >= 100) return "danger";
+    if (safePercentage >= 80) return "warning";
     return "success";
   };
 
   return (
-    <Card
+    <div
       ref={innerRef}
       {...(draggableProps || {})}
-      className="border hover-card bg-card/50"
+      className="px-3.5 py-2.5 transition-colors hover:bg-muted/20 sm:rounded-xl sm:border sm:bg-card/50 sm:p-4 sm:hover-card"
     >
-      <CardContent className="p-4">
-        <div className="space-y-3">
-          <div className="flex justify-between items-center gap-2">
+      <div className="space-y-1.5 sm:space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
             {dragHandleProps && (
               <div
                 {...dragHandleProps}
-                className="flex-shrink-0 cursor-grab active:cursor-grabbing touch-none p-1 -m-1 rounded text-muted-foreground hover:text-foreground"
+                className={cn(
+                  "flex-shrink-0 cursor-grab active:cursor-grabbing touch-none p-1 -m-1 rounded text-muted-foreground hover:text-foreground",
+                  !isEditMode && "hidden sm:block"
+                )}
                 aria-label="Drag to reorder"
               >
                 <GripVertical className="h-4 w-4" />
@@ -151,7 +157,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    className="flex-1 text-sm"
+                    className="flex-1 text-sm h-9"
                     placeholder={t("categoryName")}
                     autoFocus
                   />
@@ -164,7 +170,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                       value={editBudgeted}
                       onChange={(e) => setEditBudgeted(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      className="pl-9 text-sm"
+                      className="pl-9 text-sm h-9"
                       placeholder="0.00"
                       min="0"
                       step="0.01"
@@ -175,7 +181,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                     size="sm"
                     variant="ghost"
                     onClick={handleSave}
-                    className="h-8 w-8 p-0 text-success hover:text-success/80"
+                    className="btn-compact h-8 w-8 p-0 text-success hover:text-success/80"
                   >
                     <Check className="h-4 w-4" />
                   </Button>
@@ -184,104 +190,118 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                     size="sm"
                     variant="ghost"
                     onClick={handleCancel}
-                    className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
+                    className="btn-compact h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-2 flex-1">
-                <span className="font-medium">{category.name}</span>
-                <CategoryCollaboratorsModal
-                  categoryId={category._id || category.id}
-                  categoryName={category.name}
-                  collaboratorsCount={category.collaborators?.length || 0}
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleStartEdit}
-                  title="Edit category"
-                  aria-label="Edit category"
-                  className="h-8 w-8 p-0"
+              <>
+                <span className="truncate text-sm font-medium text-foreground sm:text-base">
+                  {category.name}
+                </span>
+                <div
+                  className={cn(
+                    "items-center gap-0.5 shrink-0",
+                    isEditMode ? "flex" : "hidden sm:flex"
+                  )}
                 >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent className="sm:max-w-md">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle className="text-lg sm:text-xl">
-                        {t('deleteCategory')}
-                      </AlertDialogTitle>
-                      <AlertDialogDescription className="text-sm sm:text-base">
-                        {t('areYouSureDeleteCategory')}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel className="text-sm sm:text-base">
-                        {t('cancel')}
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleRemoveCategory}
-                        className="text-sm sm:text-base"
+                  <CategoryCollaboratorsModal
+                    categoryId={category._id || category.id}
+                    categoryName={category.name}
+                    collaboratorsCount={category.collaborators?.length || 0}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleStartEdit}
+                    title="Edit category"
+                    aria-label="Edit category"
+                    className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground sm:h-8 sm:w-8"
+                  >
+                    <Edit2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="btn-compact h-7 w-7 p-0 text-destructive/80 hover:text-destructive sm:h-8 sm:w-8"
                       >
-                        {t('delete')}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
+                        <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="sm:max-w-md">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="text-lg sm:text-xl">
+                          {t('deleteCategory')}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-sm sm:text-base">
+                          {t('areYouSureDeleteCategory')}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel className="text-sm sm:text-base">
+                          {t('cancel')}
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleRemoveCategory}
+                          className="text-sm sm:text-base"
+                        >
+                          {t('delete')}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </>
             )}
           </div>
-          <div className="flex justify-between text-sm mb-1">
-            <span className="text-muted-foreground">
-            <span className={cn(isPrivateMode && "sensitive-amount")}>
+
+          {!isEditing && (
+            <span
+              className={cn(
+                "shrink-0 text-xs sm:text-sm font-medium tabular-nums text-muted-foreground",
+                isPrivateMode && "sensitive-amount"
+              )}
+            >
               {formatAmount(category.spent, currentCurrency, decimalSeparator)} of{" "}
               {formatAmount(category.budgeted, currentCurrency, decimalSeparator)}
             </span>
-            </span>
-            <span
-              className={
-                category.spent > category.budgeted
-                  ? "text-destructive font-medium"
-                  : category.spent / category.budgeted > 0.8
-                  ? "text-amber-500 font-medium"
-                  : "text-muted-foreground"
-              }
-            >
-              {category.spent >= category.budgeted
-                ? isPrivateMode
-                  ? `${formatPercent(category.spent, category.budgeted)} ${t('over')}`
-                  : `${((category.spent / category.budgeted - 1) * 100).toFixed(0)}% ${t('over')}`
-                : isPrivateMode
-                  ? formatPercent(category.spent, category.budgeted)
-                  : `${((category.spent / category.budgeted) * 100).toFixed(0)}%`}
-            </span>
-          </div>
-          <div className="budget-progress">
+          )}
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="budget-progress flex-1">
             <div
               className={`budget-progress-bar ${getProgressColor()}`}
               style={{
-                width: `${Math.min(
-                  100,
-                  (category.spent / category.budgeted) * 100
-                )}%`,
+                width: `${Math.min(100, Math.max(0, safePercentage))}%`,
               }}
             />
           </div>
+          <span
+            className={cn(
+              "shrink-0 text-[11px] sm:text-xs font-medium tabular-nums",
+              category.spent > category.budgeted
+                ? "text-destructive"
+                : safePercentage > 80
+                ? "text-amber-500"
+                : "text-muted-foreground"
+            )}
+          >
+            {category.spent >= category.budgeted
+              ? isPrivateMode
+                ? `${formatPercent(category.spent, category.budgeted)} ${t('over')}`
+                : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t('over')}`
+              : isPrivateMode
+                ? formatPercent(category.spent, category.budgeted)
+                : `${safePercentage.toFixed(0)}%`}
+          </span>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 

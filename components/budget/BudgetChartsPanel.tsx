@@ -37,7 +37,7 @@ export function BudgetChartsPanel({
   showTrendTab = true,
   showBurndownTab = true,
   showCashFlowTab = true,
-  chartHeightClass = "h-[250px] sm:h-[300px] md:h-[350px]",
+  chartHeightClass = "h-[210px] sm:h-[300px] md:h-[350px]",
 }: BudgetChartsPanelProps) {
   const { t } = useTranslation();
 
@@ -66,14 +66,14 @@ export function BudgetChartsPanel({
 
   return (
     <Tabs defaultValue="categories" className="w-full">
-      <div className="flex justify-between items-center mb-4 sm:mb-6 flex-wrap gap-4">
-        <h3 className="text-base sm:text-lg font-medium">
+      <div className="flex justify-between items-center mb-3 sm:mb-6 flex-wrap gap-2.5 sm:gap-4">
+        <h3 className="text-sm sm:text-lg font-medium">
           {t("topSpendingCategories")}
         </h3>
-        <TabsList className="bg-muted/50 h-9 p-1 flex-wrap">
+        <TabsList className="bg-muted/50 h-9 p-1 flex-nowrap overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsTrigger
             value="categories"
-            className="h-7 text-xs px-2 sm:px-3 gap-1.5"
+            className="btn-compact h-7 text-xs px-2 sm:px-3 gap-1.5 shrink-0"
             title={t("tabCategories")}
           >
             <BarChart className="h-3.5 w-3.5 hidden sm:inline-block" />
@@ -82,7 +82,7 @@ export function BudgetChartsPanel({
           </TabsTrigger>
           <TabsTrigger
             value="distribution"
-            className="h-7 text-xs px-2 sm:px-3 gap-1.5"
+            className="btn-compact h-7 text-xs px-2 sm:px-3 gap-1.5 shrink-0"
             title={t("tabDistribution")}
           >
             <PieChart className="h-3.5 w-3.5 hidden sm:inline-block" />
@@ -92,7 +92,7 @@ export function BudgetChartsPanel({
           {showTimelineCharts && showTrendTab && (
               <TabsTrigger
                 value="trend"
-                className="h-7 text-xs px-2 sm:px-3 gap-1.5"
+                className="btn-compact h-7 text-xs px-2 sm:px-3 gap-1.5 shrink-0"
                 title={t("tabTrend")}
               >
                 <TrendingUp className="h-3.5 w-3.5 hidden sm:inline-block" />
@@ -103,7 +103,7 @@ export function BudgetChartsPanel({
             {showTimelineCharts && showBurndownTab && (
               <TabsTrigger
                 value="burndown"
-                className="h-7 text-xs px-2 sm:px-3 gap-1.5"
+                className="btn-compact h-7 text-xs px-2 sm:px-3 gap-1.5 shrink-0"
                 title={t("tabBurndown")}
               >
                 <Activity className="h-3.5 w-3.5 hidden sm:inline-block" />
@@ -114,7 +114,7 @@ export function BudgetChartsPanel({
             {showTimelineCharts && showCashFlowTab && (
               <TabsTrigger
                 value="cashflow"
-                className="h-7 text-xs px-2 sm:px-3 gap-1.5"
+                className="btn-compact h-7 text-xs px-2 sm:px-3 gap-1.5 shrink-0"
                 title={t("tabCashFlow")}
               >
                 <BarChart3 className="h-3.5 w-3.5 hidden sm:inline-block" />

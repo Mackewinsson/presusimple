@@ -1154,7 +1154,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             </div>
           )}
 
-          <div className="px-3 pt-2.5 pb-1.5 border-b border-border/20 sm:px-4 sm:pt-3 sm:pb-1">
+          <div className="hidden sm:block px-4 pt-3 pb-1 border-b border-border/20">
             <QuickPresetChips
               categories={categories || []}
               onSelectPreset={(preset) => {
@@ -1163,9 +1163,9 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             />
           </div>
 
-          <div className="flex items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <div className="flex items-start sm:items-center gap-2.5 px-3.5 py-3 sm:gap-3 sm:px-4 sm:py-3">
             <Sparkles
-              className={`h-5 w-5 flex-shrink-0 text-success ${
+              className={`mt-2 sm:mt-0 h-5 w-5 flex-shrink-0 text-success ${
                 isParsing ? "animate-spin ai-gradient-text" : ""
               }`}
             />
@@ -1180,8 +1180,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               placeholder={
                 imageBase64 || audioBase64 ? t("addOptionalDescription") : t("aiExample")
               }
-              className="min-h-[44px] max-h-[150px] w-full flex-1 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0"
-              rows={1}
+              className="min-h-[104px] sm:min-h-[44px] max-h-[180px] w-full flex-1 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0"
+              rows={3}
               style={{ fieldSizing: "content" } as React.CSSProperties}
             />
             {description && !isParsing && (
@@ -1190,7 +1190,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                 variant="ghost"
                 size="icon"
                 onClick={() => setDescription("")}
-                className="min-h-[40px] min-w-[40px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[34px] sm:min-w-[34px]"
+                className="btn-compact mt-1 sm:mt-0 min-h-[36px] min-w-[36px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[34px] sm:min-w-[34px]"
                 aria-label="Clear description"
               >
                 <X className="h-4 w-4" />
@@ -1200,7 +1200,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
 
           {!isRecording && (
             <div className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5">
-              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-1 sm:items-center sm:gap-1.5">
+              <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-1 sm:items-center sm:gap-1.5">
                 <input
                   type="file"
                   accept="image/jpeg, image/png, image/webp"
@@ -1212,12 +1212,12 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   type="button"
                   variant="outline"
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[44px] w-full touch-manipulation gap-1.5 rounded-xl border-border/70 bg-background/60 px-3 text-xs font-medium text-foreground transition-all active:scale-[0.98] hover:bg-muted sm:min-h-[36px] sm:w-auto sm:rounded-full sm:border-transparent sm:bg-transparent sm:px-2.5 sm:text-muted-foreground sm:hover:text-foreground"
+                  className="min-h-[52px] w-full touch-manipulation gap-2 rounded-xl border-border/70 bg-background/80 px-3 text-sm font-medium text-foreground transition-all active:scale-[0.98] hover:bg-muted sm:min-h-[36px] sm:w-auto sm:gap-1.5 sm:rounded-full sm:border-transparent sm:bg-transparent sm:px-2.5 sm:text-xs sm:text-muted-foreground sm:hover:text-foreground"
                   disabled={isParsing}
                   title={t("uploadReceiptImage")}
                   aria-label={t("uploadReceiptImage")}
                 >
-                  <ImageIcon className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                  <ImageIcon className="h-5 w-5 shrink-0" />
                   <span className="sm:hidden">{t("photoShort")}</span>
                 </Button>
                 <Button
@@ -1225,9 +1225,9 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   variant="outline"
                   onClick={handleToggleRecording}
                   className={cn(
-                    "min-h-[44px] w-full touch-manipulation gap-1.5 rounded-xl px-3 text-xs font-medium transition-all active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:rounded-full sm:px-3.5",
+                    "min-h-[52px] w-full touch-manipulation gap-2 rounded-xl px-3 text-sm font-medium transition-all active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:gap-1.5 sm:rounded-full sm:px-3.5 sm:text-xs",
                     canUseVoiceInput
-                      ? "border-border/70 bg-background/60 text-foreground hover:bg-accent hover:text-accent-foreground sm:bg-transparent"
+                      ? "border-border/70 bg-background/80 text-foreground hover:bg-accent hover:text-accent-foreground sm:bg-transparent"
                       : "border-border/60 bg-background/40 text-muted-foreground hover:text-foreground sm:bg-transparent"
                   )}
                   disabled={isParsing || (canUseVoiceInput && (isLoadingCategories || categories?.length === 0))}
@@ -1242,7 +1242,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                       : t("recordVoiceExpense")
                   }
                 >
-                  <Mic className="h-4 w-4 shrink-0" />
+                  <Mic className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
                   <span>{t("voiceShort")}</span>
                   {!canUseVoiceInput && (
                     <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" />
@@ -1262,7 +1262,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   isLoadingCategories ||
                   categories?.length === 0
                 }
-                className={`min-h-[46px] w-full shrink-0 touch-manipulation rounded-xl px-4 transition-all duration-200 active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:rounded-lg sm:px-5 ${
+                className={`min-h-[48px] w-full shrink-0 touch-manipulation rounded-xl px-4 transition-all duration-200 active:scale-[0.98] sm:min-h-[36px] sm:w-auto sm:rounded-lg sm:px-5 ${
                   !hasAnyInput
                     ? "bg-secondary text-secondary-foreground"
                     : "accent-fill shadow-sm hover:bg-accent/90 hover:shadow-md"
@@ -1279,26 +1279,24 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 border-t border-border/20 px-4 py-2 sm:hidden">
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Zap className="h-3 w-3" />
-              {(t as (key: string) => string)("pressEnterMagic")}
-            </span>
-            {categories?.length === 0 && !isLoadingCategories && (
-              <span className="text-xs font-medium text-destructive/80">
-                {(t as (key: string) => string)("categoriesSetupRequired")}
-              </span>
-            )}
-          </div>
-
           {categories?.length === 0 && !isLoadingCategories && (
-            <div className="hidden border-t border-border/20 px-4 py-2 sm:block">
+            <div className="border-t border-border/20 px-4 py-2">
               <span className="text-xs font-medium text-destructive/80">
                 {(t as (key: string) => string)("categoriesSetupRequired")}
               </span>
             </div>
           )}
         </div>
+      </div>
+
+      {/* Mobile: Quick presets below the focused hero input */}
+      <div className="mt-3 sm:hidden">
+        <QuickPresetChips
+          categories={categories || []}
+          onSelectPreset={(preset) => {
+            setDescription(`${preset.description} ${preset.amount}`);
+          }}
+        />
       </div>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>

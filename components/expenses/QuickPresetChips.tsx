@@ -93,7 +93,7 @@ export function QuickPresetChips({ categories, onSelectPreset }: QuickPresetChip
               variant="outline"
               size="sm"
               onClick={() => handleChipClick(preset)}
-              className="h-9 shrink-0 touch-manipulation gap-1.5 rounded-full border-border/70 px-3 text-xs transition-all duration-150 active:scale-[0.97] hover:bg-accent hover:text-accent-foreground sm:h-8"
+              className="btn-compact h-8 shrink-0 touch-manipulation gap-1.5 rounded-full border-border/70 px-3 text-xs transition-all duration-150 active:scale-[0.97] hover:bg-accent hover:text-accent-foreground"
             >
               <IconComponent className="h-3.5 w-3.5 shrink-0" />
               <span>{t(preset.labelKey as any) || preset.defaultDescription}</span>

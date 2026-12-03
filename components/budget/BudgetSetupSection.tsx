@@ -46,6 +46,7 @@ import { budgetApi } from "@/lib/api";
 import { budgetKeys } from "@/lib/hooks/useBudgetQueries";
 import { categoryKeys } from "@/lib/hooks/useCategoryQueries";
 import BudgetCategoryItem from "./BudgetCategoryItem";
+import { MonthlyBudgetSliderCard } from "./MonthlyBudgetSliderCard";
 import NewCategoryForm from "./NewCategoryForm";
 import { StarterBudgetTemplates } from "@/components/onboarding/StarterBudgetTemplates";
 import { hasDuplicateName } from "@/lib/utils/normalizeName";
@@ -125,6 +126,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   const [isEditingTotal, setIsEditingTotal] = useState(false);
   const [totalBudget, setTotalBudget] = useState("");
   const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [isEditingCategories, setIsEditingCategories] = useState(false);
   const currency: Currency = currentCurrency; // Use selected currency
   const [newTotal, setNewTotal] = useState("");
   const [newMonth, setNewMonth] = useState("January");
@@ -304,11 +306,10 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
 
 
   // Update total budget
-  const handleSetTotalBudget = async () => {
+  const handleSaveTotalBudgetAmount = async (amount: number) => {
     if (!budget) return;
-    
-    const amount = parseDecimalInput(totalBudget);
-    if (amount < 0) {
+
+    if (isNaN(amount) || amount < 0) {
       toast.error(t("enterValidAmount"));
       return;
     }
@@ -333,10 +334,16 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
 
       setIsEditingTotal(false);
       setTotalBudget("");
+      toast.success(t("budgetUpdatedSuccess"));
     } catch (error) {
       console.error("Failed to update budget:", error);
       toast.error(t("failedToUpdateBudget"));
     }
+  };
+
+  const handleSetTotalBudget = async () => {
+    const amount = parseDecimalInput(totalBudget);
+    await handleSaveTotalBudgetAmount(amount);
   };
 
 
@@ -723,56 +730,33 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
               </AlertDialogContent>
             </AlertDialog>
           </div>
-          <div className="text-right">
+          <div className={cn("text-right", isEditingTotal && "w-full sm:w-80")}>
             {isEditingTotal ? (
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <div className="relative">
-                  <Icon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    type="number"
-                    value={totalBudget}
-                    onChange={(e) => setTotalBudget(e.target.value)}
-                    placeholder={t("totalBudgetPlaceholder")}
-                    className="w-full sm:w-40 pl-9"
-                    min={budget?.totalBudgeted}
-                    step="0.01"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <LoadingButton
-                    size="sm"
-                    onClick={handleSetTotalBudget}
-                    className="flex-1 sm:flex-none"
-                    loading={updateBudgetMutation.isPending}
-                  >
-                    {t("setLabel")}
-                  </LoadingButton>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setIsEditingTotal(false)}
-                    className="flex-1 sm:flex-none"
-                  >
-                    {t('cancel')}
-                  </Button>
-                </div>
-              </div>
+              <MonthlyBudgetSliderCard
+                currentTotal={calculatedTotalBudgeted + (budget?.totalAvailable || 0)}
+                minBudgeted={budget?.totalBudgeted || 0}
+                currency={currency}
+                decimalSeparator={decimalSeparator}
+                isLoading={updateBudgetMutation.isPending}
+                onSave={handleSaveTotalBudgetAmount}
+                onCancel={() => setIsEditingTotal(false)}
+              />
             ) : (
               <div
                 onClick={() => {
                   setIsEditingTotal(true);
                   setTotalBudget((calculatedTotalBudgeted + (budget?.totalAvailable || 0)).toString());
                 }}
-                className="p-3 rounded-lg bg-slate-900/10 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 transition-all duration-200 cursor-pointer border border-slate-900/20 dark:border-white/20"
+                className="p-2.5 sm:p-3 rounded-xl bg-muted/40 hover:bg-muted/70 transition-all duration-200 cursor-pointer border border-border/60"
               >
-                <div className={cn("text-base sm:text-lg font-medium text-slate-900 dark:text-white", isPrivateMode && "sensitive-amount")}>
+                <div className={cn("text-base sm:text-lg font-semibold tabular-nums text-foreground", isPrivateMode && "sensitive-amount")}>
                   {formatAmount(
                     calculatedTotalBudgeted + (budget?.totalAvailable || 0),
                     currency,
                     decimalSeparator
                   )}
                 </div>
-                <div className="text-xs sm:text-sm text-slate-600 dark:text-white/60">
+                <div className="text-xs text-muted-foreground">
                   {t('totalBudgeted')} ({t('edit')})
                 </div>
               </div>
@@ -780,62 +764,79 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-          <div className="p-3 sm:p-4 rounded-xl bg-slate-900/10 dark:bg-white/10 backdrop-blur-sm border border-slate-900/20 dark:border-white/20">
-            <div className="text-xs sm:text-sm text-slate-600 dark:text-white/60">
+        <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2.5 sm:gap-4">
+          <div className="p-2.5 sm:p-4 rounded-xl bg-muted/30 backdrop-blur-sm border border-border/50">
+            <div className="text-xs sm:text-sm text-muted-foreground">
               {t('budgeted')}
             </div>
-            <div className={cn("text-base sm:text-lg font-medium mt-1 text-slate-900 dark:text-white", isPrivateMode && "sensitive-amount")}>
+            <div className={cn("text-sm sm:text-lg font-semibold tabular-nums mt-0.5 sm:mt-1 text-foreground", isPrivateMode && "sensitive-amount")}>
               {formatAmount(calculatedTotalBudgeted, currency, decimalSeparator)}
             </div>
           </div>
-          <div className="p-3 sm:p-4 rounded-xl bg-slate-900/10 dark:bg-white/10 backdrop-blur-sm border border-slate-900/20 dark:border-white/20">
-            <div className="text-xs sm:text-sm text-slate-600 dark:text-white/60">
+          <div className="p-2.5 sm:p-4 rounded-xl bg-muted/30 backdrop-blur-sm border border-border/50">
+            <div className="text-xs sm:text-sm text-muted-foreground">
               {t('availableToBudget')}
             </div>
-            <div className={cn("text-base sm:text-lg font-medium mt-1 text-slate-900 dark:text-white", isPrivateMode && "sensitive-amount")}>
+            <div className={cn("text-sm sm:text-lg font-semibold tabular-nums mt-0.5 sm:mt-1 text-foreground", isPrivateMode && "sensitive-amount")}>
               {formatAmount(budget?.totalAvailable || 0, currency, decimalSeparator)}
             </div>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent>
-        <div className="space-y-4">
+      <CardContent className="px-3.5 pb-4 pt-0 sm:p-6 sm:pt-0">
+        <div className="space-y-3 sm:space-y-4">
           {budget && categoriesWithSpent.length > 0 ? (
-            <DragDropContext onDragEnd={handleDragEnd}>
-              <Droppable droppableId="categories">
-                {(provided) => (
-                  <div
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    className="space-y-4"
-                  >
-                    {categoriesWithSpent.map((category, index) => (
-                      <Draggable
-                        key={category._id || category.id}
-                        draggableId={category._id || category.id || `cat-${index}`}
-                        index={index}
-                      >
-                        {(draggableProvided) => (
-                          <BudgetCategoryItem
-                            category={category}
-                            onRemove={handleRemoveCategory}
-                            onUpdate={handleUpdateCategory}
-                            totalAvailable={budget.totalAvailable}
-                            existingCategoryNames={existingCategoryNames}
-                            dragHandleProps={draggableProvided.dragHandleProps}
-                            draggableProps={draggableProvided.draggableProps}
-                            innerRef={draggableProvided.innerRef}
-                          />
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
+            <>
+              <div className="flex items-center justify-between px-1 sm:hidden">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t("categories")}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsEditingCategories((prev) => !prev)}
+                  className="btn-compact h-7 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  {isEditingCategories ? t("doneEditing") : t("editCategories")}
+                </Button>
+              </div>
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="categories">
+                  {(provided) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className="rounded-2xl border border-border/60 bg-card/60 divide-y divide-border/50 overflow-hidden sm:rounded-none sm:border-0 sm:bg-transparent sm:divide-y-0 sm:space-y-4 sm:overflow-visible"
+                    >
+                      {categoriesWithSpent.map((category, index) => (
+                        <Draggable
+                          key={category._id || category.id}
+                          draggableId={category._id || category.id || `cat-${index}`}
+                          index={index}
+                        >
+                          {(draggableProvided) => (
+                            <BudgetCategoryItem
+                              category={category}
+                              onRemove={handleRemoveCategory}
+                              onUpdate={handleUpdateCategory}
+                              totalAvailable={budget.totalAvailable}
+                              existingCategoryNames={existingCategoryNames}
+                              isEditMode={isEditingCategories}
+                              dragHandleProps={draggableProvided.dragHandleProps}
+                              draggableProps={draggableProvided.draggableProps}
+                              innerRef={draggableProvided.innerRef}
+                            />
+                          )}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            </>
           ) : (
             <div className="text-center py-8 sm:py-12 px-4 rounded-lg bg-slate-900/5 dark:bg-white/5 backdrop-blur-sm border border-slate-900/10 dark:border-white/10">
               <div className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-900/20 dark:bg-white/20 mb-3 sm:mb-4">
