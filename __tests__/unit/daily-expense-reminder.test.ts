@@ -12,10 +12,14 @@ jest.mock("@/lib/admin/notification-recipients", () => ({
     mockPruneStalePushSubscriptions(...args),
 }));
 
-jest.mock("@/lib/notifications", () => ({
-  sendNotificationToRecipients: (...args: unknown[]) =>
-    mockSendNotificationToRecipients(...args),
-}));
+jest.mock("@/lib/notifications", () => {
+  const actual = jest.requireActual("@/lib/notifications");
+  return {
+    ...actual,
+    sendNotificationToRecipients: (...args: unknown[]) =>
+      mockSendNotificationToRecipients(...args),
+  };
+});
 
 import {
   buildDailyReminderPayload,
@@ -63,12 +67,19 @@ describe("daily expense reminder notifications", () => {
     expect(resolveReminderSlot("morning", new Date("2026-12-02T19:30:00Z"))).toBe("morning");
   });
 
-  it("builds unique per-slot payloads pointing to /budget", () => {
-    const payload = buildDailyReminderPayload("evening", new Date("2026-12-02T19:30:00Z"));
-    expect(payload.url).toBe("/budget");
-    expect(payload.tag).toBe("daily-expense-reminder-2026-12-02-evening");
-    expect(payload.renotify).toBe(true);
-    expect(payload.body).toContain("gastos de hoy");
+  it("builds unique per-slot payloads pointing to canonical /budget URL", () => {
+    const prevAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    process.env.NEXT_PUBLIC_APP_URL = "https://www.presusimple.online";
+    try {
+      const payload = buildDailyReminderPayload("evening", new Date("2026-12-02T19:30:00Z"));
+      expect(payload.url).toBe("https://www.presusimple.online/budget");
+      expect(payload.defaultActionUrl).toBe("https://www.presusimple.online/budget");
+      expect(payload.tag).toBe("daily-expense-reminder-2026-12-02-evening");
+      expect(payload.renotify).toBe(true);
+      expect(payload.body).toContain("gastos de hoy");
+    } finally {
+      process.env.NEXT_PUBLIC_APP_URL = prevAppUrl;
+    }
   });
 
   it("sends reminders to active subscribers and prunes stale 410/404 subscriptions", async () => {

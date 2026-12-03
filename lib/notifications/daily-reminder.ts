@@ -1,5 +1,6 @@
 import {
   NotificationPayload,
+  resolveNotificationUrl,
   sendNotificationToRecipients,
 } from "@/lib/notifications";
 import {
@@ -60,14 +61,15 @@ export function buildDailyReminderPayload(
 ): NotificationPayload {
   const dateKey = now.toISOString().slice(0, 10);
   const copy = REMINDER_COPY[slot];
+  const budgetUrl = resolveNotificationUrl("/budget");
 
   return {
     title: copy.title,
     body: copy.body,
     icon: "/icons/icon-192x192.png",
     badge: "/icons/icon-72x72.png",
-    url: "/budget",
-    defaultActionUrl: "/budget",
+    url: budgetUrl,
+    defaultActionUrl: budgetUrl,
     tag: `daily-expense-reminder-${dateKey}-${slot}`,
     renotify: true,
     mutable: true,
@@ -80,7 +82,7 @@ export function buildDailyReminderPayload(
       {
         action: "open_budget",
         title: "Actualizar gastos",
-        url: "/budget",
+        url: budgetUrl,
       },
       {
         action: "dismiss",

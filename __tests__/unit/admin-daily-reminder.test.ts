@@ -22,12 +22,16 @@ jest.mock("@/models/User", () => ({
   },
 }));
 
-jest.mock("@/lib/notifications", () => ({
-  sendNotificationToUser: (...args: unknown[]) =>
-    mockSendNotificationToUser(...args),
-  isStaleSubscriptionError: (statusCode?: number) =>
-    statusCode === 404 || statusCode === 410,
-}));
+jest.mock("@/lib/notifications", () => {
+  const actual = jest.requireActual("@/lib/notifications");
+  return {
+    ...actual,
+    sendNotificationToUser: (...args: unknown[]) =>
+      mockSendNotificationToUser(...args),
+    isStaleSubscriptionError: (statusCode?: number) =>
+      statusCode === 404 || statusCode === 410,
+  };
+});
 
 jest.mock("@/lib/notifications/daily-reminder", () => {
   const actual = jest.requireActual("@/lib/notifications/daily-reminder");

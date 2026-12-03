@@ -59,6 +59,23 @@ export interface NotificationPayload {
   appBadge?: number;
 }
 
+export function resolveNotificationUrl(targetUrl?: string): string {
+  const pathOrUrl = targetUrl || "/";
+  if (/^https?:\/\//i.test(pathOrUrl)) {
+    return pathOrUrl;
+  }
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "";
+  if (!baseUrl) {
+    return pathOrUrl;
+  }
+  try {
+    return new URL(pathOrUrl, baseUrl).toString();
+  } catch {
+    return pathOrUrl;
+  }
+}
+
 export function buildWebPushPayload(payload: NotificationPayload) {
   const {
     title,
@@ -78,11 +95,14 @@ export function buildWebPushPayload(payload: NotificationPayload) {
     appBadge,
   } = payload;
 
-  const resolvedDefaultUrl = defaultActionUrl ?? url;
+  const resolvedUrl = resolveNotificationUrl(url);
+  const resolvedDefaultUrl = resolveNotificationUrl(defaultActionUrl ?? url);
 
   const actionUrlMap = actions.reduce<Record<string, string>>((map, current) => {
     if (current.action) {
-      map[current.action] = current.url ?? resolvedDefaultUrl;
+      map[current.action] = current.url
+        ? resolveNotificationUrl(current.url)
+        : resolvedDefaultUrl;
     }
     return map;
   }, {});
@@ -97,12 +117,14 @@ export function buildWebPushPayload(payload: NotificationPayload) {
     action,
     title,
     ...(icon ? { icon } : {}),
-    ...(url || resolvedDefaultUrl ? { url: url ?? resolvedDefaultUrl } : {}),
+    ...(url || resolvedDefaultUrl
+      ? { url: url ? resolveNotificationUrl(url) : resolvedDefaultUrl }
+      : {}),
   }));
 
   const mergedData = {
     ...data,
-    url,
+    url: resolvedUrl,
     defaultActionUrl: resolvedDefaultUrl,
     actionUrls: actionUrlMap,
   };
@@ -112,7 +134,7 @@ export function buildWebPushPayload(payload: NotificationPayload) {
     body,
     icon,
     badge,
-    url,
+    url: resolvedUrl,
     data: mergedData,
     actions: baseActions,
     requireInteraction,
