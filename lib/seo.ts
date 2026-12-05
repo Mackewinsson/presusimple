@@ -258,6 +258,8 @@ export function getPrivacyMetadata(locale: "en" | "es"): Metadata {
         "x-default": `${PRODUCTION_APP_URL}/privacy`,
       },
     },
+    openGraph: buildOpenGraph(title, description, url, locale),
+    twitter: buildTwitter(title, description),
   };
 }
 
@@ -281,6 +283,8 @@ export function getTermsMetadata(locale: "en" | "es"): Metadata {
         "x-default": `${PRODUCTION_APP_URL}/terms`,
       },
     },
+    openGraph: buildOpenGraph(title, description, url, locale),
+    twitter: buildTwitter(title, description),
   };
 }
 
@@ -347,28 +351,27 @@ export function getLandingJsonLd(locale: "en" | "es") {
   const isSpanish = locale === "es";
   const url = isSpanish ? `${PRODUCTION_APP_URL}/es` : PRODUCTION_APP_URL;
 
+  const organization = {
+    "@type": "Organization" as const,
+    "@id": `${PRODUCTION_APP_URL}/#organization`,
+    name: SITE_NAME,
+    url: PRODUCTION_APP_URL,
+    logo: `${PRODUCTION_APP_URL}/icons/icon-512x512.png`,
+    sameAs: [PRODUCTION_APP_URL],
+  };
+
   return {
     "@context": "https://schema.org",
     "@graph": [
+      organization,
       {
-        "@type": "Organization",
+        "@type": "WebSite",
         name: SITE_NAME,
         url: PRODUCTION_APP_URL,
-        logo: `${PRODUCTION_APP_URL}/icons/icon-512x512.png`,
-        sameAs: [PRODUCTION_APP_URL],
+        inLanguage: isSpanish ? "es" : "en",
+        publisher: { "@id": organization["@id"] },
       },
       softwareApplicationNode(locale, url),
-      {
-        "@type": "WebApplication",
-        name: SITE_NAME,
-        browserRequirements: "Requires JavaScript",
-        url,
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: isSpanish ? "EUR" : "USD",
-        },
-      },
       buildFaqPageJsonLd(LANDING_FAQS[locale]),
     ],
   };

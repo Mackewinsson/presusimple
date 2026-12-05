@@ -1,9 +1,24 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTION_APP_URL } from "@/lib/constants/branding";
+import {
+  AI_SEARCH_BOT_USER_AGENTS,
+  ROBOTS_DISALLOW_PATHS,
+  ROBOTS_PUBLIC_ALLOW_PATHS,
+} from "@/lib/seo-crawl";
+
+const disallow = [...ROBOTS_DISALLOW_PATHS];
+const publicAllow = [...ROBOTS_PUBLIC_ALLOW_PATHS];
+
+const aiBotRules = AI_SEARCH_BOT_USER_AGENTS.map((userAgent) => ({
+  userAgent,
+  allow: publicAllow,
+  disallow,
+}));
 
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
+  const rules = [
+    ...aiBotRules,
+    {
       userAgent: "*",
       allow: "/",
       // Note: /auth/ is intentionally NOT disallowed here. Disallowing crawl
@@ -12,8 +27,13 @@ export default function robots(): MetadataRoute.Robots {
       // "Indexed, though blocked by robots.txt" in GSC despite being listed
       // here previously. Letting Googlebot crawl + see noindex is the
       // correct way to get it fully deindexed.
-      disallow: ["/api/", "/admin/", "/budget/", "/dashboard/", "/history/"],
+      disallow,
     },
-    sitemap: `${PRODUCTION_APP_URL}/sitemap.xml`,
+  ];
+
+  return {
+    rules: rules as MetadataRoute.Robots["rules"],
+    host: PRODUCTION_APP_URL.replace(/\/$/, ""),
+    sitemap: `${PRODUCTION_APP_URL.replace(/\/$/, "")}/sitemap.xml`,
   };
 }
