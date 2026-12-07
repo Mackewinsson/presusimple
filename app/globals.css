@@ -588,7 +588,7 @@ select {
 
   /* Theme-aware heading gradient for marketing pages */
   .heading-gradient {
-    @apply bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-gray-300 bg-clip-text text-transparent pb-[0.12em];
   }
 
   .private-mode .sensitive-amount {
