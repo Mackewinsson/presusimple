@@ -52,8 +52,8 @@ export default function PWALandingPage() {
     setReferralQuery(code ? `?${REFERRAL_QUERY_PARAM}=${code}` : "");
   }, []);
 
-  // Show PWA-first experience for mobile users who haven't installed the app
-  const shouldShowPWAFirst = pwaStatus.shouldShowPWAFirst && isMobile;
+  // Show PWA-first experience only for logged-in mobile users who haven't installed the app
+  const shouldShowPWAFirst = Boolean(session) && pwaStatus.shouldShowPWAFirst && isMobile;
 
   const handleInstall = async () => {
     if (pwaStatus.pwaInstall.deferredPrompt) {
@@ -88,20 +88,37 @@ export default function PWALandingPage() {
                 <AppIcon size={24} className="h-6 w-6" />
                 <h1 className="text-lg font-bold text-foreground">{t('appName')}</h1>
               </div>
-              <div className="flex items-center gap-2">
-                <LanguageSwitcher />
-                <ThemeToggle />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label="Toggle menu"
+                aria-expanded={mobileMenuOpen}
+                className="btn-compact inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border/60 bg-white/10 text-foreground hover:bg-white/20 transition-colors"
+              >
+                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
+            {mobileMenuOpen && (
+              <div className="mt-3 pt-3 border-t border-border/60 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <LanguageSwitcher />
+                  <ThemeToggle />
+                </div>
                 {session && (
                   <Button
-                    onClick={handleSignOut}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleSignOut();
+                    }}
                     variant="ghost"
                     size="sm"
+                    className="w-full"
                   >
                     {t('signOut')}
                   </Button>
                 )}
               </div>
-            </div>
+            )}
           </div>
         </header>
 
@@ -225,72 +242,78 @@ export default function PWALandingPage() {
                 SinFuga
               </h1>
             </Link>
-            {/* Desktop controls */}
-            <div className="hidden sm:flex items-center gap-4 shrink-0">
-              <LanguageSwitcher />
-              <ThemeToggle />
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+              <div className="hidden sm:flex items-center gap-4">
+                <LanguageSwitcher />
+                <ThemeToggle />
+              </div>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLaunchApp();
+                }}
+                className="btn-compact w-full inline-flex items-center justify-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-sm shadow-lg font-medium"
+              >
+                <span>{t('launchApp')}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
               {session ? (
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm whitespace-nowrap"
                 >
                   <span>{t('signOut')}</span>
                 </button>
               ) : (
                 <Link
                   href={`/auth/login${referralQuery}`}
-                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm whitespace-nowrap"
                 >
                   <span>{t('signIn')}</span>
                 </Link>
               )}
               <button
                 onClick={handleLaunchApp}
-                className="inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-sm shadow-lg font-medium whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-sm shadow-lg font-medium whitespace-nowrap"
               >
                 <span>{t('launchApp')}</span>
                 <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Mobile controls: primary CTA + hamburger menu */}
-            <div className="flex sm:hidden items-center gap-2 shrink-0">
-              <button
-                onClick={handleLaunchApp}
-                className="btn-compact inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 h-8 px-2.5 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-xs shadow-lg font-medium whitespace-nowrap"
-              >
-                <span>{t('launchApp')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
-                className="btn-compact h-8 w-8 flex items-center justify-center rounded-lg border border-gray-300/50 dark:border-white/20 bg-white/10 text-slate-900 dark:text-white hover:bg-white/20 transition-colors"
+                className="btn-compact sm:hidden inline-flex items-center justify-center h-8 w-8 rounded-lg border border-border/60 bg-white/10 text-foreground hover:bg-white/20 transition-colors"
               >
-                {mobileMenuOpen ? (
-                  <X className="h-4 w-4" />
-                ) : (
-                  <Menu className="h-4 w-4" />
-                )}
+                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          {/* Mobile dropdown menu */}
           {mobileMenuOpen && (
-            <div className="sm:hidden border-t border-white/10 mt-2.5 pt-3 pb-1 flex flex-col gap-3">
+            <div className="sm:hidden mt-3 pt-3 border-t border-white/10 flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <LanguageSwitcher />
                 <ThemeToggle />
               </div>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLaunchApp();
+                }}
+                className="btn-compact w-full inline-flex items-center justify-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-sm shadow-lg font-medium"
+              >
+                <span>{t('launchApp')}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
               {session ? (
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
                     handleSignOut();
                   }}
-                  className="btn-compact w-full inline-flex items-center justify-center bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 h-9 px-4 rounded-lg hover:bg-white/20 transition-all duration-200 text-sm"
+                  className="btn-compact w-full inline-flex items-center justify-center bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm font-medium"
                 >
                   {t('signOut')}
                 </button>
@@ -298,7 +321,7 @@ export default function PWALandingPage() {
                 <Link
                   href={`/auth/login${referralQuery}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 h-9 px-4 rounded-lg hover:bg-white/20 transition-all duration-200 text-sm"
+                  className="w-full inline-flex items-center justify-center bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm font-medium"
                 >
                   {t('signIn')}
                 </Link>
