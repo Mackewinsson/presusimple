@@ -21,60 +21,60 @@
     /* Base colors */
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    
+
     /* Card colors */
     --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
-    
+
     /* Popover colors */
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    
+
     /* Primary colors — brand green (#D3FF3D) */
     --primary: 67 100% 62%;
     --primary-foreground: 222.2 84% 4.9%;
-    
+
     /* Secondary colors */
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
-    
+
     /* Muted colors */
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
-    
+
     /* Accent — bright brand green surface + near-black text */
     --accent: 67 100% 62%;
     --accent-foreground: 222.2 84% 4.9%;
     --accent-muted: 67 35% 18%;
-    
+
     /* Destructive colors */
     --destructive: 0 84% 65%;
     --destructive-foreground: 222.2 84% 4.9%;
-    
+
     /* Border and input colors */
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 67 100% 62%;
-    
+
     /* Success — brand lime for text/icons (same hue as accent) */
     --success: 67 100% 62%;
     --success-foreground: 222.2 84% 4.9%;
-    
+
     /* Warning colors */
     --warning: 38 92% 50%;
     --warning-foreground: 222.2 84% 4.9%;
-    
+
     /* Info colors */
     --info: 217 91% 60%;
     --info-foreground: 210 40% 98%;
-    
+
     /* Chart colors */
     --chart-1: 67 100% 62%;
     --chart-2: 217 91% 60%;
     --chart-3: 67 100% 62%;
     --chart-4: 38 92% 50%;
     --chart-5: 0 84% 65%;
-    
+
     /* Radius */
     --radius: 0.75rem;
   }
@@ -83,53 +83,53 @@
     /* Base colors */
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
-    
+
     /* Card colors */
     --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
-    
+
     /* Popover colors */
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    
+
     /* Primary colors — brand green (#D3FF3D) */
     --primary: 67 100% 62%;
     --primary-foreground: 222.2 84% 4.9%;
-    
+
     /* Secondary colors */
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
-    
+
     /* Muted colors */
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
-    
+
     /* Accent — bright brand green surface + near-black text */
     --accent: 67 100% 62%;
     --accent-foreground: 222.2 84% 4.9%;
     --accent-muted: 67 35% 18%;
-    
+
     /* Destructive colors */
     --destructive: 0 84% 65%;
     --destructive-foreground: 222.2 84% 4.9%;
-    
+
     /* Border and input colors */
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 67 100% 62%;
-    
+
     /* Success — brand lime for text/icons (same hue as accent) */
     --success: 67 100% 62%;
     --success-foreground: 222.2 84% 4.9%;
-    
+
     /* Warning colors */
     --warning: 38 92% 50%;
     --warning-foreground: 222.2 84% 4.9%;
-    
+
     /* Info colors */
     --info: 217 91% 60%;
     --info-foreground: 210 40% 98%;
-    
+
     /* Chart colors */
     --chart-1: 67 100% 62%;
     --chart-2: 217 91% 60%;
@@ -142,53 +142,53 @@
     /* Base colors */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
-    
+
     /* Card colors */
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
-    
+
     /* Popover colors */
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    
+
     /* Primary colors — brand green (#D3FF3D) */
     --primary: 67 100% 62%;
     --primary-foreground: 222.2 84% 4.9%;
-    
+
     /* Secondary colors */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 84% 4.9%;
-    
+
     /* Muted colors */
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    
+
     /* Accent — bright brand green surface + near-black text (same in both modes) */
     --accent: 67 100% 62%;
     --accent-foreground: 222.2 84% 4.9%;
     --accent-muted: 67 45% 94%;
-    
+
     /* Destructive colors */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    
+
     /* Border and input colors */
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 68 100% 27%;
-    
+
     /* Success — darker lime readable on white backgrounds */
     --success: 68 100% 27%;
     --success-foreground: 210 40% 98%;
-    
+
     /* Warning colors */
     --warning: 38 92% 50%;
     --warning-foreground: 222.2 84% 4.9%;
-    
+
     /* Info colors */
     --info: 217 91% 60%;
     --info-foreground: 210 40% 98%;
-    
+
     /* Chart colors */
     --chart-1: 68 100% 27%;
     --chart-2: 217 91% 60%;
@@ -202,13 +202,13 @@
   * {
     @apply border-border;
   }
-  
+
   html {
     -webkit-text-size-adjust: 100%;
     -ms-text-size-adjust: 100%;
     scroll-behavior: smooth;
   }
-  
+
   body {
     @apply bg-background text-foreground font-sans text-base md:text-lg;
     min-height: 100vh;
@@ -220,7 +220,11 @@
   }
 
   /* Prevent media elements from overflowing their containers */
-  img, video, svg, canvas, iframe {
+  img,
+  video,
+  svg,
+  canvas,
+  iframe {
     max-width: 100%;
   }
 
@@ -315,18 +319,19 @@
     /* body {
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
     } */
-    
+
     /* Ensure main content has proper bottom padding for mobile bottom tab */
     main {
-      padding-bottom: calc(80px + env(safe-area-inset-bottom)); /* Space for bottom tab + safe area */
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      /* Space for bottom tab + safe area */
       min-height: calc(100vh - 80px - env(safe-area-inset-bottom));
     }
-    
+
     /* Mobile header spacing */
     .mobile-header-spacing {
       padding-top: calc(60px + env(safe-area-inset-top));
     }
-    
+
     /* Ensure all page containers have proper bottom spacing on mobile */
     .page-container {
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
@@ -339,9 +344,13 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
-    
+
     /* Allow text selection in content areas */
-    p, span, div[contenteditable], input, textarea {
+    p,
+    span,
+    div[contenteditable],
+    input,
+    textarea {
       -webkit-user-select: text;
       user-select: text;
     }
@@ -556,6 +565,7 @@ select {
 }
 
 @layer utilities {
+
   /* Filled accent surface — always pairs green bg with readable dark text */
   .accent-fill {
     @apply bg-accent text-accent-foreground border border-black/10 dark:border-transparent;
