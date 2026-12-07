@@ -211,44 +211,41 @@ export default function PWALandingPage() {
     <div className="min-h-screen gradient-bg-dark flex flex-col">
       <ReferralInviteBanner />
       <header className="border-b border-white/10 dark:border-white/10 bg-white/5 dark:bg-white/5 backdrop-blur-xl sticky top-0 z-50">
-        <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
-          <div className="flex items-center justify-between">
+        <div className="container mx-auto px-3 sm:px-6 py-2.5 sm:py-4">
+          <div className="flex items-center justify-between gap-2">
             <Link
               href="/"
-              className="flex items-center gap-2 sm:gap-3 hover:opacity-90 transition-opacity"
+              className="flex items-center gap-1.5 sm:gap-3 shrink-0 hover:opacity-90 transition-opacity"
             >
-              <AppIcon size={40} className="h-7 w-7 sm:h-9 sm:w-9 md:h-10 md:w-10" />
-              <h1 className="text-lg sm:text-2xl font-bold heading-gradient">
+              <AppIcon size={40} className="h-7 w-7 sm:h-9 sm:w-9 md:h-10 md:w-10 shrink-0" />
+              <h1 className="text-base sm:text-2xl font-bold heading-gradient whitespace-nowrap">
                 SinFuga
               </h1>
             </Link>
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
               <LanguageSwitcher />
               <ThemeToggle />
               {session ? (
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-xs sm:text-sm"
+                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-xs sm:text-sm whitespace-nowrap"
                 >
-                  <span className="hidden sm:inline">{t('signOut')}</span>
-                  <span className="sm:hidden">{t('signOut')}</span>
+                  <span>{t('signOut')}</span>
                 </button>
               ) : (
                 <Link
                   href={`/auth/login${referralQuery}`}
-                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-xs sm:text-sm"
+                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-xs sm:text-sm whitespace-nowrap"
                 >
-                  <span className="hidden sm:inline">{t('signIn')}</span>
-                  <span className="sm:hidden">{t('signIn')}</span>
+                  <span>{t('signIn')}</span>
                 </Link>
               )}
               <button
                 onClick={handleLaunchApp}
-                className="inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-xs sm:text-sm shadow-lg font-medium"
+                className="inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-xs sm:text-sm shadow-lg font-medium whitespace-nowrap"
               >
-                <span className="hidden sm:inline">{t('launchApp')}</span>
-                <span className="sm:hidden">{t('launchApp')}</span>
-                <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span>{t('launchApp')}</span>
+                <ArrowRight className="hidden sm:inline h-4 w-4" />
               </button>
             </div>
           </div>

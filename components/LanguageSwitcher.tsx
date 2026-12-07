@@ -32,13 +32,13 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <Globe className="h-4 w-4" />
+    <div className="flex items-center gap-1 sm:gap-2">
+      <Globe className="hidden sm:block h-4 w-4" />
       <Button
         variant="ghost"
         size="sm"
         onClick={switchToEnglish}
-        className={`text-xs ${
+        className={`h-7 px-2 sm:h-9 sm:px-3 text-xs ${
           currentLocale === 'en'
             ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
             : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -50,7 +50,7 @@ export default function LanguageSwitcher() {
         variant="ghost"
         size="sm"
         onClick={switchToSpanish}
-        className={`text-xs ${
+        className={`h-7 px-2 sm:h-9 sm:px-3 text-xs ${
           currentLocale === 'es'
             ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
             : 'bg-muted text-muted-foreground hover:bg-muted/80'

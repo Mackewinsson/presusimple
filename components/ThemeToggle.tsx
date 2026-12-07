@@ -4,7 +4,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 
 const toggleClassName =
-  "p-2 rounded-lg border border-border bg-card text-foreground transition-all duration-200 hover:bg-muted";
+  "p-1.5 sm:p-2 rounded-lg border border-border bg-card text-foreground transition-all duration-200 hover:bg-muted";
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -13,7 +13,7 @@ export default function ThemeToggle() {
   if (!theme) {
     return (
       <button className={toggleClassName} aria-label="Loading theme" disabled>
-        <div className="h-5 w-5 animate-pulse bg-muted rounded" />
+        <div className="h-4 w-4 sm:h-5 sm:w-5 animate-pulse bg-muted rounded" />
       </button>
     );
   }
@@ -25,9 +25,9 @@ export default function ThemeToggle() {
       aria-label="Toggle theme"
     >
       {theme === "light" ? (
-        <Moon className="h-5 w-5" />
+        <Moon className="h-4 w-4 sm:h-5 sm:w-5" />
       ) : (
-        <Sun className="h-5 w-5" />
+        <Sun className="h-4 w-4 sm:h-5 sm:w-5" />
       )}
     </button>
   );
