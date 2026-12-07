@@ -392,7 +392,7 @@ Copy `env.example` to `.env.local`. Never commit `.env.local`.
 | `NEXT_PUBLIC_ADMIN_EMAILS` | Optional client mirror; prefer `session.user.isAdmin` after sign-in |
 | `JWT_SECRET` | Mobile/API JWT signing |
 
-Set admin and JWT vars on **Production** and **Development** in Vercel. Preview may require branch-specific env in the Vercel dashboard.
+Set admin, JWT, and app URL vars (`NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`, etc.) in **Coolify** (not Vercel) under the SinFuga application's Environment Variables.
 
 See `README.md` and `docs/billing-lemon-squeezy.md` for full setup.
 
@@ -411,7 +411,7 @@ See `README.md` and `docs/billing-lemon-squeezy.md` for full setup.
 
 When shipping billing, admin, or SEO changes:
 
-1. **Push** commits to `origin/main` and deploy on Vercel.
+1. **Push** commits to `origin/main` and deploy on **Coolify** (not Vercel).
 2. **Env vars** — confirm Lemon Squeezy, `ADMIN_EMAILS`, `JWT_SECRET`, `BILLING_GRACE_PERIOD_DAYS` on target environment.
 3. **Billing migration** — if MongoDB was not migrated locally, run `node scripts/migrate-billing-grace-period.js --dry-run` then apply against that environment's DB.
 4. **Lemon Squeezy webhook** — point production webhook to `/api/lemonsqueezy/webhook`; verify with a test event.
