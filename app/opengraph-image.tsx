@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "SinFuga – Budgeting Made Easy";
+export const alt = "SinFuga – Stop Money Leaks. Budget with Purpose.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -53,7 +53,7 @@ export default function OpenGraphImage() {
             maxWidth: 800,
           }}
         >
-          Zero-based budgeting made easy
+          Stop money leaks. Budget every dollar.
         </div>
       </div>
     ),

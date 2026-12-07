@@ -53,15 +53,15 @@ const ES_KEYWORDS = [
 ];
 
 const EN_LANDING = {
-  title: "Free Online Budget Planner | SinFuga",
+  title: "SinFuga — Stop Money Leaks with a Clear Monthly Budget",
   description:
-    "Make a monthly budget online for free. Track expenses, set category limits, zero-based planning. Start your 30-day trial with SinFuga.",
+    "Stop wondering where your money went. Build a zero-based monthly budget, track daily expenses in seconds, and plug every leak. 30-day free trial.",
 };
 
 const ES_LANDING = {
-  title: "Presupuesto online gratis | Pareja y control de gastos",
+  title: "SinFuga — Presupuesto mensual para que tu dinero no se escape",
   description:
-    "Crea tu presupuesto mensual online gratis. Comparte gastos en pareja, controla el día a día y ahorra. Prueba SinFuga 30 días sin tarjeta.",
+    "Deja de preguntarte a dónde se fue tu dinero. Crea tu presupuesto mensual, controla gastos diarios al instante y frena las fugas. Prueba 30 días gratis.",
 };
 
 const EN_DEVELOPERS = {

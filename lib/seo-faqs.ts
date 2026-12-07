@@ -6,46 +6,46 @@ export interface FaqItem {
 export const LANDING_FAQS: Record<"en" | "es", FaqItem[]> = {
   en: [
     {
-      question: "What is zero-based budgeting?",
+      question: "How does SinFuga stop money leaks?",
       answer:
-        "Zero-based budgeting assigns every dollar of income to a specific category before you spend it. At month-end, income minus planned spending equals zero—not because you spent everything, but because every dollar had a job.",
+        "SinFuga uses zero-based monthly budgeting: you assign every dollar of income to a category before you spend it and log daily expenses against those limits. Small impulse buys and forgotten costs become visible immediately.",
     },
     {
       question: "Is SinFuga free?",
       answer:
-        "SinFuga offers a 30-day free trial with full Pro features. After the trial, you can subscribe to Pro or use the free tier for core budgeting and expense tracking.",
+        "You get a 30-day free trial with full Pro features—no credit card required. Afterward, you can upgrade to Pro or continue with the free tier for core budgeting and expense tracking.",
     },
     {
-      question: "Does SinFuga work in Spanish?",
+      question: "Can I use SinFuga in Spanish and English?",
       answer:
-        "Yes. SinFuga is fully available in English and Spanish, including the UI, blog, and support for multiple currencies.",
+        "Yes. SinFuga is fully available in English and Spanish, including the app interface, blog guides, and support for multiple currencies.",
     },
     {
-      question: "Can I use SinFuga on my phone?",
+      question: "Can I install SinFuga on my phone?",
       answer:
-        "Yes. SinFuga is a Progressive Web App (PWA) you can install on iOS and Android for an app-like experience with offline support.",
+        "Yes. SinFuga is a fast Progressive Web App (PWA) you can install on iOS, Android, or desktop to log expenses in seconds, even offline.",
     },
   ],
   es: [
     {
-      question: "¿Qué es el presupuesto base cero?",
+      question: "¿Cómo evita SinFuga que se me escape el dinero?",
       answer:
-        "El presupuesto base cero asigna cada euro de ingreso a una categoría específica antes de gastarlo. Al cierre del mes, ingresos menos gasto planificado es cero—no porque hayas gastado todo, sino porque cada euro tenía un trabajo.",
+        "SinFuga aplica el presupuesto base cero: al empezar el mes asignas cada euro o dólar de tus ingresos a una categoría con límite claro y registras tus gastos diarios al instante. Así detectas gastos hormiga y fugas antes de que arruinen tu mes.",
     },
     {
       question: "¿SinFuga es gratis?",
       answer:
-        "SinFuga ofrece 30 días de prueba gratis con funciones Pro. Tras la prueba, puedes suscribirte a Pro o usar el plan gratuito para presupuesto y control de gastos básicos.",
+        "Tienes 30 días de prueba gratis con todas las funciones Pro, sin tarjeta. Después puedes pasarte a Pro o seguir usando el plan gratuito para tu presupuesto mensual y control de gastos.",
     },
     {
-      question: "¿SinFuga funciona en español?",
+      question: "¿Funciona en español y con distintas monedas?",
       answer:
-        "Sí. SinFuga está disponible en inglés y español, incluida la interfaz, el blog y soporte para varias monedas.",
+        "Sí. SinFuga está disponible en español e inglés, incluida la interfaz, las guías del blog y soporte para múltiples monedas.",
     },
     {
       question: "¿Puedo usar SinFuga en el móvil?",
       answer:
-        "Sí. SinFuga es una aplicación web progresiva (PWA) que puedes instalar en iOS y Android con experiencia similar a una app y soporte sin conexión.",
+        "Sí. SinFuga es una PWA rápida que puedes instalar en iOS, Android o escritorio para anotar cualquier gasto en segundos, incluso sin conexión.",
     },
   ],
 };
