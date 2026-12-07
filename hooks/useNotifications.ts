@@ -7,6 +7,7 @@ export interface NotificationState {
   permission: NotificationPermission;
   isSupported: boolean;
   isSubscribed: boolean;
+  isCheckingSubscription: boolean;
   subscription: PushSubscription | null;
   isLoading: boolean;
   error: string | null;
@@ -52,16 +53,20 @@ export function useNotifications(): NotificationHookReturn {
     permission: 'default',
     isSupported: false,
     isSubscribed: false,
+    isCheckingSubscription: true,
     subscription: null,
     isLoading: false,
     error: null,
   });
 
-  const checkSubscription = useCallback(async () => {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  const checkSubscription = useCallback(async (existingRegistration?: ServiceWorkerRegistration | null) => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      setState(prev => ({ ...prev, isCheckingSubscription: false }));
+      return;
+    }
 
     try {
-      const registration = await navigator.serviceWorker.getRegistration();
+      const registration = existingRegistration ?? await navigator.serviceWorker.getRegistration();
       if (!registration) {
         setState(prev => ({ ...prev, isSubscribed: false, subscription: null }));
         return;
@@ -72,11 +77,13 @@ export function useNotifications(): NotificationHookReturn {
         ...prev,
         isSubscribed: !!subscription,
         subscription,
+        isCheckingSubscription: false,
       }));
     } catch (error) {
       console.error('Error checking subscription:', error);
       setState(prev => ({
         ...prev,
+        isCheckingSubscription: false,
         error: 'Failed to check subscription status',
       }));
     }
@@ -95,6 +102,7 @@ export function useNotifications(): NotificationHookReturn {
       ...prev,
       isSupported,
       permission: isSupported ? Notification.permission : 'denied',
+      isCheckingSubscription: isSupported,
     }));
 
     if (isSupported) {
@@ -103,6 +111,11 @@ export function useNotifications(): NotificationHookReturn {
       // By the time the user clicks "Enable", the SW will already be active.
       ensureServiceWorkerRegistered().then((reg) => {
         swRegistrationRef.current = reg;
+        if (reg) {
+          checkSubscription(reg);
+        } else {
+          setState(prev => ({ ...prev, isCheckingSubscription: false }));
+        }
       });
     }
   }, [checkSubscription]);

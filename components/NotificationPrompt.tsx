@@ -32,6 +32,7 @@ export default function NotificationPrompt({
     permission,
     isSupported,
     isSubscribed,
+    isCheckingSubscription,
     isLoading,
     error,
     enableNotifications,
@@ -42,24 +43,32 @@ export default function NotificationPrompt({
   const [hasBeenDismissed, setHasBeenDismissed] = useState(false);
 
   useEffect(() => {
-    if (!session?.user?.email || !showForExistingUsers) return;
+    if (!session?.user?.email || !showForExistingUsers) {
+      setIsVisible(false);
+      return;
+    }
 
     if (
       budgetLoading ||
+      isCheckingSubscription ||
       !hasBudget ||
       !isSupported ||
-      (permission === 'granted' && isSubscribed) ||
+      permission !== 'default' ||
       isSubscribed ||
       hasBeenDismissed
     ) {
+      setIsVisible(false);
       return;
     }
 
     const dismissedKey = `notification-prompt-dismissed-${session.user.email}`;
+    const completedKey = `notification-prompt-completed-${session.user.email}`;
     const wasDismissed = localStorage.getItem(dismissedKey);
+    const wasCompleted = localStorage.getItem(completedKey);
 
-    if (wasDismissed) {
+    if (wasDismissed || wasCompleted) {
       setHasBeenDismissed(true);
+      setIsVisible(false);
       return;
     }
 
@@ -75,6 +84,7 @@ export default function NotificationPrompt({
     isSupported,
     permission,
     isSubscribed,
+    isCheckingSubscription,
     hasBeenDismissed,
     showForExistingUsers,
   ]);
