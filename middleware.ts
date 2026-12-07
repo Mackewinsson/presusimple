@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { applyReferralCookie } from "@/lib/referrals/capture";
 
+const LEGACY_REDIRECT_HOSTS = new Set([
+  "presusimple.com",
+  "www.presusimple.com",
+  "presusimple.online",
+  "www.presusimple.online",
+]);
+
 export function getCanonicalRedirectUrl(request: NextRequest): URL | null {
   const configuredAppUrl = process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL;
   if (!configuredAppUrl) return null;
@@ -15,11 +22,21 @@ export function getCanonicalRedirectUrl(request: NextRequest): URL | null {
     const bareRequestHost = requestHost.split(":")[0].toLowerCase();
     const canonicalHost = canonical.hostname.toLowerCase();
 
-    if (
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return null;
+    }
+
+    const isLegacyHost =
+      LEGACY_REDIRECT_HOSTS.has(bareRequestHost) &&
+      bareRequestHost !== canonicalHost;
+    const isApexToWww =
       bareRequestHost !== canonicalHost &&
-      `www.${bareRequestHost}` === canonicalHost &&
-      (request.method === "GET" || request.method === "HEAD")
-    ) {
+      `www.${bareRequestHost}` === canonicalHost;
+    const isWwwToApex =
+      bareRequestHost !== canonicalHost &&
+      bareRequestHost === `www.${canonicalHost}`;
+
+    if (isLegacyHost || isApexToWww || isWwwToApex) {
       const target = new URL(
         `${request.nextUrl.pathname}${request.nextUrl.search}`,
         canonical.origin
@@ -38,7 +55,7 @@ export async function middleware(request: NextRequest) {
   if (canonicalRedirect) {
     return applyReferralCookie(
       request,
-      NextResponse.redirect(canonicalRedirect, 308)
+      NextResponse.redirect(canonicalRedirect, 301)
     );
   }
 

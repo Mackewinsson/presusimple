@@ -71,4 +71,30 @@ describe("auth session persistence & canonical host", () => {
 
     expect(getCanonicalRedirectUrl(wwwReq)).toBeNull();
   });
+
+  it("redirects legacy presusimple domains and www to sinfuga.com preserving path and query", () => {
+    process.env.NEXTAUTH_URL = "https://sinfuga.com";
+
+    for (const legacyHost of [
+      "presusimple.com",
+      "www.presusimple.com",
+      "presusimple.online",
+      "www.presusimple.online",
+      "www.sinfuga.com",
+    ]) {
+      const req = {
+        method: "GET",
+        headers: new Map([["x-forwarded-host", legacyHost]]),
+        nextUrl: {
+          hostname: legacyHost,
+          pathname: "/blog/how-to-make-a-monthly-budget",
+          search: "?utm_source=gsc",
+        },
+      } as any;
+
+      expect(getCanonicalRedirectUrl(req)?.toString()).toBe(
+        "https://sinfuga.com/blog/how-to-make-a-monthly-budget?utm_source=gsc"
+      );
+    }
+  });
 });
