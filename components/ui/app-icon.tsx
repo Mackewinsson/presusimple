@@ -5,14 +5,14 @@ interface AppIconProps {
   size?: number;
 }
 
-export const AppIcon: React.FC<AppIconProps> = ({ className = "", size = 24 }) => {
+export const AppIcon: React.FC<AppIconProps> = ({ className = "", size = 32 }) => {
   return (
     <img 
-      src="/icons/icon-512x512.png"
+      src="/brand/sinfuga-app-icon.svg"
       alt="SinFuga"
       width={size}
       height={size}
-      className={`rounded ${className}`}
+      className={`rounded-lg ${className}`}
     />
   );
 }; 

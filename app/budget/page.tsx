@@ -161,7 +161,7 @@ function BudgetAppContent() {
                   href="/"
                   className="flex items-center gap-2 sm:gap-3 w-fit hover:opacity-90 transition-opacity"
                 >
-                  <AppIcon size={24} className="h-4 w-4 sm:h-6 sm:w-6" />
+                  <AppIcon size={40} className="h-7 w-7 sm:h-9 sm:w-9 md:h-10 md:w-10" />
                   <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground">
                     SinFuga
                   </h1>

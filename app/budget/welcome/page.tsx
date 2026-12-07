@@ -26,7 +26,7 @@ function WelcomePanel({
           </span>
         </div>
         <div className="flex items-center justify-center gap-3 mb-2">
-          <AppIcon size={24} />
+          <AppIcon size={36} className="h-7 w-7 sm:h-9 sm:w-9" />
           <h1 className="text-3xl font-bold text-foreground">{title}</h1>
         </div>
         <p className="text-lg text-muted-foreground mb-6">{description}</p>
