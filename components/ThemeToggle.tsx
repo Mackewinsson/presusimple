@@ -4,7 +4,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 
 const toggleClassName =
-  "p-1.5 sm:p-2 rounded-lg border border-border bg-card text-foreground transition-all duration-200 hover:bg-muted";
+  "btn-compact h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center rounded-lg border border-border bg-card text-foreground transition-all duration-200 hover:bg-muted";
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();

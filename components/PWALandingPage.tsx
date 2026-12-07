@@ -228,21 +228,21 @@ export default function PWALandingPage() {
               {session ? (
                 <button
                   onClick={handleSignOut}
-                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-xs sm:text-sm whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm whitespace-nowrap"
                 >
                   <span>{t('signOut')}</span>
                 </button>
               ) : (
                 <Link
                   href={`/auth/login${referralQuery}`}
-                  className="inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-xs sm:text-sm whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 bg-white/10 dark:bg-white/10 backdrop-blur-sm text-slate-900 dark:text-white border border-gray-300/50 dark:border-white/20 px-4 py-2 rounded-lg hover:bg-white/20 dark:hover:bg-white/20 transition-all duration-200 text-sm whitespace-nowrap"
                 >
                   <span>{t('signIn')}</span>
                 </Link>
               )}
               <button
                 onClick={handleLaunchApp}
-                className="inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-xs sm:text-sm shadow-lg font-medium whitespace-nowrap"
+                className="btn-compact inline-flex items-center gap-1.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 h-8 px-2.5 sm:h-auto sm:px-4 sm:py-2 rounded-lg hover:bg-slate-800 dark:hover:bg-gray-100 transition-all duration-200 text-xs sm:text-sm shadow-lg font-medium whitespace-nowrap"
               >
                 <span>{t('launchApp')}</span>
                 <ArrowRight className="hidden sm:inline h-4 w-4" />

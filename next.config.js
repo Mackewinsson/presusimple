@@ -3,6 +3,32 @@ const isDev = process.env.NODE_ENV === 'development';
 // Use: ENABLE_PWA_DEV=true npm run dev when testing notifications or install prompt
 const pwaDisabled = isDev && process.env.ENABLE_PWA_DEV !== 'true';
 
+const defaultRuntimeCaching = require('next-pwa/cache');
+
+const runtimeCaching = defaultRuntimeCaching.map((entry) => {
+  const cacheName = entry?.options?.cacheName;
+  if (cacheName === 'static-style-assets' || cacheName === 'static-js-assets') {
+    return {
+      ...entry,
+      options: {
+        ...entry.options,
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    };
+  }
+  if (cacheName === 'start-url' || cacheName === 'others') {
+    return {
+      ...entry,
+      options: {
+        ...entry.options,
+        networkTimeoutSeconds: 3,
+        cacheableResponse: { statuses: [200] },
+      },
+    };
+  }
+  return entry;
+});
+
 const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
@@ -13,6 +39,7 @@ const withPWA = require('next-pwa')({
   // fails and push notifications break ("no active Service Worker").
   buildExcludes: [/middleware-manifest\.json$/, /app-build-manifest\.json$/],
   customWorkerDir: 'worker', // Extend auto-generated SW with custom notification handling
+  runtimeCaching,
 });
 
 /** @type {import('next').NextConfig} */

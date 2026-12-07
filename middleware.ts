@@ -116,8 +116,8 @@ export async function middleware(request: NextRequest) {
     "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:;"
   );
   
-  // Performance headers for international users
-  response.headers.set("Cache-Control", "public, max-age=300, s-maxage=300"); // 5 minutes cache
+  // Prevent browsers/PWAs from serving stale HTML referencing old CSS/JS build hashes
+  response.headers.set("Cache-Control", "no-cache, must-revalidate");
   response.headers.set("Vary", "Accept-Encoding, User-Agent");
 
   return applyReferralCookie(request, response);
@@ -132,6 +132,6 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      */
-    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|sw\\.js|manifest\\.json|workbox-.*|worker-.*|icons/|splash/).*)",
   ],
 }; 

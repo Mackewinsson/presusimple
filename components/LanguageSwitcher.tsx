@@ -38,7 +38,7 @@ export default function LanguageSwitcher() {
         variant="ghost"
         size="sm"
         onClick={switchToEnglish}
-        className={`h-7 px-2 sm:h-9 sm:px-3 text-xs ${
+        className={`btn-compact h-7 px-2 sm:h-9 sm:px-3 text-xs ${
           currentLocale === 'en'
             ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
             : 'bg-muted text-muted-foreground hover:bg-muted/80'
@@ -50,7 +50,7 @@ export default function LanguageSwitcher() {
         variant="ghost"
         size="sm"
         onClick={switchToSpanish}
-        className={`h-7 px-2 sm:h-9 sm:px-3 text-xs ${
+        className={`btn-compact h-7 px-2 sm:h-9 sm:px-3 text-xs ${
           currentLocale === 'es'
             ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
             : 'bg-muted text-muted-foreground hover:bg-muted/80'
