@@ -8,6 +8,7 @@ import { ArrowLeft, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StreakWidget } from "@/components/streak/StreakWidget";
 import PrivateModeToggle from "@/components/PrivateModeToggle";
+import { AppIcon } from "@/components/ui/app-icon";
 import { getBudgetBasePath, getHistoryBasePath, isBudgetAddPath, isHistoryListPath, isHistorySubPath } from "@/lib/budget-routes";
 
 interface MobileHeaderProps {
@@ -101,11 +102,14 @@ export default function MobileHeader({
           )}
         </div>
         
-        {/* Centered title for main budget page */}
+        {/* Brand logo + title for main budget page */}
         {!shouldShowBackButton() && (
-          <h1 className="min-w-0 flex-1 truncate text-center text-base font-semibold text-foreground sm:text-lg">
-            {getTitle()}
-          </h1>
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <AppIcon size={24} className="h-6 w-6 shrink-0" />
+            <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
+              {getTitle()}
+            </h1>
+          </div>
         )}
         
         <div className="flex shrink-0 items-center gap-1.5">
