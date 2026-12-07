@@ -12,8 +12,8 @@ export interface LegalDocument {
 }
 
 const CONTACT_EMAIL = "mackewinsson@gmail.com";
-const APP_NAME = "Presusimple";
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://www.presusimple.online";
+const APP_NAME = "SinFuga";
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://sinfuga.com";
 
 export const privacyPolicyEn: LegalDocument = {
   title: "Privacy Policy",
@@ -22,7 +22,7 @@ export const privacyPolicyEn: LegalDocument = {
   sections: [
     {
       title: "Information we collect",
-      paragraphs: ["When you use Presusimple, we may collect:"],
+      paragraphs: ["When you use SinFuga, we may collect:"],
       list: [
         "Account information such as your name, email address, and authentication provider details when you sign in with Google or email credentials.",
         "Financial data you enter in the app, including budgets, categories, expenses, and related preferences.",
@@ -34,7 +34,7 @@ export const privacyPolicyEn: LegalDocument = {
       title: "How we use your information",
       paragraphs: ["We use your information to:"],
       list: [
-        "Provide, maintain, and improve the Presusimple budgeting service.",
+        "Provide, maintain, and improve the SinFuga budgeting service.",
         "Authenticate your account and keep your session secure.",
         "Process Pro subscriptions and manage billing through Lemon Squeezy.",
         "Send service-related notifications you opt into.",
@@ -51,7 +51,7 @@ export const privacyPolicyEn: LegalDocument = {
     {
       title: "Third-party services",
       paragraphs: [
-        "We use trusted providers to operate Presusimple, including:",
+        "We use trusted providers to operate SinFuga, including:",
       ],
       list: [
         "Google — OAuth sign-in (subject to Google's privacy policy).",
@@ -96,7 +96,7 @@ export const privacyPolicyEn: LegalDocument = {
     {
       title: "Children",
       paragraphs: [
-        "Presusimple is not intended for children under 16. We do not knowingly collect personal data from children.",
+        "SinFuga is not intended for children under 16. We do not knowingly collect personal data from children.",
       ],
     },
     {
@@ -119,7 +119,7 @@ export const privacyPolicyEs: LegalDocument = {
   sections: [
     {
       title: "Información que recopilamos",
-      paragraphs: ["Cuando usas Presusimple, podemos recopilar:"],
+      paragraphs: ["Cuando usas SinFuga, podemos recopilar:"],
       list: [
         "Información de cuenta como nombre, correo electrónico y datos de autenticación al iniciar sesión con Google o credenciales.",
         "Datos financieros que introduces: presupuestos, categorías, gastos y preferencias.",
@@ -185,7 +185,7 @@ export const privacyPolicyEs: LegalDocument = {
     {
       title: "Menores",
       paragraphs: [
-        "Presusimple no está dirigida a menores de 16 años.",
+        "SinFuga no está dirigida a menores de 16 años.",
       ],
     },
     {
@@ -209,7 +209,7 @@ export const termsOfServiceEn: LegalDocument = {
     {
       title: "The service",
       paragraphs: [
-        "Presusimple is a personal finance and zero-based budgeting web application. Features may include expense tracking, budgets, analytics, and optional AI-assisted budgeting for Pro subscribers.",
+        "SinFuga is a personal finance and zero-based budgeting web application. Features may include expense tracking, budgets, analytics, and optional AI-assisted budgeting for Pro subscribers.",
       ],
     },
     {
@@ -245,7 +245,7 @@ export const termsOfServiceEn: LegalDocument = {
     {
       title: "Disclaimer",
       paragraphs: [
-        "Presusimple is a budgeting tool, not financial, tax, or investment advice. We do not guarantee accuracy of calculations or outcomes. Use the service at your own discretion.",
+        "SinFuga is a budgeting tool, not financial, tax, or investment advice. We do not guarantee accuracy of calculations or outcomes. Use the service at your own discretion.",
       ],
     },
     {
@@ -263,7 +263,7 @@ export const termsOfServiceEn: LegalDocument = {
     {
       title: "Limitation of liability",
       paragraphs: [
-        "To the maximum extent permitted by law, Presusimple and its operator are not liable for indirect, incidental, or consequential damages arising from use of the service. Our total liability is limited to the amount you paid us in the twelve months before the claim, or zero if you use the free tier.",
+        "To the maximum extent permitted by law, SinFuga and its operator are not liable for indirect, incidental, or consequential damages arising from use of the service. Our total liability is limited to the amount you paid us in the twelve months before the claim, or zero if you use the free tier.",
       ],
     },
     {
@@ -287,7 +287,7 @@ export const termsOfServiceEs: LegalDocument = {
     {
       title: "El servicio",
       paragraphs: [
-        "Presusimple es una aplicación web de finanzas personales y presupuesto base cero. Las funciones pueden incluir seguimiento de gastos, presupuestos, analítica y presupuesto asistido por IA para suscriptores Pro.",
+        "SinFuga es una aplicación web de finanzas personales y presupuesto base cero. Las funciones pueden incluir seguimiento de gastos, presupuestos, analítica y presupuesto asistido por IA para suscriptores Pro.",
       ],
     },
     {
@@ -322,7 +322,7 @@ export const termsOfServiceEs: LegalDocument = {
     {
       title: "Descargo de responsabilidad",
       paragraphs: [
-        "Presusimple es una herramienta de presupuesto, no asesoramiento financiero, fiscal o de inversión. Usa el servicio bajo tu propio criterio.",
+        "SinFuga es una herramienta de presupuesto, no asesoramiento financiero, fiscal o de inversión. Usa el servicio bajo tu propio criterio.",
       ],
     },
     {

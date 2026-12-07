@@ -12,15 +12,15 @@ export function WelcomeEmail({ name, appUrl }: WelcomeEmailProps) {
 
   return (
     <EmailLayout
-      preview="Welcome to Presusimple — start your free trial"
+      preview="Welcome to SinFuga — start your free trial"
       heading={`Welcome, ${displayName}!`}
     >
       <Text style={paragraphStyle}>
-        Thanks for joining Presusimple. You now have access to Pro features
+        Thanks for joining SinFuga. You now have access to Pro features
         during your free trial — track spending, set budgets, and stay on top of
         your finances.
       </Text>
-      <EmailButton href={`${appUrl}/budget`} label="Open Presusimple" />
+      <EmailButton href={`${appUrl}/budget`} label="Open SinFuga" />
       <Text style={paragraphStyle}>
         Need help getting started? Visit our blog for tips on zero-based
         budgeting.

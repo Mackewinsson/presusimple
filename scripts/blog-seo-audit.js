@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Blog SEO audit for Presusimple — combines MDX frontmatter/content checks
+ * Blog SEO audit for SinFuga — combines MDX frontmatter/content checks
  * with Google Search Console performance data.
  *
  * Usage:
@@ -11,7 +11,7 @@
  * Environment (.env.local):
  *   GSC_CREDENTIALS_PATH       Path to service account JSON (recommended)
  *   GSC_SERVICE_ACCOUNT_JSON   Inline JSON string (alternative)
- *   GSC_SITE_URL               GSC property (default: sc-domain:presusimple.com)
+ *   GSC_SITE_URL               GSC property (default: sc-domain:sinfuga.com)
  */
 
 const fs = require("fs");
@@ -108,7 +108,7 @@ function loadBlogPosts(locale) {
         title: String(data.title ?? slug),
         description: String(data.description ?? ""),
         date: String(data.date ?? ""),
-        author: String(data.author ?? "Presusimple"),
+        author: String(data.author ?? "SinFuga"),
         tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
         contentAudit: {
           wordCount: words,
@@ -228,7 +228,7 @@ function auditPost(post, gscMetrics) {
   if (post.contentAudit.internalLinks < 2) {
     issues.push(`few_internal_links:${post.contentAudit.internalLinks}`);
     recommendations.push(
-      "Link to 2-3 related Presusimple blog posts and one product page (/budget)."
+      "Link to 2-3 related SinFuga blog posts and one product page (/budget)."
     );
   }
 

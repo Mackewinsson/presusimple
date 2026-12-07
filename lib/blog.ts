@@ -63,7 +63,7 @@ function parsePostFile(filePath: string, slug: string): BlogPost {
     title: String(data.title ?? slug),
     description: String(data.description ?? ""),
     date: String(data.date ?? new Date().toISOString().slice(0, 10)),
-    author: String(data.author ?? "Presusimple"),
+    author: String(data.author ?? "SinFuga"),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
     faqs: parseFaqs(data as Record<string, unknown>),
     translationSlug: data.translationSlug ? String(data.translationSlug) : undefined,

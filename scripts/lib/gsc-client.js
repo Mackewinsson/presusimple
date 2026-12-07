@@ -6,8 +6,8 @@ const { JWT } = require("google-auth-library");
 require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env.local") });
 require("dotenv").config({ path: path.join(__dirname, "..", "..", ".env") });
 
-const DEFAULT_SITE_URL = "sc-domain:presusimple.com";
-const DEFAULT_APP_URL = "https://www.presusimple.com";
+const DEFAULT_SITE_URL = "sc-domain:sinfuga.com";
+const DEFAULT_APP_URL = "https://www.sinfuga.com";
 const GSC_SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 
 const DEFAULT_CREDENTIALS_FILE = path.join(

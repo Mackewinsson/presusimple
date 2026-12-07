@@ -1,6 +1,6 @@
 /**
  * Viewport utilities for consistent mobile-first responsive design
- * across the Presusimple PWA application
+ * across the SinFuga PWA application
  */
 
 // Viewport breakpoints matching Tailwind CSS

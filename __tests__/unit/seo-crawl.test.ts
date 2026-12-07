@@ -35,7 +35,7 @@ describe("seo-crawl", () => {
 describe("getLlmsTxtBody", () => {
   it("includes product description and sitemap reference", () => {
     const body = getLlmsTxtBody();
-    expect(body).toContain("Presusimple");
+    expect(body).toContain("SinFuga");
     expect(body).toContain("personal finance");
     expect(body).toContain("/sitemap.xml");
     expect(body).toContain("English");

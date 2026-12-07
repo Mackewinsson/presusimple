@@ -1,6 +1,6 @@
-/** Canonical public URLs for Presusimple (not legacy simple-budget branding). */
+/** Canonical public URLs for SinFuga (not legacy simple-budget branding). */
 export const PRODUCTION_APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL || "https://www.presusimple.online";
+  process.env.NEXT_PUBLIC_APP_URL || "https://sinfuga.com";
 
 export const PRODUCTION_WEBHOOK_URL = `${PRODUCTION_APP_URL}/api/lemonsqueezy/webhook`;
 

@@ -1,7 +1,7 @@
 ---
 name: blog-seo-gsc
 description: >-
-  Fetches Google Search Console data and audits Presusimple blog MDX posts for
+  Fetches Google Search Console data and audits SinFuga blog MDX posts for
   SEO issues and optimization opportunities. Use when optimizing blog articles,
   improving meta titles/descriptions, analyzing search performance, GSC data,
   or content/blog SEO work.
@@ -9,12 +9,12 @@ description: >-
 
 # Blog SEO with Google Search Console
 
-Audit and optimize Presusimple blog posts using live GSC data + MDX frontmatter checks.
+Audit and optimize SinFuga blog posts using live GSC data + MDX frontmatter checks.
 
 ## Prerequisites
 
 1. Service account JSON at `secrets/gsc-service-account.json` (gitignored).
-2. Service account email added as a user in [Google Search Console](https://search.google.com/search-console) for `sc-domain:presusimple.com`.
+2. Service account email added as a user in [Google Search Console](https://search.google.com/search-console) for `sc-domain:sinfuga.com`.
 3. `npm install` (includes `googleapis` dev dependency).
 
 Setup credentials:
@@ -61,7 +61,7 @@ Options:
 Low-level GSC query:
 
 ```bash
-node scripts/fetch-gsc.js "sc-domain:presusimple.com" "2026-06-01" "2026-06-30" page query
+node scripts/fetch-gsc.js "sc-domain:sinfuga.com" "2026-06-01" "2026-06-30" page query
 ```
 
 ### Step 2 — Prioritize
@@ -85,7 +85,7 @@ Blog files live in:
 title: "..."       # 30-60 chars, primary keyword early
 description: "..." # 120-160 chars, benefit + CTA
 date: "YYYY-MM-DD"
-author: "Presusimple"
+author: "SinFuga"
 tags: ["...", "..."]
 ```
 
@@ -94,7 +94,7 @@ Content rules:
 - 900+ words for competitive topics
 - 3+ H2 sections; weave `gsc.topQueries` into headings where natural
 - 2+ internal links to `/blog/...` and `/budget` where relevant
-- Keep tone: practical, zero-based budgeting, Presusimple product context
+- Keep tone: practical, zero-based budgeting, SinFuga product context
 
 Metadata is rendered via `lib/seo.ts` → `getBlogPostMetadata()`. Do not change URL patterns (`/blog/{slug}`, `/es/blog/{slug}`).
 
@@ -124,7 +124,7 @@ Each post in JSON includes:
 |----------|---------|
 | `GSC_CREDENTIALS_PATH` | **Recommended.** Path to gitignored JSON, e.g. `./secrets/gsc-service-account.json` |
 | `GSC_SERVICE_ACCOUNT_JSON` | Alternative: full JSON as one line (CI/serverless) |
-| `GSC_SITE_URL` | `sc-domain:presusimple.com` |
+| `GSC_SITE_URL` | `sc-domain:sinfuga.com` |
 
 Scripts load `.env.local` automatically via `dotenv`.
 

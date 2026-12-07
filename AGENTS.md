@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guidance for AI coding assistants working on the Presusimple codebase.
+Guidance for AI coding assistants working on the SinFuga codebase.
 
 ---
 
@@ -24,7 +24,7 @@ Guidance for AI coding assistants working on the Presusimple codebase.
 **ANTES DE REALIZAR CUALQUIER COMMIT O DESPLIEGUE**:
 Los agentes IA **DEBEN OBLIGATORIAMENTE** ejecutar la verificación completa de tests y el build del proyecto antes de confirmar cambios.
 
-- **Comandos de Verificación en presusimple**:
+- **Comandos de Verificación en sinfuga**:
   - `npm test && npm run type-check && npm run build` (o `pnpm check && pnpm build`).
 - **Instrucciones Estrictas**:
   1. **NUNCA** realizar `git commit` ni `git push` si existen errores de linter, tipos (TypeScript), tests fallidos o errores en la compilación del paquete de producción.
@@ -34,7 +34,7 @@ Los agentes IA **DEBEN OBLIGATORIAMENTE** ejecutar la verificación completa de 
 
 ## Project Overview
 
-**Presusimple** is a personal finance management web application built with:
+**SinFuga** is a personal finance management web application built with:
 - **Framework**: Next.js 15, React 18 (App Router)
 - **Language**: TypeScript
 - **Database**: MongoDB with Mongoose

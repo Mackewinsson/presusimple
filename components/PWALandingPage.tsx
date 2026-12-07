@@ -111,7 +111,7 @@ export default function PWALandingPage() {
             
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-foreground">
-                {t('installPresusimple')}
+                {t('installSinFuga')}
               </h1>
               <p className="text-muted-foreground text-sm">
                 {t('getTheFullAppExperience')}
@@ -170,7 +170,7 @@ export default function PWALandingPage() {
                 <CardHeader className="text-center">
                   <CardTitle className="text-lg">{t('installInstructions')}</CardTitle>
                   <CardDescription>
-                    {t('showInstallInstructions')} Presusimple
+                    {t('showInstallInstructions')} SinFuga
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -219,7 +219,7 @@ export default function PWALandingPage() {
             >
               <AppIcon size={24} className="h-4 w-4 sm:h-6 sm:w-6" />
               <h1 className="text-lg sm:text-2xl font-bold heading-gradient">
-                Presusimple
+                SinFuga
               </h1>
             </Link>
             <div className="flex items-center gap-2 sm:gap-4">
@@ -260,7 +260,7 @@ export default function PWALandingPage() {
         <section className="py-8 sm:py-12 md:py-20 px-4">
           <div className="container mx-auto text-center">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 heading-gradient leading-tight">
-              {t('presusimpleHeroTitle')}
+              {t('sinfugaHeroTitle')}
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-slate-700 dark:text-white/80 max-w-2xl mx-auto mb-6 sm:mb-8 md:mb-10 px-4">
               {t('takeControlOfYourFinances')}
@@ -325,7 +325,7 @@ export default function PWALandingPage() {
               <div className="max-w-4xl mx-auto">
                 <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
                   <CardHeader className="text-center">
-                    <CardTitle className="text-2xl text-white">{t('installApp')} Presusimple</CardTitle>
+                    <CardTitle className="text-2xl text-white">{t('installApp')} SinFuga</CardTitle>
                     <CardDescription className="text-slate-300">
                       {t('getTheFullAppExperience')}
                     </CardDescription>
@@ -394,7 +394,7 @@ export default function PWALandingPage() {
               </Link>
             </div>
             <p className="text-slate-600 dark:text-white/60 text-xs sm:text-sm">
-              © 2025 Presusimple. {t('allRightsReserved')}.
+              © 2025 SinFuga. {t('allRightsReserved')}.
             </p>
           </div>
         </footer>

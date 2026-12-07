@@ -27,7 +27,7 @@ export async function GET(request: Request) {
 
     const referredCount = await User.countDocuments({ referredBy: user.referralCode });
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.presusimple.online";
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sinfuga.com";
     const referralLink = `${baseUrl}?ref=${user.referralCode}`;
 
     return NextResponse.json({

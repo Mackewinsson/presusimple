@@ -31,13 +31,13 @@ When optimizing one locale, mirror structural improvements in the paired post.
 
 ## Canonical URLs
 
-- EN: `https://www.presusimple.com/blog/{slug}`
-- ES: `https://www.presusimple.com/es/blog/{slug}`
+- EN: `https://www.sinfuga.com/blog/{slug}`
+- ES: `https://www.sinfuga.com/es/blog/{slug}`
 
 ## GSC API notes
 
 - Data lags ~3 days; audit uses end date = today − 3 days.
-- Property must match GSC: `sc-domain:presusimple.com` or URL-prefix property.
+- Property must match GSC: `sc-domain:sinfuga.com` or URL-prefix property.
 - Service account needs Search Console user access (not just IAM).
 
 ## Scripts

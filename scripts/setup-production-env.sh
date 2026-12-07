@@ -28,7 +28,7 @@ cat > .env.production << 'EOF'
 NODE_ENV=production
 
 # NextAuth Configuration
-NEXTAUTH_URL=https://www.presusimple.com
+NEXTAUTH_URL=https://www.sinfuga.com
 NEXTAUTH_SECRET=your-nextauth-secret-key-here
 
 # Google OAuth (Production)
@@ -49,7 +49,7 @@ LEMONSQUEEZY_VARIANT_ID=your-variant-id
 LEMONSQUEEZY_WEBHOOK_SECRET=your-webhook-secret
 
 # App Configuration
-NEXT_PUBLIC_APP_URL=https://www.presusimple.com
+NEXT_PUBLIC_APP_URL=https://www.sinfuga.com
 EOF
 
 echo "✅ .env.production template created!"
@@ -57,8 +57,8 @@ echo ""
 echo "🔧 Next Steps:"
 echo "1. Edit .env.production and replace placeholder values with your actual production values"
 echo "2. Make sure your Google OAuth configuration includes:"
-echo "   - Authorized redirect URIs: https://www.presusimple.com/api/auth/callback/google"
-echo "   - Authorized JavaScript origins: https://www.presusimple.com"
+echo "   - Authorized redirect URIs: https://www.sinfuga.com/api/auth/callback/google"
+echo "   - Authorized JavaScript origins: https://www.sinfuga.com"
 echo "3. Run: ./scripts/simulate-production.sh"
 echo ""
 echo "📋 Required values to fill in:"

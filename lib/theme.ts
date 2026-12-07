@@ -1,6 +1,6 @@
 /**
  * ===================================
- * PRESUSIMPLE APP THEME
+ * SINFUGA APP THEME
  * ===================================
  *
  * Centralized theme configuration for consistent design across web and mobile.
@@ -23,7 +23,7 @@ export const theme = {
    * ===================================
    * BRAND COLORS
    * ===================================
-   * Core brand identity colors for Presusimple
+   * Core brand identity colors for SinFuga
    */
   brand: {
     primary: {

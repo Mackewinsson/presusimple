@@ -50,7 +50,7 @@ export default function WelcomePage() {
   if (!session) {
     return (
       <WelcomePanel
-        title="Welcome to Presusimple!"
+        title="Welcome to SinFuga!"
         description="Sign in to start managing your finances"
         actionLabel="Continue with Google"
         onAction={() => router.push("/auth/login")}
@@ -60,7 +60,7 @@ export default function WelcomePage() {
 
   return (
     <WelcomePanel
-      title="Welcome to Presusimple!"
+      title="Welcome to SinFuga!"
       description="You're all set up with your 30-day free trial. Start budgeting and take control of your finances!"
       actionLabel="Start Budgeting"
       onAction={handleStartBudgeting}

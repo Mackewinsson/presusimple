@@ -101,7 +101,7 @@ export default function SignIn() {
             <div className="flex items-center justify-center gap-4">
               <AppIcon size={32} />
               <h1 className="text-5xl font-bold text-foreground leading-tight">
-                Presusimple
+                SinFuga
               </h1>
             </div>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">

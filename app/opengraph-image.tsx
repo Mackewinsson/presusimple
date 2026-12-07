@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Presusimple – Budgeting Made Easy";
+export const alt = "SinFuga – Budgeting Made Easy";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -16,7 +16,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)",
+          background: "#090D16",
           fontFamily: "system-ui, sans-serif",
         }}
       >
@@ -28,11 +28,11 @@ export default function OpenGraphImage() {
             width: 96,
             height: 96,
             borderRadius: 24,
-            background: "#d3ff3d",
+            background: "#D3FF3D",
             marginBottom: 32,
           }}
         >
-          <span style={{ fontSize: 48, fontWeight: 700, color: "#0f172a" }}>P</span>
+          <span style={{ fontSize: 52, fontWeight: 800, color: "#090D16" }}>S</span>
         </div>
         <div
           style={{
@@ -43,7 +43,7 @@ export default function OpenGraphImage() {
             marginBottom: 16,
           }}
         >
-          Presusimple
+          SinFuga
         </div>
         <div
           style={{

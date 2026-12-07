@@ -6,11 +6,11 @@ import { PRODUCTION_APP_URL, SUPPORT_EMAIL } from "@/lib/constants/branding";
 export function getLlmsTxtBody(): string {
   const base = PRODUCTION_APP_URL.replace(/\/$/, "");
 
-  return `# Presusimple
+  return `# SinFuga
 
-> Presusimple is a personal finance and budgeting SaaS: zero-based monthly budgets, daily expense tracking, and category limits. English and Spanish; installable PWA at ${base}.
+> SinFuga is a personal finance and budgeting SaaS: zero-based monthly budgets, daily expense tracking, and category limits. English and Spanish; installable PWA at ${base}.
 
-Presusimple helps users assign every dollar (or peso) a job, track spending in real time, and visualize budgets with charts. Free tier includes core budgeting; Pro adds advanced features after a 30-day trial.
+SinFuga helps users assign every dollar (or peso) a job, track spending in real time, and visualize budgets with charts. Free tier includes core budgeting; Pro adds advanced features after a 30-day trial.
 
 ## Key public pages
 

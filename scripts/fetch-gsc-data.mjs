@@ -5,7 +5,7 @@
  *
  * Usage:
  *   GSC_CREDENTIALS_JSON='{"type":"service_account",...}' \
- *   GSC_SITE_URL='sc-domain:presusimple.com' \
+ *   GSC_SITE_URL='sc-domain:sinfuga.com' \
  *   node scripts/fetch-gsc-data.mjs
  */
 
@@ -15,7 +15,7 @@ import path from "path";
 
 const CREDENTIALS_ENV = "GSC_CREDENTIALS_JSON";
 const SITE_URL_ENV = "GSC_SITE_URL";
-const DEFAULT_SITE_URL = "sc-domain:presusimple.com";
+const DEFAULT_SITE_URL = "sc-domain:sinfuga.com";
 const OUTPUT_PATH = path.join(process.cwd(), "scripts/seo-gsc-data.json");
 
 function getDateRange(daysBack = 45) {

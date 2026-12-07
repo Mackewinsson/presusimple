@@ -1,6 +1,6 @@
 # PWA Safe Wiring Implementation
 
-This document describes the safe wiring approach implemented for web push notifications in Presusimple.
+This document describes the safe wiring approach implemented for web push notifications in SinFuga.
 
 ## Overview
 

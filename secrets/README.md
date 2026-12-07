@@ -4,7 +4,7 @@ The **reference** lives in `.env.local`:
 
 ```bash
 GSC_CREDENTIALS_PATH=./secrets/gsc-service-account.json
-GSC_SITE_URL=sc-domain:presusimple.com
+GSC_SITE_URL=sc-domain:sinfuga.com
 ```
 
 The actual service account file stays here (never committed):

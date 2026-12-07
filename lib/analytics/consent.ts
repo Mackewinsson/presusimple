@@ -1,4 +1,4 @@
-export const CONSENT_STORAGE_KEY = "presusimple_cookie_consent";
+export const CONSENT_STORAGE_KEY = "sinfuga_cookie_consent";
 
 export type ConsentStatus = "granted" | "denied";
 

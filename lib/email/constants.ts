@@ -1,4 +1,4 @@
-export const APP_NAME = "Presusimple";
+export const APP_NAME = "SinFuga";
 
 export function getAppUrl(): string {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";

@@ -6,7 +6,7 @@ Usage:
   python3 scripts/fetch-gsc.py <siteUrl> <startDate> <endDate> [dimensions...]
 
 Example:
-  python3 scripts/fetch-gsc.py "sc-domain:presusimple.com" "2026-06-01" "2026-06-30" query page
+  python3 scripts/fetch-gsc.py "sc-domain:sinfuga.com" "2026-06-01" "2026-06-30" query page
 
 Environment Variables:
   GSC_CREDENTIALS_PATH: Path to the service account credentials JSON file.
@@ -25,7 +25,7 @@ def main():
     args = sys.argv[1:]
     if len(args) < 3:
         print("Usage: python3 scripts/fetch-gsc.py <siteUrl> <startDate> <endDate> [dimensions...]", file=sys.stderr)
-        print("Example: python3 scripts/fetch-gsc.py \"sc-domain:presusimple.com\" \"2026-06-01\" \"2026-06-30\" query page", file=sys.stderr)
+        print("Example: python3 scripts/fetch-gsc.py \"sc-domain:sinfuga.com\" \"2026-06-01\" \"2026-06-30\" query page", file=sys.stderr)
         sys.exit(1)
 
     site_url = args[0]

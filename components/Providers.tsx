@@ -12,7 +12,7 @@ import type { Persister } from "@tanstack/react-query-persist-client";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { isStandaloneMode } from "@/lib/pwa-utils";
 
-const CACHE_BUSTER = process.env.NEXT_PUBLIC_APP_URL ?? "presusimple";
+const CACHE_BUSTER = process.env.NEXT_PUBLIC_APP_URL ?? "sinfuga";
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const PERSIST_QUERY_ROOT_KEYS = ["budgets", "categories", "expenses"] as const;
 

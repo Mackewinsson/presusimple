@@ -68,7 +68,7 @@ const ENRICHMENT: Record<string, BlogSeoEnrichment> = {
       {
         question: "¿Qué app sirve para dividir gastos en pareja?",
         answer:
-          "Presusimple permite crear categorías compartidas, registrar gastos diarios y ver el presupuesto del mes en un solo lugar. Hay prueba gratuita de 30 días.",
+          "SinFuga permite crear categorías compartidas, registrar gastos diarios y ver el presupuesto del mes en un solo lugar. Hay prueba gratuita de 30 días.",
       },
     ],
   },
@@ -92,7 +92,7 @@ const ENRICHMENT: Record<string, BlogSeoEnrichment> = {
       {
         question: "What app helps couples manage shared expenses?",
         answer:
-          "Presusimple lets you track shared categories, log daily expenses, and see household budget limits in one place. Free 30-day trial available.",
+          "SinFuga lets you track shared categories, log daily expenses, and see household budget limits in one place. Free 30-day trial available.",
       },
     ],
   },
@@ -101,7 +101,7 @@ const ENRICHMENT: Record<string, BlogSeoEnrichment> = {
       {
         question: "¿Cómo llevar un control de gastos diarios?",
         answer:
-          "Registra cada gasto una vez al día, usa pocas categorías y revisa el total semanal. Una app como Presusimple acelera el registro desde el móvil.",
+          "Registra cada gasto una vez al día, usa pocas categorías y revisa el total semanal. Una app como SinFuga acelera el registro desde el móvil.",
       },
       {
         question: "¿Cuánto tarda en sentirse automático?",
@@ -187,7 +187,7 @@ const ENRICHMENT: Record<string, BlogSeoEnrichment> = {
       {
         question: "¿Cómo hacer un presupuesto mensual gratis?",
         answer:
-          "Suma ingresos netos, lista gastos, asigna límites por categoría, revisa cada semana y evalúa al cierre del mes. Puedes hacerlo en papel, Excel o una app online gratis como Presusimple.",
+          "Suma ingresos netos, lista gastos, asigna límites por categoría, revisa cada semana y evalúa al cierre del mes. Puedes hacerlo en papel, Excel o una app online gratis como SinFuga.",
       },
       {
         question: "¿Presupuesto online vs Excel?",
@@ -257,7 +257,7 @@ const ENRICHMENT: Record<string, BlogSeoEnrichment> = {
       {
         question: "How do I make a monthly budget for free?",
         answer:
-          "Add net income, list expenses, assign category limits, review weekly, and evaluate at month-end. Use paper, a spreadsheet, or a free online budget app like Presusimple.",
+          "Add net income, list expenses, assign category limits, review weekly, and evaluate at month-end. Use paper, a spreadsheet, or a free online budget app like SinFuga.",
       },
       {
         question: "Online budget planner vs Excel?",

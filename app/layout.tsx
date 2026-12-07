@@ -27,7 +27,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   ...rootSeoDefaults,
-  title: "Presusimple - Personal Finance Management",
+  title: "SinFuga - Personal Finance Management",
   description: "Track your budget and expenses with this zero-based budgeting app",
   manifest: "/manifest.json",
   icons: {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Presusimple",
+    title: "SinFuga",
     startupImage: [
       {
         url: "/splash/iphone-se.png",
@@ -153,7 +153,7 @@ export const metadata: Metadata = {
   other: {
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
-    "apple-mobile-web-app-title": "Presusimple",
+    "apple-mobile-web-app-title": "SinFuga",
     "mobile-web-app-capable": "yes",
     "msapplication-TileColor": "#0f172a",
     "msapplication-tap-highlight": "no",
@@ -182,7 +182,7 @@ export default function RootLayout({
         {/* iOS-specific meta tags */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Presusimple" />
+        <meta name="apple-mobile-web-app-title" content="SinFuga" />
         <meta name="format-detection" content="telephone=no" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-tap-highlight" content="no" />

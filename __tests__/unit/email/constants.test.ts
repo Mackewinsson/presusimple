@@ -17,13 +17,13 @@ describe("email constants", () => {
   });
 
   it("getAppUrl normalizes missing protocol", () => {
-    process.env.NEXT_PUBLIC_APP_URL = "www.presusimple.com";
-    expect(getAppUrl()).toBe("https://www.presusimple.com");
+    process.env.NEXT_PUBLIC_APP_URL = "www.sinfuga.com";
+    expect(getAppUrl()).toBe("https://www.sinfuga.com");
   });
 
   it("getFromAddress formats plain email with app name", () => {
-    process.env.RESEND_FROM = "noreply@presusimple.com";
-    expect(getFromAddress()).toBe(`${APP_NAME} <noreply@presusimple.com>`);
+    process.env.RESEND_FROM = "noreply@sinfuga.com";
+    expect(getFromAddress()).toBe(`${APP_NAME} <noreply@sinfuga.com>`);
   });
 
   it("isEmailConfigured requires API key and from address", () => {
@@ -32,7 +32,7 @@ describe("email constants", () => {
     expect(isEmailConfigured()).toBe(false);
 
     process.env.RESEND_API_KEY = "re_test";
-    process.env.RESEND_FROM = "noreply@presusimple.com";
+    process.env.RESEND_FROM = "noreply@sinfuga.com";
     expect(isEmailConfigured()).toBe(true);
   });
 });

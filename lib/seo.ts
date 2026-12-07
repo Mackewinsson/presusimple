@@ -8,7 +8,7 @@ import {
   type FaqItem,
 } from "@/lib/seo-faqs";
 
-export const SITE_NAME = "Presusimple";
+export const SITE_NAME = "SinFuga";
 
 /** Served by app/opengraph-image.tsx */
 export const DEFAULT_OG_IMAGE = "/opengraph-image";
@@ -38,7 +38,7 @@ const EN_KEYWORDS = [
   "free online budget planner",
   "monthly budget planner",
   "PWA finance app",
-  "Presusimple",
+  "SinFuga",
 ];
 
 const ES_KEYWORDS = [
@@ -49,43 +49,43 @@ const ES_KEYWORDS = [
   "gastos diarios",
   "control de gastos",
   "planificador de presupuesto mensual",
-  "Presusimple",
+  "SinFuga",
 ];
 
 const EN_LANDING = {
-  title: "Free Online Budget Planner | Presusimple",
+  title: "Free Online Budget Planner | SinFuga",
   description:
-    "Make a monthly budget online for free. Track expenses, set category limits, zero-based planning. Start your 30-day trial with Presusimple.",
+    "Make a monthly budget online for free. Track expenses, set category limits, zero-based planning. Start your 30-day trial with SinFuga.",
 };
 
 const ES_LANDING = {
   title: "Presupuesto online gratis | Pareja y control de gastos",
   description:
-    "Crea tu presupuesto mensual online gratis. Comparte gastos en pareja, controla el día a día y ahorra. Prueba Presusimple 30 días sin tarjeta.",
+    "Crea tu presupuesto mensual online gratis. Comparte gastos en pareja, controla el día a día y ahorra. Prueba SinFuga 30 días sin tarjeta.",
 };
 
 const EN_DEVELOPERS = {
-  title: "Budget & Expense Tracker API | Presusimple Developers",
+  title: "Budget & Expense Tracker API | SinFuga Developers",
   description:
-    "REST API for budgets, expenses, and categories. JWT auth, OpenAPI/Swagger docs, ready for mobile and integrations. Build with Presusimple.",
+    "REST API for budgets, expenses, and categories. JWT auth, OpenAPI/Swagger docs, ready for mobile and integrations. Build with SinFuga.",
 };
 
 const ES_DEVELOPERS = {
-  title: "API de presupuestos y gastos | Presusimple Developers",
+  title: "API de presupuestos y gastos | SinFuga Developers",
   description:
-    "API REST para presupuestos, gastos y categorías. Auth JWT, docs OpenAPI/Swagger, lista para móvil e integraciones. Construye con Presusimple.",
+    "API REST para presupuestos, gastos y categorías. Auth JWT, docs OpenAPI/Swagger, lista para móvil e integraciones. Construye con SinFuga.",
 };
 
 const EN_API_DOCS = {
-  title: "Presusimple API Docs (OpenAPI / Swagger)",
+  title: "SinFuga API Docs (OpenAPI / Swagger)",
   description:
-    "Interactive OpenAPI reference for the Presusimple budgeting API. Authenticate with JWT, try endpoints, and integrate expense tracking.",
+    "Interactive OpenAPI reference for the SinFuga budgeting API. Authenticate with JWT, try endpoints, and integrate expense tracking.",
 };
 
 const ES_API_DOCS = {
-  title: "Documentación API Presusimple (OpenAPI / Swagger)",
+  title: "Documentación API SinFuga (OpenAPI / Swagger)",
   description:
-    "Referencia OpenAPI interactiva de la API de presupuestos de Presusimple. Autentica con JWT, prueba endpoints e integra el control de gastos.",
+    "Referencia OpenAPI interactiva de la API de presupuestos de SinFuga. Autentica con JWT, prueba endpoints e integra el control de gastos.",
 };
 
 function buildOpenGraph(
@@ -170,8 +170,8 @@ export function getSpanishLandingMetadata(): Metadata {
 export function getBlogIndexMetadata(locale: "en" | "es"): Metadata {
   const isSpanish = locale === "es";
   const title = isSpanish
-    ? "Blog | Presusimple – Consejos de Finanzas Personales"
-    : "Blog | Presusimple – Personal Finance Tips";
+    ? "Blog | SinFuga – Consejos de Finanzas Personales"
+    : "Blog | SinFuga – Personal Finance Tips";
   const description = isSpanish
     ? "Artículos sobre presupuestos base cero, control de gastos y finanzas personales."
     : "Articles on zero-based budgeting, expense tracking, and personal finance.";
@@ -222,7 +222,7 @@ export function getBlogPostMetadata(
   }
 
   return {
-    title: `${post.title} | Presusimple`,
+    title: `${post.title} | SinFuga`,
     description: post.description,
     keywords: post.tags,
     alternates: {
@@ -230,21 +230,21 @@ export function getBlogPostMetadata(
       ...(Object.keys(languages).length > 0 ? { languages } : {}),
     },
     openGraph: {
-      ...buildOpenGraph(`${post.title} | Presusimple`, post.description, url, locale),
+      ...buildOpenGraph(`${post.title} | SinFuga`, post.description, url, locale),
       type: "article",
       publishedTime: post.date,
     },
-    twitter: buildTwitter(`${post.title} | Presusimple`, post.description),
+    twitter: buildTwitter(`${post.title} | SinFuga`, post.description),
   };
 }
 
 /** Metadata for the Privacy Policy page with cross-language alternates. */
 export function getPrivacyMetadata(locale: "en" | "es"): Metadata {
   const isSpanish = locale === "es";
-  const title = isSpanish ? "Política de Privacidad | Presusimple" : "Privacy Policy | Presusimple";
+  const title = isSpanish ? "Política de Privacidad | SinFuga" : "Privacy Policy | SinFuga";
   const description = isSpanish
-    ? "Cómo Presusimple recopila, usa y protege tus datos personales."
-    : "How Presusimple collects, uses, and protects your personal data.";
+    ? "Cómo SinFuga recopila, usa y protege tus datos personales."
+    : "How SinFuga collects, uses, and protects your personal data.";
   const url = isSpanish ? `${PRODUCTION_APP_URL}/es/privacy` : `${PRODUCTION_APP_URL}/privacy`;
 
   return {
@@ -266,10 +266,10 @@ export function getPrivacyMetadata(locale: "en" | "es"): Metadata {
 /** Metadata for the Terms of Service page with cross-language alternates. */
 export function getTermsMetadata(locale: "en" | "es"): Metadata {
   const isSpanish = locale === "es";
-  const title = isSpanish ? "Términos de Servicio | Presusimple" : "Terms of Service | Presusimple";
+  const title = isSpanish ? "Términos de Servicio | SinFuga" : "Terms of Service | SinFuga";
   const description = isSpanish
-    ? "Términos de Servicio para usar Presusimple."
-    : "Terms of Service for using Presusimple personal finance software.";
+    ? "Términos de Servicio para usar SinFuga."
+    : "Terms of Service for using SinFuga personal finance software.";
   const url = isSpanish ? `${PRODUCTION_APP_URL}/es/terms` : `${PRODUCTION_APP_URL}/terms`;
 
   return {
@@ -328,7 +328,7 @@ function buildBlogBreadcrumbJsonLd(
       {
         "@type": "ListItem" as const,
         position: 1,
-        name: "Presusimple",
+        name: "SinFuga",
         item: homeUrl,
       },
       {
@@ -525,8 +525,8 @@ export function getDevelopersJsonLd(locale: "en" | "es") {
       {
         "@type": "TechArticle",
         headline: isSpanish
-          ? "API REST de Presusimple para presupuestos y gastos"
-          : "Presusimple REST API for budgets and expenses",
+          ? "API REST de SinFuga para presupuestos y gastos"
+          : "SinFuga REST API for budgets and expenses",
         description: isSpanish
           ? ES_DEVELOPERS.description
           : EN_DEVELOPERS.description,
@@ -550,7 +550,7 @@ export function getDevelopersJsonLd(locale: "en" | "es") {
       ),
       {
         "@type": "WebAPI",
-        name: "Presusimple API",
+        name: "SinFuga API",
         description: isSpanish
           ? "API REST con autenticación JWT para presupuestos, gastos y categorías."
           : "REST API with JWT authentication for budgets, expenses, and categories.",
@@ -606,7 +606,7 @@ export function getApiDocsJsonLd() {
       },
       {
         "@type": "WebAPI",
-        name: "Presusimple API",
+        name: "SinFuga API",
         description:
           "OpenAPI/Swagger interactive documentation for budgets, expenses, categories, and auth.",
         documentation: `${PRODUCTION_APP_URL}/api-docs`,

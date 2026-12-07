@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configure Presusimple Lemon Squeezy billing using lsq-mini-cli + Lemon Squeezy API.
+# Configure SinFuga Lemon Squeezy billing using lsq-mini-cli + Lemon Squeezy API.
 #
 # Prerequisites:
 #   - Lemon Squeezy API key from Dashboard → Settings → API
@@ -8,7 +8,7 @@
 #
 # Usage:
 #   LEMONSQUEEZY_API_KEY=your_key ./scripts/setup-lemon-squeezy.sh
-#   LEMONSQUEEZY_API_KEY=your_key ./scripts/setup-lemon-squeezy.sh --webhook-url https://www.presusimple.com/api/lemonsqueezy/webhook
+#   LEMONSQUEEZY_API_KEY=your_key ./scripts/setup-lemon-squeezy.sh --webhook-url https://www.sinfuga.com/api/lemonsqueezy/webhook
 #   LEMONSQUEEZY_API_KEY=your_key ./scripts/setup-lemon-squeezy.sh --variant-id 123456
 
 set -euo pipefail

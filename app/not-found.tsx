@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Page Not Found | Presusimple",
-  description: "The page you're looking for doesn't exist. Navigate back to Presusimple.",
+  title: "Page Not Found | SinFuga",
+  description: "The page you're looking for doesn't exist. Navigate back to SinFuga.",
   robots: { index: false, follow: true },
 };
 
@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className="mx-auto max-w-md space-y-6">
         {/* Icon */}
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-accent">
-          <span className="text-4xl font-bold text-accent-foreground">P</span>
+          <span className="text-4xl font-bold text-accent-foreground">S</span>
         </div>
 
         {/* Error message */}

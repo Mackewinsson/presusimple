@@ -19,7 +19,7 @@ export function NewUserOnboarding({ onComplete }: NewUserOnboardingProps) {
           </span>
         </div>
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          {t("welcomeToPresusimpleExclaim")}
+          {t("welcomeToSinFugaExclaim")}
         </h1>
         <p className="text-lg text-muted-foreground mb-6">{t("unlockAllFeatures")}</p>
         <Button onClick={onComplete} className="font-semibold px-8 py-3 text-lg" size="lg">

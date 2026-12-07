@@ -23,7 +23,7 @@ export function BlogPostView({ locale, post }: BlogPostViewProps) {
             ← {backLabel}
           </Link>
           <Link href={homeHref} className="text-sm text-muted-foreground hover:text-foreground">
-            Presusimple
+            SinFuga
           </Link>
         </div>
       </header>

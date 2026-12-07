@@ -4,9 +4,9 @@ const options: swaggerJSDoc.Options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'Presusimple API',
+      title: 'SinFuga API',
       version: '1.0.0',
-      description: `# Presusimple API Documentation
+      description: `# SinFuga API Documentation
 
 A comprehensive personal finance management tool API with authentication, budget tracking, expense management, and AI-powered features.
 
@@ -68,12 +68,12 @@ This API supports two authentication methods:
 ## 🔧 Development
 
 - **Base URL**: \`http://localhost:3000\` (development)
-- **Production URL**: \`https://www.presusimple.online\`
+- **Production URL**: \`https://sinfuga.com\`
 - **Rate Limiting**: AI endpoints have rate limits (5-10 requests/minute)
 - **Error Handling**: Comprehensive error responses with details`,
       contact: {
-        name: 'Presusimple API Support',
-        email: 'support@presusimple.com',
+        name: 'SinFuga API Support',
+        email: 'support@sinfuga.com',
       },
     },
     servers: [
@@ -82,7 +82,7 @@ This API supports two authentication methods:
         description: 'Development server',
       },
       {
-        url: 'https://www.presusimple.online',
+        url: 'https://sinfuga.com',
         description: 'Production server',
       },
     ],

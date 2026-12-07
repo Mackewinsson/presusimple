@@ -9,7 +9,7 @@ interface PasswordResetEmailProps {
 export function PasswordResetEmail({ resetUrl }: PasswordResetEmailProps) {
   return (
     <EmailLayout
-      preview="Reset your Presusimple password"
+      preview="Reset your SinFuga password"
       heading="Reset your password"
     >
       <Text style={paragraphStyle}>

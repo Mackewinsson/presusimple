@@ -5,7 +5,7 @@
  *   node scripts/fetch-gsc.js <siteUrl> <startDate> <endDate> [dimensions...]
  *
  * Example:
- *   node scripts/fetch-gsc.js "sc-domain:presusimple.com" "2026-06-01" "2026-06-30" query page
+ *   node scripts/fetch-gsc.js "sc-domain:sinfuga.com" "2026-06-01" "2026-06-30" query page
  *
  * Environment:
  *   GSC_CREDENTIALS_PATH  Path to service account JSON (default: secrets/gsc-service-account.json)
@@ -24,7 +24,7 @@ if (args.length < 3) {
     "Usage: node scripts/fetch-gsc.js <siteUrl> <startDate> <endDate> [dimensions...]"
   );
   console.error(
-    'Example: node scripts/fetch-gsc.js "sc-domain:presusimple.com" "2026-06-01" "2026-06-30" query page'
+    'Example: node scripts/fetch-gsc.js "sc-domain:sinfuga.com" "2026-06-01" "2026-06-30" query page'
   );
   process.exit(1);
 }

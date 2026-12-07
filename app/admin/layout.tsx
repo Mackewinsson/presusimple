@@ -4,7 +4,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export const metadata: Metadata = {
-  title: "Admin | Presusimple",
+  title: "Admin | SinFuga",
   robots: { index: false, follow: false },
 };
 

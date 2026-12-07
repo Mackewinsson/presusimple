@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Golden Ratio (φ) isotipo: S adapts via currentColor, sealing sphere in Electric Fintech Lime -->
+  <path
+    d="M209.22 97.78H351.18A9.43 9.43 0 0 1 360.61 107.21V146.18A9.43 9.43 0 0 1 351.18 155.61H209.22A35.74 35.74 0 0 0 209.22 227.09H302.78A93.57 93.57 0 0 1 302.78 414.23H206.87A64.65 64.65 0 0 0 213.76 356.4H302.78A35.74 35.74 0 0 0 302.78 284.92H209.22A93.57 93.57 0 0 1 209.22 97.78Z"
+    fill="currentColor"
+  />
+  <circle cx="153" cy="378.49" r="39.96" fill="#D3FF3D"/>
+</svg>

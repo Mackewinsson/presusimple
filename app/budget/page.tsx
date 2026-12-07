@@ -163,7 +163,7 @@ function BudgetAppContent() {
                 >
                   <AppIcon size={24} className="h-4 w-4 sm:h-6 sm:w-6" />
                   <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-foreground">
-                    Presusimple
+                    SinFuga
                   </h1>
                 </Link>
                 <span className="text-sm sm:text-base text-muted-foreground">
@@ -265,7 +265,7 @@ function BudgetAppContent() {
       <footer className="mt-auto border-t border-border py-3 sm:py-4 md:py-6 bg-card/5 backdrop-blur-sm hidden md:block">
         <div className="container mx-auto px-4 sm:px-6">
           <p className="text-center text-xs sm:text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Presusimple. All rights
+            &copy; {new Date().getFullYear()} SinFuga. All rights
             reserved.
           </p>
         </div>

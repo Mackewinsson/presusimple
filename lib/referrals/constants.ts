@@ -1,6 +1,6 @@
 export const REFERRAL_QUERY_PARAM = "ref";
 
-export const REFERRAL_COOKIE_NAME = "presusimple_ref";
+export const REFERRAL_COOKIE_NAME = "sinfuga_ref";
 
 /** Matches codes from crypto.randomBytes(4).toString("hex").toUpperCase(). */
 export const REFERRAL_CODE_PATTERN = /^[A-F0-9]{8}$/;

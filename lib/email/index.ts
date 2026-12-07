@@ -62,7 +62,7 @@ export async function sendPasswordResetEmail(
 ): Promise<{ success: boolean; skipped?: boolean; error?: string }> {
   return sendEmail({
     to,
-    subject: "Reset your Presusimple password",
+    subject: "Reset your SinFuga password",
     react: PasswordResetEmail({ resetUrl }),
   });
 }
@@ -75,7 +75,7 @@ export async function sendWelcomeEmail(
 
   return sendEmail({
     to,
-    subject: "Welcome to Presusimple",
+    subject: "Welcome to SinFuga",
     react: WelcomeEmail({ name: name ?? "", appUrl }),
   });
 }
@@ -88,8 +88,8 @@ export async function sendTrialExpiryEmail(
   const appUrl = getAppUrl();
   const subject =
     daysLeft <= 0
-      ? "Your Presusimple trial has ended"
-      : `Your Presusimple trial ends in ${daysLeft} days`;
+      ? "Your SinFuga trial has ended"
+      : `Your SinFuga trial ends in ${daysLeft} days`;
 
   return sendEmail({
     to,

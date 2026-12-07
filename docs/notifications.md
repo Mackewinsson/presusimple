@@ -1,6 +1,6 @@
 # Web Push Notifications - Complete Guide
 
-This comprehensive guide covers everything about web push notifications in the Presusimple PWA, including setup, implementation, troubleshooting, and best practices.
+This comprehensive guide covers everything about web push notifications in the SinFuga PWA, including setup, implementation, troubleshooting, and best practices.
 
 ## 📋 Table of Contents
 
@@ -15,7 +15,7 @@ This comprehensive guide covers everything about web push notifications in the P
 
 ## 🎯 Overview
 
-The Presusimple PWA includes a complete web push notification system that follows industry best practices and integrates seamlessly with MongoDB for user management.
+The SinFuga PWA includes a complete web push notification system that follows industry best practices and integrates seamlessly with MongoDB for user management.
 
 ### ✅ Features
 

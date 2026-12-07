@@ -9,7 +9,7 @@ export const AppIcon: React.FC<AppIconProps> = ({ className = "", size = 24 }) =
   return (
     <img 
       src="/icons/icon-512x512.png"
-      alt="Presusimple"
+      alt="SinFuga"
       width={size}
       height={size}
       className={`rounded ${className}`}

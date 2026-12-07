@@ -20,8 +20,8 @@ export function TrialExpiryEmail({
     <EmailLayout
       preview={
         isExpired
-          ? "Your Presusimple trial has ended"
-          : `Your Presusimple trial ends in ${daysLeft} days`
+          ? "Your SinFuga trial has ended"
+          : `Your SinFuga trial ends in ${daysLeft} days`
       }
       heading={
         isExpired
@@ -31,8 +31,8 @@ export function TrialExpiryEmail({
     >
       <Text style={paragraphStyle}>
         {isExpired
-          ? `Hi ${displayName}, your free Pro trial on Presusimple has ended. Upgrade to keep all Pro features — budgets, history, and more.`
-          : `Hi ${displayName}, your free Pro trial on Presusimple ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. Upgrade now to keep uninterrupted access.`}
+          ? `Hi ${displayName}, your free Pro trial on SinFuga has ended. Upgrade to keep all Pro features — budgets, history, and more.`
+          : `Hi ${displayName}, your free Pro trial on SinFuga ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. Upgrade now to keep uninterrupted access.`}
       </Text>
       <EmailButton href={`${appUrl}/budget`} label="Upgrade to Pro" />
       <Text style={paragraphStyle}>

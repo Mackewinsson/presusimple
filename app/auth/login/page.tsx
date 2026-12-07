@@ -43,7 +43,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-center gap-3 mb-2">
               <AppIcon size={24} />
               <CardTitle className="text-2xl font-bold text-foreground">
-                {t("welcomeToPresusimple")}
+                {t("welcomeToSinFuga")}
               </CardTitle>
             </div>
             <p className="text-muted-foreground text-sm">

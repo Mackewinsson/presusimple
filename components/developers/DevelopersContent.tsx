@@ -7,7 +7,7 @@ type DevelopersContentProps = {
 
 const COPY = {
   en: {
-    eyebrow: "Presusimple Developers",
+    eyebrow: "SinFuga Developers",
     h1: "Budget & Expense Tracker API",
     lead: "REST API for budgets, expenses, and categories. JWT auth, OpenAPI/Swagger docs, ready for mobile apps and integrations.",
     ctaDocs: "Open API docs (Swagger)",
@@ -19,7 +19,7 @@ const COPY = {
       },
       {
         title: "Core resources",
-        body: "Budgets, expenses, categories, and monthly budget snapshots — the same models powering the Presusimple app.",
+        body: "Budgets, expenses, categories, and monthly budget snapshots — the same models powering the SinFuga app.",
       },
       {
         title: "OpenAPI first",
@@ -32,7 +32,7 @@ const COPY = {
     faqs: [
       {
         q: "Is there a public budgeting API?",
-        a: "Yes. Presusimple exposes a REST API for budgets and expense tracking with JWT authentication and OpenAPI documentation.",
+        a: "Yes. SinFuga exposes a REST API for budgets and expense tracking with JWT authentication and OpenAPI documentation.",
       },
       {
         q: "Where is the OpenAPI / Swagger spec?",
@@ -47,7 +47,7 @@ const COPY = {
     langHref: "/es/developers",
   },
   es: {
-    eyebrow: "Presusimple Developers",
+    eyebrow: "SinFuga Developers",
     h1: "API de presupuestos y control de gastos",
     lead: "API REST para presupuestos, gastos y categorías. Auth JWT, docs OpenAPI/Swagger, lista para apps móviles e integraciones.",
     ctaDocs: "Abrir docs API (Swagger)",
@@ -59,7 +59,7 @@ const COPY = {
       },
       {
         title: "Recursos principales",
-        body: "Presupuestos, gastos, categorías y snapshots mensuales — los mismos modelos de la app Presusimple.",
+        body: "Presupuestos, gastos, categorías y snapshots mensuales — los mismos modelos de la app SinFuga.",
       },
       {
         title: "OpenAPI primero",
@@ -73,7 +73,7 @@ const COPY = {
     faqs: [
       {
         q: "¿Hay una API pública de presupuestos?",
-        a: "Sí. Presusimple expone una API REST para presupuestos y gastos con autenticación JWT y documentación OpenAPI.",
+        a: "Sí. SinFuga expone una API REST para presupuestos y gastos con autenticación JWT y documentación OpenAPI.",
       },
       {
         q: "¿Dónde está el spec OpenAPI / Swagger?",
@@ -101,7 +101,7 @@ export function DevelopersContent({ locale }: DevelopersContentProps) {
       <header className="border-b border-border">
         <div className="container mx-auto flex items-center justify-between px-4 py-4">
           <Link href={homeHref} className="font-semibold tracking-tight">
-            Presusimple
+            SinFuga
           </Link>
           <Link
             href={t.langHref}

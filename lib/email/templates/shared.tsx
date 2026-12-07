@@ -28,13 +28,13 @@ export function EmailLayout({ preview, heading, children }: EmailLayoutProps) {
       <Body style={bodyStyle}>
         <Container style={containerStyle}>
           <Section style={headerStyle}>
-            <Text style={logoStyle}>Presusimple</Text>
+            <Text style={logoStyle}>SinFuga</Text>
           </Section>
           <Heading style={headingStyle}>{heading}</Heading>
           {children}
           <Section style={footerStyle}>
             <Text style={footerTextStyle}>
-              © {new Date().getFullYear()} Presusimple. All rights reserved.
+              © {new Date().getFullYear()} SinFuga. All rights reserved.
             </Text>
           </Section>
         </Container>

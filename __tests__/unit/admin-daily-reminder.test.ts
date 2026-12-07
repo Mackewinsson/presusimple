@@ -93,7 +93,7 @@ describe("POST /api/admin/notifications/daily-reminder", () => {
       { endpoint: "https://push.example/admin" },
       expect.objectContaining({
         url: "/budget",
-        title: "Presusimple · Buenos días",
+        title: "SinFuga · Buenos días",
       })
     );
   });

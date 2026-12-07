@@ -33,7 +33,7 @@ else
 fi
 
 if ! grep -q "^GSC_SITE_URL=" "$ENV_LOCAL"; then
-  echo "GSC_SITE_URL=sc-domain:presusimple.com" >> "$ENV_LOCAL"
+  echo "GSC_SITE_URL=sc-domain:sinfuga.com" >> "$ENV_LOCAL"
   echo "✅ Added GSC_SITE_URL to .env.local"
 fi
 

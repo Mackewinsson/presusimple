@@ -1,4 +1,4 @@
-# Presusimple - Personal Finance Management
+# SinFuga - Personal Finance Management
 
 A modern, full-stack budget management application built with Next.js, TypeScript, and MongoDB.
 
@@ -35,7 +35,7 @@ A modern, full-stack budget management application built with Next.js, TypeScrip
 1. Clone the repository:
 ```bash
 git clone <repository-url>
-cd presusimple
+cd sinfuga
 ```
 
 2. Install dependencies:

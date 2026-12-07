@@ -7,7 +7,7 @@ The Feature Flags API allows mobile applications to dynamically control features
 ## Base URL
 
 ```
-Production: https://www.presusimple.com
+Production: https://www.sinfuga.com
 Development: http://localhost:3000
 ```
 
@@ -194,7 +194,7 @@ class FeatureFlagService {
   }
 }
 
-export default new FeatureFlagService('https://www.presusimple.com');
+export default new FeatureFlagService('https://www.sinfuga.com');
 ```
 
 ### Usage in React Native Components
@@ -267,7 +267,7 @@ import Foundation
 
 class FeatureFlagService {
     static let shared = FeatureFlagService()
-    private let baseURL = "https://www.presusimple.com"
+    private let baseURL = "https://www.sinfuga.com"
     
     private var features: [String: Bool] = [:]
     private var userType: String?
@@ -339,7 +339,7 @@ import java.net.URL
 
 class FeatureFlagService {
     companion object {
-        private const val BASE_URL = "https://www.presusimple.com"
+        private const val BASE_URL = "https://www.sinfuga.com"
         private val json = Json { ignoreUnknownKeys = true }
     }
     

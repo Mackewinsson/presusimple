@@ -50,7 +50,7 @@ export default function PWAInstallPrompt() {
           }
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-foreground truncate">{t('installPresusimple')}</p>
+          <p className="text-sm font-medium text-foreground truncate">{t('installSinFuga')}</p>
           <p className="text-xs text-muted-foreground truncate">{t('getQuickAccess')}</p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">

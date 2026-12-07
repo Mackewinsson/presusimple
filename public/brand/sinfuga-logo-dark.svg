@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" fill="none">
+  <!-- App icon badge (64x64, rx ≈ 64/φ³) -->
+  <rect x="4" y="8" width="64" height="64" rx="15" fill="#090D16" stroke="#1E293B" stroke-width="2"/>
+  <g transform="translate(4, 8) scale(0.125)">
+    <path
+      d="M209.22 97.78H351.18A9.43 9.43 0 0 1 360.61 107.21V146.18A9.43 9.43 0 0 1 351.18 155.61H209.22A35.74 35.74 0 0 0 209.22 227.09H302.78A93.57 93.57 0 0 1 302.78 414.23H206.87A64.65 64.65 0 0 0 213.76 356.4H302.78A35.74 35.74 0 0 0 302.78 284.92H209.22A93.57 93.57 0 0 1 209.22 97.78Z"
+      fill="#F8FAFC"
+    />
+    <circle cx="153" cy="378.49" r="39.96" fill="#D3FF3D"/>
+  </g>
+  <!-- Wordmark for dark backgrounds (gap = 64/φ³, cap-height = 64/φ²) -->
+  <text
+    x="83"
+    y="52"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-size="34"
+    font-weight="800"
+    letter-spacing="-0.03em"
+    fill="#F8FAFC"
+  >SinFuga</text>
+</svg>

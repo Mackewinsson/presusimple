@@ -31,8 +31,8 @@ describe("auth session persistence & canonical host", () => {
   });
 
   it("derives shared cookie domain for HTTPS production domains", () => {
-    expect(getSharedCookieDomain("https://www.presusimple.online")).toBe(".presusimple.online");
-    expect(getSharedCookieDomain("https://presusimple.online")).toBe(".presusimple.online");
+    expect(getSharedCookieDomain("https://www.sinfuga.com")).toBe(".sinfuga.com");
+    expect(getSharedCookieDomain("https://sinfuga.com")).toBe(".sinfuga.com");
     expect(getSharedCookieDomain("http://localhost:3000")).toBeUndefined();
     expect(getSharedCookieDomain("https://178.105.118.167")).toBeUndefined();
   });
@@ -44,26 +44,26 @@ describe("auth session persistence & canonical host", () => {
   });
 
   it("redirects bare apex domain to canonical www domain preserving path and query", () => {
-    process.env.NEXTAUTH_URL = "https://www.presusimple.online";
+    process.env.NEXTAUTH_URL = "https://www.sinfuga.com";
 
     const apexReq = {
       method: "GET",
-      headers: new Map([["x-forwarded-host", "presusimple.online"]]),
+      headers: new Map([["x-forwarded-host", "sinfuga.com"]]),
       nextUrl: {
-        hostname: "presusimple.online",
+        hostname: "sinfuga.com",
         pathname: "/budget",
         search: "?ref=ABC123",
       },
     } as any;
 
     const redirectUrl = getCanonicalRedirectUrl(apexReq);
-    expect(redirectUrl?.toString()).toBe("https://www.presusimple.online/budget?ref=ABC123");
+    expect(redirectUrl?.toString()).toBe("https://www.sinfuga.com/budget?ref=ABC123");
 
     const wwwReq = {
       method: "GET",
-      headers: new Map([["x-forwarded-host", "www.presusimple.online"]]),
+      headers: new Map([["x-forwarded-host", "www.sinfuga.com"]]),
       nextUrl: {
-        hostname: "www.presusimple.online",
+        hostname: "www.sinfuga.com",
         pathname: "/budget",
         search: "",
       },

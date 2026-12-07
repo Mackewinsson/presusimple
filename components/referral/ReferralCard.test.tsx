@@ -13,7 +13,7 @@ describe('ReferralCard', () => {
         json: () =>
           Promise.resolve({
             referralCode: 'TEST1234',
-            referralLink: 'https://presusimple.com?ref=TEST1234',
+            referralLink: 'https://sinfuga.com?ref=TEST1234',
             referredCount: 3,
           }),
       })
@@ -22,7 +22,7 @@ describe('ReferralCard', () => {
     render(<ReferralCard />);
 
     expect(await screen.findByText(/Invite Friends/i)).toBeInTheDocument();
-    expect(screen.getByDisplayValue('https://presusimple.com?ref=TEST1234')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('https://sinfuga.com?ref=TEST1234')).toBeInTheDocument();
     expect(screen.getByText(/3 friends joined/i)).toBeInTheDocument();
   });
 });

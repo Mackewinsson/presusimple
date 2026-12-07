@@ -15,15 +15,15 @@ const REMINDER_COPY: Record<
   { title: string; body: string }
 > = {
   morning: {
-    title: "Presusimple · Buenos días",
+    title: "SinFuga · Buenos días",
     body: "¿Ya anotaste tus primeros gastos de hoy? Actualiza tu presupuesto en segundos.",
   },
   afternoon: {
-    title: "Presusimple · Recordatorio de hoy",
+    title: "SinFuga · Recordatorio de hoy",
     body: "Actualiza tu presupuesto con los gastos que llevas hoy.",
   },
   evening: {
-    title: "Presusimple · Cierre del día",
+    title: "SinFuga · Cierre del día",
     body: "No olvides registrar tus gastos de hoy para mantener tu presupuesto al día.",
   },
 };

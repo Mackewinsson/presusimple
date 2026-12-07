@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { trackSignUp } from "@/lib/analytics/events";
 import { isAnalyticsEnabled } from "@/lib/analytics/gtag";
 
-const SIGN_UP_TRACKED_KEY = "presusimple_sign_up_tracked";
+const SIGN_UP_TRACKED_KEY = "sinfuga_sign_up_tracked";
 
 export function SignUpTracker() {
   const { data: session } = useSession();

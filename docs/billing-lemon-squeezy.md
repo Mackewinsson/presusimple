@@ -1,6 +1,6 @@
 # Lemon Squeezy Billing Runbook
 
-This document describes how Presusimple billing is wired and how to verify production configuration.
+This document describes how SinFuga billing is wired and how to verify production configuration.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ LEMONSQUEEZY_API_KEY=your_key npm run setup:lemonsqueezy
 For production webhook URL:
 
 ```bash
-LEMONSQUEEZY_API_KEY=your_key npm run setup:lemonsqueezy -- --webhook-url https://www.presusimple.com/api/lemonsqueezy/webhook
+LEMONSQUEEZY_API_KEY=your_key npm run setup:lemonsqueezy -- --webhook-url https://www.sinfuga.com/api/lemonsqueezy/webhook
 ```
 
 This uses [`lsq-mini-cli`](https://github.com/MertMURAT/lsq-mini-cli) to list stores/products, creates a webhook via the Lemon Squeezy API (with a generated signing secret), and writes `LEMONSQUEEZY_*` values into `.env.local`.
@@ -55,7 +55,7 @@ This uses [`lsq-mini-cli`](https://github.com/MertMURAT/lsq-mini-cli) to list st
 ### Webhook
 
 1. In Lemon Squeezy → Settings → Webhooks, add:
-   - **URL:** `https://www.presusimple.com/api/lemonsqueezy/webhook`
+   - **URL:** `https://www.sinfuga.com/api/lemonsqueezy/webhook`
    - **Signing secret:** same value as `LEMONSQUEEZY_WEBHOOK_SECRET`
 2. Enable at minimum:
    - `subscription_created`
@@ -89,8 +89,8 @@ Public legal pages required for Lemon Squeezy review:
 
 | Page | URL |
 |------|-----|
-| Privacy Policy | `https://www.presusimple.com/privacy` |
-| Terms of Service | `https://www.presusimple.com/terms` |
+| Privacy Policy | `https://www.sinfuga.com/privacy` |
+| Terms of Service | `https://www.sinfuga.com/terms` |
 
 Spanish: `/es/privacy` and `/es/terms`. Enter these URLs in Lemon Squeezy → Settings → General if prompted.
 
@@ -132,7 +132,7 @@ npm run lint
 |---------|--------------|-----|
 | Checkout returns 503 | Missing `LEMONSQUEEZY_*` env vars | Set API key, store ID, variant ID |
 | Checkout returns 401 | User not signed in | Sign in before upgrading |
-| User not upgraded after payment | Webhook misconfigured or email mismatch | Verify webhook URL/secret; ensure checkout uses same email as Presusimple account |
+| User not upgraded after payment | Webhook misconfigured or email mismatch | Verify webhook URL/secret; ensure checkout uses same email as SinFuga account |
 | Portal returns 400 | No `lemonSqueezySubscriptionId` on user | Complete checkout first; check webhook logs |
 | Pro features blocked after payment | Cache stale | Refresh; webhook should update MongoDB |
 | Expired trial still shows Pro in DB | Expected until webhook/manual update | App gates access via `getEffectiveUserTier()` |

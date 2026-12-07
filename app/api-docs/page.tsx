@@ -25,7 +25,7 @@ export default function ApiDocsPage() {
               API Docs
             </p>
             <h1 className="mb-2 text-3xl font-bold text-foreground">
-              Presusimple API Documentation
+              SinFuga API Documentation
             </h1>
             <p className="mb-6 text-muted-foreground">
               OpenAPI / Swagger reference for budgets, expenses, categories, and
