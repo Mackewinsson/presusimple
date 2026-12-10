@@ -15,15 +15,15 @@ export const AI_SEARCH_BOT_USER_AGENTS = [
 /** Paths that must not be indexed or used for training (app, API, admin). */
 export const ROBOTS_DISALLOW_PATHS = [
   "/api/",
-  "/admin/",
-  "/budget/",
-  "/es/budget/",
-  "/dashboard/",
-  "/history/",
-  "/es/history/",
-  "/dev-tools/",
-  "/admin-access-denied/",
-  "/_offline/",
+  "/admin",
+  "/budget",
+  "/es/budget",
+  "/dashboard",
+  "/history",
+  "/es/history",
+  "/dev-tools",
+  "/admin-access-denied",
+  "/_offline",
 ] as const;
 
 /** Public marketing and content paths (explicit allow for AI crawlers). */

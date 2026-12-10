@@ -21,7 +21,18 @@ describe("seo-crawl", () => {
 
   it("disallows authenticated app prefixes", () => {
     expect(ROBOTS_DISALLOW_PATHS).toEqual(
-      expect.arrayContaining(["/api/", "/budget/", "/es/budget/", "/dashboard/"])
+      expect.arrayContaining([
+        "/api/",
+        "/budget",
+        "/es/budget",
+        "/dashboard",
+        "/history",
+        "/es/history",
+        "/admin",
+        "/dev-tools",
+        "/admin-access-denied",
+        "/_offline",
+      ])
     );
   });
 
