@@ -35,6 +35,9 @@ jobs:
     - name: Run tests
       run: npm test -- --coverage --watchAll=false
 
+    - name: Run e2e flow tests
+      run: npm run test:e2e
+
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v3
       with:
