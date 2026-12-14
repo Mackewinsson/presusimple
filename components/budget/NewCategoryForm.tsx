@@ -205,6 +205,7 @@ const NewCategoryForm: React.FC<NewCategoryFormProps> = ({
             <div className="relative">
               <Input
                 type="number"
+                inputMode="decimal"
                 value={budgeted}
                 onChange={(e) => setBudgeted(e.target.value)}
                 placeholder={t("budgetAmountPlaceholder")}

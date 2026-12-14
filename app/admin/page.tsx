@@ -752,6 +752,7 @@ export default function UnifiedAdminDashboard() {
                         <Input
                           id="rollout"
                           type="number"
+                          inputMode="numeric"
                           min="0"
                           max="100"
                           value={featureFormData.rolloutPercentage}

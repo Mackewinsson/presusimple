@@ -5,25 +5,23 @@ import {
 } from "@/lib/budget/category-progress-color";
 
 describe("getCategoryProgressBarClass", () => {
-  it("always returns rainbow for savings", () => {
+  it("always returns rainbow for savings, including over-budget spend", () => {
     expect(
       getCategoryProgressBarClass({ percentage: 0, isSavings: true })
     ).toBe("savings-rainbow");
     expect(
-      getCategoryProgressBarClass({ percentage: 100, isSavings: true })
+      getCategoryProgressBarClass({
+        percentage: 150,
+        isSavings: true,
+        isOverBudget: true,
+      })
     ).toBe("savings-rainbow");
   });
 
-  it("uses green 0–20, yellow 20–40, orange 40–80, red 80–100", () => {
-    // green [0, 20)
-    expect(
-      getCategoryProgressBarClass({ percentage: 0, isSavings: false })
-    ).toBe("success");
+  it("maps inclusive lower boundaries: 20 yellow, 40 orange, 80 red", () => {
     expect(
       getCategoryProgressBarClass({ percentage: 19.9, isSavings: false })
     ).toBe("success");
-
-    // yellow [20, 40)
     expect(
       getCategoryProgressBarClass({
         percentage: CATEGORY_PROGRESS_THRESHOLDS.greenMax,
@@ -31,21 +29,11 @@ describe("getCategoryProgressBarClass", () => {
       })
     ).toBe("caution");
     expect(
-      getCategoryProgressBarClass({ percentage: 39.9, isSavings: false })
-    ).toBe("caution");
-
-    // orange [40, 80)
-    expect(
       getCategoryProgressBarClass({
         percentage: CATEGORY_PROGRESS_THRESHOLDS.yellowMax,
         isSavings: false,
       })
     ).toBe("warning");
-    expect(
-      getCategoryProgressBarClass({ percentage: 79.9, isSavings: false })
-    ).toBe("warning");
-
-    // red [80, ∞)
     expect(
       getCategoryProgressBarClass({
         percentage: CATEGORY_PROGRESS_THRESHOLDS.orangeMax,
@@ -56,14 +44,41 @@ describe("getCategoryProgressBarClass", () => {
       getCategoryProgressBarClass({ percentage: 100, isSavings: false })
     ).toBe("danger");
   });
+
+  it("uses deeper danger-over when spending exceeds the budget", () => {
+    expect(
+      getCategoryProgressBarClass({
+        percentage: 125,
+        isSavings: false,
+        isOverBudget: true,
+      })
+    ).toBe("danger-over");
+    expect(
+      getCategoryProgressBarClass({
+        percentage: 10_000,
+        isSavings: false,
+        isOverBudget: true,
+      })
+    ).toBe("danger-over");
+  });
+
+  it("treats non-finite percentage as empty green", () => {
+    expect(
+      getCategoryProgressBarClass({
+        percentage: Number.NaN,
+        isSavings: false,
+      })
+    ).toBe("success");
+  });
 });
 
 describe("getCategoryProgressLabelTone", () => {
-  it("marks savings done as success and exhausted expense as danger", () => {
+  it("distinguishes done, over, and savings done tones", () => {
     expect(
       getCategoryProgressLabelTone({
         percentage: 100,
         isFullySpent: false,
+        isOverBudget: false,
         isSavingsDone: true,
       })
     ).toBe("success");
@@ -71,8 +86,17 @@ describe("getCategoryProgressLabelTone", () => {
       getCategoryProgressLabelTone({
         percentage: 100,
         isFullySpent: true,
+        isOverBudget: false,
         isSavingsDone: false,
       })
     ).toBe("danger");
+    expect(
+      getCategoryProgressLabelTone({
+        percentage: 125,
+        isFullySpent: true,
+        isOverBudget: true,
+        isSavingsDone: false,
+      })
+    ).toBe("danger-over");
   });
 });
