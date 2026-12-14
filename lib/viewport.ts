@@ -110,7 +110,8 @@ export const preloadViewportResources = (): void => {
   // Preload viewport meta tag
   const viewportMeta = document.createElement('meta');
   viewportMeta.name = 'viewport';
-  viewportMeta.content = 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover';
+  viewportMeta.content =
+    'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content';
   document.head.appendChild(viewportMeta);
 };
 
