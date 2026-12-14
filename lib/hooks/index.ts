@@ -56,3 +56,11 @@ export { useStreak } from "./useStreak";
 export { useBudgetPageData } from "./useBudgetPageData";
 export { useFormatMoney } from "./useFormatMoney";
 export { useIsAdmin } from "./useIsAdmin";
+export {
+  useAIAdvisor,
+  useAIAdvisorHistory,
+  useAIAdvisorDetail,
+  useGenerateAIAdvice,
+  useApplyAIAdvice,
+  advisorKeys,
+} from "./useAIAdvisorQueries";

@@ -9,7 +9,17 @@ import { cn } from "@/lib/utils";
 import { StreakWidget } from "@/components/streak/StreakWidget";
 import PrivateModeToggle from "@/components/PrivateModeToggle";
 import { AppIcon } from "@/components/ui/app-icon";
-import { getBudgetBasePath, getHistoryBasePath, isBudgetAddPath, isHistoryListPath, isHistorySubPath } from "@/lib/budget-routes";
+import {
+  getBudgetBasePath,
+  getBudgetAiAdvisorPath,
+  getHistoryBasePath,
+  isBudgetAddPath,
+  isBudgetAiAdvisorDetailPath,
+  isBudgetAiAdvisorListPath,
+  isBudgetAiAdvisorPath,
+  isHistoryListPath,
+  isHistorySubPath,
+} from "@/lib/budget-routes";
 
 interface MobileHeaderProps {
   title?: string;
@@ -46,6 +56,10 @@ export default function MobileHeader({
     if (backHref) return backHref;
     if (isBudgetAddPath(pathname)) return budgetBase;
     if (pathname.startsWith(budgetBase + "/settings")) return budgetBase;
+    if (isBudgetAiAdvisorDetailPath(pathname)) {
+      return getBudgetAiAdvisorPath(pathname);
+    }
+    if (isBudgetAiAdvisorListPath(pathname)) return budgetBase;
     if (isHistorySubPath(pathname)) return historyBase;
     if (isHistoryListPath(pathname)) return budgetBase;
     return budgetBase;
@@ -55,9 +69,11 @@ export default function MobileHeader({
   const shouldShowBackButton = () => {
     if (!showBackButton) return false;
     if (pathname === budgetBase) return false;
+    if (isBudgetAiAdvisorListPath(pathname)) return false;
     return (
       isBudgetAddPath(pathname) ||
       pathname.startsWith(budgetBase + "/settings") ||
+      isBudgetAiAdvisorDetailPath(pathname) ||
       isHistoryListPath(pathname) ||
       isHistorySubPath(pathname)
     );
@@ -68,6 +84,8 @@ export default function MobileHeader({
     if (title) return title;
     if (isBudgetAddPath(pathname)) return t("addTransaction");
     if (pathname.startsWith(budgetBase + "/settings")) return t("settings");
+    if (isBudgetAiAdvisorDetailPath(pathname)) return t("aiAdvisorPlan");
+    if (isBudgetAiAdvisorPath(pathname)) return t("aiAdvisorTitle");
     if (pathname.startsWith("/history") || pathname.startsWith("/es/history")) {
       if (isHistorySubPath(pathname) && pathname.includes("/insights")) {
         return t("viewInsights");

@@ -12,6 +12,8 @@ Guidance for AI coding assistants working on the SinFuga codebase.
 | Add page | `app/[route]/page.tsx` |
 | Add translation | `lib/i18n.ts` (add key to `translations.en` and `translations.es`) |
 | Add feature flag | `lib/features.ts` + `lib/userAccess.ts` (hasAccess) |
+| Remote rollout flag | Admin `/admin/feature-flags` (`Feature` model) — e.g. AI Advisor uses plan key `aiAdvisor` + remote key `ai-advisor` |
+| AI Spending Advisor | `/budget/ai-advisor`, APIs `/api/ai/advisor` + `/api/ai/advisor/apply` — Pro + remote flag `ai-advisor` |
 | Add blog post | `content/blog/en/*.mdx` + `content/blog/es/*.mdx` (same slug per locale) |
 | Grant legacy Pro grace | `scripts/migrate-billing-grace-period.js` (see Billing section) |
 | Platform admin | `/admin` — requires `ADMIN_EMAILS` + `session.user.isAdmin` |

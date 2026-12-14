@@ -5,8 +5,10 @@
 
 const BUDGET_BASE = "/budget";
 const BUDGET_ADD = "/budget/add";
+const BUDGET_AI_ADVISOR = "/budget/ai-advisor";
 const ES_BUDGET_BASE = "/es/budget";
 const ES_BUDGET_ADD = "/es/budget/add";
+const ES_BUDGET_AI_ADVISOR = "/es/budget/ai-advisor";
 
 /**
  * Returns the budget base path for the current locale from pathname.
@@ -21,6 +23,49 @@ export function getBudgetBasePath(pathname: string): string {
  */
 export function isBudgetAddPath(pathname: string): boolean {
   return pathname === BUDGET_ADD || pathname === ES_BUDGET_ADD;
+}
+
+/**
+ * Returns the AI advisor list path for the current locale from pathname.
+ */
+export function getBudgetAiAdvisorPath(pathname: string): string {
+  return pathname.startsWith("/es") ? ES_BUDGET_AI_ADVISOR : BUDGET_AI_ADVISOR;
+}
+
+/**
+ * Returns the AI advisor detail path for an advice id.
+ */
+export function getBudgetAiAdvisorDetailPath(
+  pathname: string,
+  adviceId: string
+): string {
+  return `${getBudgetAiAdvisorPath(pathname)}/${adviceId}`;
+}
+
+/**
+ * True when pathname is the AI advisor list page.
+ */
+export function isBudgetAiAdvisorListPath(pathname: string): boolean {
+  return pathname === BUDGET_AI_ADVISOR || pathname === ES_BUDGET_AI_ADVISOR;
+}
+
+/**
+ * True when pathname is an AI advisor detail page.
+ */
+export function isBudgetAiAdvisorDetailPath(pathname: string): boolean {
+  return (
+    /^\/budget\/ai-advisor\/[^/]+$/.test(pathname) ||
+    /^\/es\/budget\/ai-advisor\/[^/]+$/.test(pathname)
+  );
+}
+
+/**
+ * True when pathname is any AI advisor route (list or detail).
+ */
+export function isBudgetAiAdvisorPath(pathname: string): boolean {
+  return (
+    isBudgetAiAdvisorListPath(pathname) || isBudgetAiAdvisorDetailPath(pathname)
+  );
 }
 
 const HISTORY_BASE = "/history";

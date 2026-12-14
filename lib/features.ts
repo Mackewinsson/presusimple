@@ -4,6 +4,11 @@ export const FEATURES = {
     description: "Create budgets using natural language with AI",
     plans: ["pro"]
   },
+  aiAdvisor: {
+    label: "AI Spending Advisor",
+    description: "Get weekly AI tips and a plan to reallocate your budget",
+    plans: ["pro"]
+  },
   transactionTextInput: {
     label: "Text-to-Transaction Input",
     description: "Convert text descriptions into transactions with AI",
