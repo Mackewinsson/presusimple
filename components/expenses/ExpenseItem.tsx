@@ -34,6 +34,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetFooter,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { toast } from "sonner";
 import { useUpdateExpense, useDeleteExpense } from "@/lib/hooks";
 import { triggerHaptic } from "@/lib/haptics";
@@ -75,6 +82,7 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   const updateExpenseMutation = useUpdateExpense();
   const deleteExpenseMutation = useDeleteExpense();
   const isMobileChrome = useIsMobileChrome();
+  const useNativeEditSheet = isMobileChrome === true;
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedAmount, setEditedAmount] = useState(expense.amount.toString());
@@ -184,80 +192,83 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
 
   const formattedDate = format(new Date(expense.date), "MMM dd, yyyy");
 
-  if (isEditing) {
+  const editFields = (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <label className="text-sm font-medium">{t("amount")}</label>
+          <Input
+            type="number"
+            inputMode="decimal"
+            value={editedAmount}
+            onChange={(e) => setEditedAmount(e.target.value)}
+            min="0"
+            step="0.01"
+          />
+        </div>
+        <div className="min-w-0 space-y-2">
+          <label className="text-sm font-medium">{t("type")}</label>
+          <Select
+            value={editedType}
+            onValueChange={(value: TransactionType) => setEditedType(value)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="expense">{t("expense")}</SelectItem>
+              <SelectItem value="income">{t("income")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-sm font-medium">{t("description")}</label>
+        <Input
+          value={editedDescription}
+          onChange={(e) => setEditedDescription(e.target.value)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <label className="text-sm font-medium">{t("category")}</label>
+          <Select value={editedCategoryId} onValueChange={setEditedCategoryId}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((cat) => (
+                <SelectItem
+                  key={cat._id || cat.id}
+                  value={cat._id || cat.id || ""}
+                >
+                  {cat.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="min-w-0 space-y-2">
+          <label className="text-sm font-medium">{t("date")}</label>
+          <Input
+            type="date"
+            value={editedDate}
+            onChange={(e) => setEditedDate(e.target.value)}
+            className="min-w-0 max-w-full"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  // Desktop: keep inline expand (unchanged). Mobile: native bottom sheet.
+  if (isEditing && !useNativeEditSheet) {
     return (
       <div className="rounded-lg border bg-card p-4">
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2">
-            <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium">{t("amount")}</label>
-              <Input
-                type="number"
-                inputMode="decimal"
-                value={editedAmount}
-                onChange={(e) => setEditedAmount(e.target.value)}
-                min="0"
-                step="0.01"
-              />
-            </div>
-            <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium">{t("type")}</label>
-              <Select
-                value={editedType}
-                onValueChange={(value: TransactionType) => setEditedType(value)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="expense">{t("expense")}</SelectItem>
-                  <SelectItem value="income">{t("income")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">{t("description")}</label>
-            <Input
-              value={editedDescription}
-              onChange={(e) => setEditedDescription(e.target.value)}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2">
-            <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium">{t("category")}</label>
-              <Select
-                value={editedCategoryId}
-                onValueChange={setEditedCategoryId}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((cat) => (
-                    <SelectItem
-                      key={cat._id || cat.id}
-                      value={cat._id || cat.id || ""}
-                    >
-                      {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="min-w-0 space-y-2">
-              <label className="text-sm font-medium">{t("date")}</label>
-              <Input
-                type="date"
-                value={editedDate}
-                onChange={(e) => setEditedDate(e.target.value)}
-                className="min-w-0 max-w-full"
-              />
-            </div>
-          </div>
-
+          {editFields}
           <div className="flex gap-2">
             <Button onClick={handleSaveEdit} size="sm">
               <Save className="mr-1 h-4 w-4" />
@@ -275,7 +286,6 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
 
   return (
     <div className="relative overflow-hidden rounded-lg border bg-card">
-      {/* Mobile swipe reveal delete */}
       <div
         className="absolute inset-y-0 right-0 flex w-[72px] items-center justify-center bg-destructive md:hidden"
         aria-hidden={swipeOffset === 0}
@@ -346,6 +356,11 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
                 size="sm"
                 onClick={() => {
                   setSwipeOffset(0);
+                  setEditedAmount(expense.amount.toString());
+                  setEditedDescription(expense.description);
+                  setEditedCategoryId(expense.categoryId);
+                  setEditedDate(expense.date);
+                  setEditedType(expense.type);
                   setIsEditing(true);
                 }}
                 className="h-8 w-8 p-0"
@@ -366,6 +381,43 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
           </div>
         </div>
       </div>
+
+      {useNativeEditSheet && (
+        <AppBottomSheet
+          open={isEditing}
+          onOpenChange={(open) => {
+            if (!open) handleCancelEdit();
+            else setIsEditing(true);
+          }}
+          contentClassName="sm:max-w-md"
+        >
+          <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
+            <AppBottomSheetTitle>{t("editTransaction")}</AppBottomSheetTitle>
+            <AppBottomSheetDescription className="sr-only">
+              {t("editTransaction")}
+            </AppBottomSheetDescription>
+          </AppBottomSheetHeader>
+          <div className="max-h-[70dvh] overflow-y-auto px-1 py-4">{editFields}</div>
+          <AppBottomSheetFooter className="gap-2 border-t border-border/60 pt-3 sm:flex-row">
+            <Button
+              onClick={handleSaveEdit}
+              className="w-full sm:w-auto"
+              disabled={updateExpenseMutation.isPending}
+            >
+              <Save className="mr-1 h-4 w-4" />
+              {t("save")}
+            </Button>
+            <Button
+              onClick={handleCancelEdit}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              <X className="mr-1 h-4 w-4" />
+              {t("cancel")}
+            </Button>
+          </AppBottomSheetFooter>
+        </AppBottomSheet>
+      )}
 
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <AlertDialogContent>
