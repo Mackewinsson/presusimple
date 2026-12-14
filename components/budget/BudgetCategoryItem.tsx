@@ -33,7 +33,14 @@ import {
   AppBottomSheetTitle,
 } from "@/components/ui/app-bottom-sheet";
 import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
-import { isSavingsGoalAchieved } from "@/lib/budget/category-progress-label";
+import {
+  isCategoryFullySpent,
+  isSavingsGoalAchieved,
+} from "@/lib/budget/category-progress-label";
+import {
+  getCategoryProgressBarClass,
+  getCategoryProgressLabelTone,
+} from "@/lib/budget/category-progress-color";
 
 interface BudgetCategoryItemProps {
   category: any;
@@ -150,13 +157,32 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     budgeted: category.budgeted,
     savingsFeatureEnabled,
   });
+  const categoryFullySpent = isCategoryFullySpent({
+    spent: category.spent,
+    budgeted: category.budgeted,
+  });
+  /** Same word as savings ("done") when the budget is exhausted. */
+  const showDoneLabel = savingsGoalDone || (!isSavings && categoryFullySpent);
 
-  const getProgressColor = () => {
-    if (isSavings) return "savings-rainbow";
-    if (safePercentage >= 100) return "danger";
-    if (safePercentage >= 80) return "warning";
-    return "success";
-  };
+  const progressBarClass = getCategoryProgressBarClass({
+    percentage: safePercentage,
+    isSavings,
+  });
+  const progressLabelTone = getCategoryProgressLabelTone({
+    percentage: safePercentage,
+    isFullySpent: categoryFullySpent && !isSavings,
+    isSavingsDone: savingsGoalDone,
+  });
+  const progressLabelToneClass =
+    progressLabelTone === "success"
+      ? "text-success"
+      : progressLabelTone === "danger"
+        ? "text-destructive"
+        : progressLabelTone === "warning"
+          ? "text-orange-500"
+          : progressLabelTone === "caution"
+            ? "text-yellow-500"
+            : "text-muted-foreground";
 
   const editFields = (
     <div className="space-y-3">
@@ -386,7 +412,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
         <div className="flex items-center gap-2.5">
           <div className="budget-progress flex-1">
             <div
-              className={`budget-progress-bar ${getProgressColor()}`}
+              className={`budget-progress-bar ${progressBarClass}`}
               style={{
                 width: `${Math.min(100, Math.max(0, safePercentage))}%`,
               }}
@@ -395,24 +421,14 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           <span
             className={cn(
               "shrink-0 text-[11px] font-medium tabular-nums sm:text-xs",
-              savingsGoalDone
-                ? "text-success"
-                : category.spent > category.budgeted
-                  ? "text-destructive"
-                  : safePercentage > 80
-                    ? "text-amber-500"
-                    : "text-muted-foreground"
+              progressLabelToneClass
             )}
           >
-            {savingsGoalDone
+            {showDoneLabel
               ? t("savingsGoalDone")
-              : category.spent >= category.budgeted
-                ? isPrivateMode
-                  ? `${formatPercent(category.spent, category.budgeted)} ${t("over")}`
-                  : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t("over")}`
-                : isPrivateMode
-                  ? formatPercent(category.spent, category.budgeted)
-                  : `${safePercentage.toFixed(0)}%`}
+              : isPrivateMode
+                ? formatPercent(category.spent, category.budgeted)
+                : `${safePercentage.toFixed(0)}%`}
           </span>
         </div>
       </div>

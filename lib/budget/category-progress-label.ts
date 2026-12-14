@@ -1,10 +1,18 @@
 /**
  * Progress label next to a category bar.
  *
- * Locked display rule (savings only):
- * When a savings category is fully filled (spent >= budgeted), show "done"
- * instead of "0% over" / "N% over". Other categories are unchanged.
+ * When spent >= budgeted (and budgeted > 0):
+ * - Savings: show "done" (goal filled)
+ * - Standard / expense: show "done" as well (budget exhausted); bar stays red
  */
+
+export function isCategoryFullySpent(params: {
+  spent: number;
+  budgeted: number;
+}): boolean {
+  return params.spent >= params.budgeted && params.budgeted > 0;
+}
+
 export function isSavingsGoalAchieved(params: {
   type?: string | null;
   spent: number;
@@ -13,5 +21,5 @@ export function isSavingsGoalAchieved(params: {
 }): boolean {
   const savingsOn = params.savingsFeatureEnabled !== false;
   if (!savingsOn || params.type !== "savings") return false;
-  return params.spent >= params.budgeted && params.budgeted > 0;
+  return isCategoryFullySpent(params);
 }
