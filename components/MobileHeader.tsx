@@ -4,14 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useViewport } from "@/hooks/useViewport";
 import { useTranslation } from "@/lib/i18n";
-import { ArrowLeft, History, Home, Settings, Sparkles } from "lucide-react";
+import { ArrowLeft, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StreakWidget } from "@/components/streak/StreakWidget";
 import PrivateModeToggle from "@/components/PrivateModeToggle";
 import { AppIcon } from "@/components/ui/app-icon";
-import { AdminNavLink } from "@/components/admin/AdminNavLink";
-import { useFeatureFlags as useRemoteFeatureFlags } from "@/hooks/useFeatureFlags";
-import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 import {
   getBudgetBasePath,
   getBudgetAiAdvisorPath,
@@ -31,9 +28,6 @@ interface MobileHeaderProps {
   className?: string;
 }
 
-const HEADER_ICON_CLASS =
-  "flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all active:scale-95 hover:bg-muted/80";
-
 export default function MobileHeader({
   title,
   showBackButton = true,
@@ -43,23 +37,19 @@ export default function MobileHeader({
   const { isMobile } = useViewport();
   const pathname = usePathname();
   const { t } = useTranslation();
-  const remoteFlags = useRemoteFeatureFlags();
-  const includeAdvisor = remoteFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
 
-  // Desktop must stay unchanged — never mount mobile chrome above md
+  // Only render on mobile devices — desktop unchanged
   if (!isMobile) {
     return null;
   }
 
-  // Auth / marketing surfaces keep their own chrome
+  // Don't render on auth pages, landing page, or welcome page
   if (pathname.startsWith("/auth/") || pathname === "/" || pathname.startsWith("/welcome")) {
     return null;
   }
 
   const budgetBase = getBudgetBasePath(pathname);
   const historyBase = getHistoryBasePath(pathname);
-  const advisorBase = getBudgetAiAdvisorPath(pathname);
-  const isBudgetHome = pathname === budgetBase;
 
   const getBackHref = () => {
     if (backHref) return backHref;
@@ -104,8 +94,6 @@ export default function MobileHeader({
     return t("appName");
   };
 
-  const showPrimaryNav = isBudgetHome || isBudgetAiAdvisorListPath(pathname);
-
   return (
     <header
       className={cn(
@@ -113,15 +101,18 @@ export default function MobileHeader({
         className
       )}
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           {shouldShowBackButton() && (
-            <Link href={getBackHref()} className={HEADER_ICON_CLASS}>
+            <Link
+              href={getBackHref()}
+              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all hover:bg-muted/80 active:scale-95"
+            >
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </Link>
           )}
           {shouldShowBackButton() && (
-            <h1 className="truncate text-base font-semibold text-foreground">
+            <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
               {getTitle()}
             </h1>
           )}
@@ -130,7 +121,7 @@ export default function MobileHeader({
         {!shouldShowBackButton() && (
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <AppIcon size={24} className="h-6 w-6 shrink-0" />
-            <h1 className="truncate text-base font-semibold text-foreground">
+            <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
               {getTitle()}
             </h1>
           </div>
@@ -139,44 +130,14 @@ export default function MobileHeader({
         <div className="flex shrink-0 items-center gap-1.5">
           {pathname === budgetBase && <StreakWidget />}
           <PrivateModeToggle />
-          {showPrimaryNav && (
-            <>
-              {includeAdvisor && (
-                <Link
-                  href={advisorBase}
-                  className={HEADER_ICON_CLASS}
-                  aria-label={t("aiAdvisorTab")}
-                >
-                  <Sparkles className="h-4 w-4 text-foreground" />
-                </Link>
-              )}
-              <Link
-                href={historyBase}
-                className={HEADER_ICON_CLASS}
-                aria-label={t("history")}
-              >
-                <History className="h-4 w-4 text-foreground" />
-              </Link>
-              <Link
-                href={`${budgetBase}/settings`}
-                className={HEADER_ICON_CLASS}
-                aria-label={t("settings")}
-              >
-                <Settings className="h-4 w-4 text-foreground" />
-              </Link>
-              <AdminNavLink
-                variant="icon"
-                className="h-10 w-10 shadow-none sm:h-10 sm:w-10"
-              />
-            </>
+          {pathname !== budgetBase && !pathname.startsWith(budgetBase + "/") && (
+            <Link
+              href={budgetBase}
+              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all hover:bg-muted/80 active:scale-95"
+            >
+              <Home className="h-4 w-4 text-foreground" />
+            </Link>
           )}
-          {pathname !== budgetBase &&
-            !pathname.startsWith(budgetBase + "/") &&
-            !isBudgetAiAdvisorPath(pathname) && (
-              <Link href={budgetBase} className={HEADER_ICON_CLASS} aria-label={t("budget")}>
-                <Home className="h-4 w-4 text-foreground" />
-              </Link>
-            )}
         </div>
       </div>
     </header>
