@@ -677,4 +677,11 @@ select {
     user-select: none;
     transition: filter 200ms ease;
   }
+
+  /* Lifetime savings card: independent hide (also used when global private mode is on) */
+  .lifetime-savings-amount-hidden {
+    filter: blur(4px);
+    user-select: none;
+    transition: filter 200ms ease;
+  }
 }

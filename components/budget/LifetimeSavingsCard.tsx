@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, PiggyBank } from "lucide-react";
 import {
   Card,
@@ -10,10 +10,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { usePrivateMode } from "@/components/PrivateModeProvider";
-import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useCurrentCurrency, useCurrentDecimalSeparator } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
-import { PRIVATE_MODE_STORAGE_KEY } from "@/lib/constants/private-mode";
+import {
+  LIFETIME_SAVINGS_CARD_HIDDEN_DEFAULT,
+  LIFETIME_SAVINGS_CARD_HIDDEN_KEY,
+} from "@/lib/constants/lifetime-savings-privacy";
+import { formatMoney, maskMoney } from "@/lib/utils/formatMoney";
 import { cn } from "@/lib/utils";
 
 interface LifetimeSavingsCardProps {
@@ -23,31 +26,54 @@ interface LifetimeSavingsCardProps {
 
 /**
  * Lifetime savings — last card on the budget screen.
- * Entire card blurs via the shared private-mode (eye) mechanism so the
- * cumulative total stays hidden by default and is less tempting to spend.
+ *
+ * Privacy:
+ * - Card eye toggles ONLY this card (independent local preference).
+ * - Main app private-mode eye still controls ALL amounts, including this card.
+ * - Hidden when either the card lock OR global private mode is on.
  */
 export function LifetimeSavingsCard({
   total,
   className,
 }: LifetimeSavingsCardProps) {
   const { t } = useTranslation();
-  const { isPrivateMode, togglePrivateMode, setPrivateMode } = usePrivateMode();
-  const { formatAmount } = useFormatMoney();
+  const { isPrivateMode } = usePrivateMode();
   const currentCurrency = useCurrentCurrency();
   const decimalSeparator = useCurrentDecimalSeparator();
   const amount = Math.max(0, Math.floor(Number(total) || 0));
-  const didInitLock = useRef(false);
 
-  // Lock (private mode on) by default the first time this card appears
-  // when the user has no saved privacy preference yet.
+  const [cardHidden, setCardHidden] = useState(
+    LIFETIME_SAVINGS_CARD_HIDDEN_DEFAULT
+  );
+  const [hydrated, setHydrated] = useState(false);
+
   useEffect(() => {
-    if (didInitLock.current) return;
-    didInitLock.current = true;
-    if (typeof window === "undefined") return;
-    if (localStorage.getItem(PRIVATE_MODE_STORAGE_KEY) == null) {
-      setPrivateMode(true);
-    }
-  }, [setPrivateMode]);
+    const saved = localStorage.getItem(LIFETIME_SAVINGS_CARD_HIDDEN_KEY);
+    if (saved === "true") setCardHidden(true);
+    else if (saved === "false") setCardHidden(false);
+    // else keep default (hidden)
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    localStorage.setItem(
+      LIFETIME_SAVINGS_CARD_HIDDEN_KEY,
+      String(cardHidden)
+    );
+  }, [cardHidden, hydrated]);
+
+  const isHidden = isPrivateMode || cardHidden;
+  // Card eye reflects the independent lock (not global private mode).
+  const eyePressed = cardHidden;
+
+  const displayAmount = isHidden
+    ? maskMoney(currentCurrency, decimalSeparator)
+    : formatMoney(amount, currentCurrency, decimalSeparator);
+
+  const toggleCardHidden = () => {
+    setCardHidden((prev) => !prev);
+  };
 
   return (
     <Card
@@ -73,20 +99,24 @@ export function LifetimeSavingsCard({
           </div>
           <button
             type="button"
-            onClick={togglePrivateMode}
+            onClick={toggleCardHidden}
             className={cn(
               "shrink-0 p-2 rounded-lg border border-border bg-card text-foreground transition-all duration-200 hover:bg-muted",
-              isPrivateMode && "ring-1 ring-accent/40 bg-accent/10"
+              eyePressed && "ring-1 ring-accent/40 bg-accent/10"
             )}
             aria-label={
-              isPrivateMode ? t("privateModeActive") : t("privateModeOff")
+              eyePressed
+                ? t("lifetimeSavingsCardHidden")
+                : t("lifetimeSavingsCardVisible")
             }
-            aria-pressed={isPrivateMode}
+            aria-pressed={eyePressed}
             title={
-              isPrivateMode ? t("privateModeActive") : t("privateModeOff")
+              eyePressed
+                ? t("lifetimeSavingsCardHidden")
+                : t("lifetimeSavingsCardVisible")
             }
           >
-            {isPrivateMode ? (
+            {eyePressed ? (
               <EyeOff className="h-5 w-5 text-accent-foreground" />
             ) : (
               <Eye className="h-5 w-5" />
@@ -98,15 +128,20 @@ export function LifetimeSavingsCard({
         <div
           className={cn(
             "rounded-xl bg-secondary/50 backdrop-blur p-4 sm:p-6 text-center transition-[filter] duration-200",
-            isPrivateMode && "sensitive-amount"
+            isHidden && "lifetime-savings-amount-hidden"
           )}
         >
           <p className="text-xs sm:text-sm text-muted-foreground mb-1">
             {t("lifetimeSavingsTotal")}
           </p>
           <p className="text-2xl sm:text-4xl font-semibold tabular-nums text-foreground">
-            {formatAmount(amount, currentCurrency, decimalSeparator)}
+            {displayAmount}
           </p>
+          {isPrivateMode && !cardHidden && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {t("lifetimeSavingsHiddenByGlobalPrivate")}
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>
