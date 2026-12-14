@@ -639,6 +639,9 @@ const translations = {
     lifetimeSavingsHint:
       "Total set aside across every closed budget cycle. Hidden by default so it stays out of sight.",
     lifetimeSavingsTotal: "All-time total",
+    lifetimeSavingsCardHidden: "Lifetime savings hidden — click to show",
+    lifetimeSavingsCardVisible: "Lifetime savings visible — click to hide",
+    lifetimeSavingsHiddenByGlobalPrivate: "Hidden by app private mode",
   },
   es: {
     createBudget: "Crear Presupuesto",
@@ -1277,6 +1280,9 @@ const translations = {
     lifetimeSavingsHint:
       "Total reservado en cada ciclo cerrado. Oculto por defecto para no tentarte a gastarlo.",
     lifetimeSavingsTotal: "Total histórico",
+    lifetimeSavingsCardHidden: "Ahorros de por vida ocultos — clic para mostrar",
+    lifetimeSavingsCardVisible: "Ahorros de por vida visibles — clic para ocultar",
+    lifetimeSavingsHiddenByGlobalPrivate: "Oculto por el modo privado de la app",
   },
 };
 

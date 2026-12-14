@@ -9,13 +9,11 @@
  */
 import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { SavingsCategoryPrompt } from "@/components/budget/SavingsCategoryPrompt";
-import {
-  LifetimeSavingsCard,
-  LIFETIME_SAVINGS_DEFAULT_LOCK_KEY,
-} from "@/components/budget/LifetimeSavingsCard";
+import { LifetimeSavingsCard } from "@/components/budget/LifetimeSavingsCard";
 import { PrivateModeProvider } from "@/components/PrivateModeProvider";
+import { LIFETIME_SAVINGS_CARD_HIDDEN_KEY } from "@/lib/constants/lifetime-savings-privacy";
 import { PRIVATE_MODE_STORAGE_KEY } from "@/lib/constants/private-mode";
 import {
   clampSavingsAmount,
@@ -174,27 +172,51 @@ describe("E2E: Savings category flows", () => {
   });
 
   describe("LifetimeSavingsCard privacy", () => {
-    it("defaults to locked (private mode) on first visit via shared eye toggle", async () => {
-      jest.useFakeTimers();
-      expect(localStorage.getItem(LIFETIME_SAVINGS_DEFAULT_LOCK_KEY)).toBeNull();
-
+    it("card eye hides only the savings card and defaults to hidden", async () => {
       renderWithProviders(<LifetimeSavingsCard total={1250} />);
 
       expect(screen.getByText("Lifetime savings")).toBeInTheDocument();
-      expect(screen.getByText("All-time total")).toBeInTheDocument();
 
-      await act(async () => {
-        jest.runOnlyPendingTimers();
+      await waitFor(() => {
+        expect(localStorage.getItem(LIFETIME_SAVINGS_CARD_HIDDEN_KEY)).toBe(
+          "true"
+        );
       });
-
-      expect(localStorage.getItem(LIFETIME_SAVINGS_DEFAULT_LOCK_KEY)).toBe("1");
-      expect(localStorage.getItem(PRIVATE_MODE_STORAGE_KEY)).toBe("true");
 
       const eye = screen.getByRole("button", {
-        name: /Private mode on/i,
+        name: /Lifetime savings hidden/i,
       });
       expect(eye).toHaveAttribute("aria-pressed", "true");
-      jest.useRealTimers();
+
+      // Unhide via card eye — does not enable global private mode
+      fireEvent.click(eye);
+      await waitFor(() => {
+        expect(localStorage.getItem(LIFETIME_SAVINGS_CARD_HIDDEN_KEY)).toBe(
+          "false"
+        );
+      });
+      expect(localStorage.getItem(PRIVATE_MODE_STORAGE_KEY)).not.toBe("true");
+      expect(
+        screen.getByRole("button", { name: /Lifetime savings visible/i })
+      ).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("main private mode still hides the card even when card eye is unlocked", async () => {
+      localStorage.setItem(LIFETIME_SAVINGS_CARD_HIDDEN_KEY, "false");
+      localStorage.setItem(PRIVATE_MODE_STORAGE_KEY, "true");
+
+      renderWithProviders(<LifetimeSavingsCard total={1250} />);
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(/Hidden by app private mode/i)
+        ).toBeInTheDocument();
+      });
+
+      // Card eye stays independent (unlocked) while global private hides amount
+      expect(
+        screen.getByRole("button", { name: /Lifetime savings visible/i })
+      ).toHaveAttribute("aria-pressed", "false");
     });
   });
 });
