@@ -5,6 +5,7 @@ import { requireAuth } from "@/lib/auth-middleware";
 import User, { IUser } from "@/models/User";
 import { hasAccess } from "@/lib/userAccess";
 import { isRemoteFeatureEnabledForUser } from "@/lib/features/is-remote-feature-enabled";
+import { resolveRequestFeaturePlatform } from "@/lib/features/resolve-request-platform";
 import {
   AI_ADVISOR_BURST_LIMIT_PER_MINUTE,
   AI_ADVISOR_REMOTE_FLAG_KEY,
@@ -81,10 +82,12 @@ export async function requireAdvisorUser(
     };
   }
 
+  // Platform mismatch → feature stays off (web-only on mobile, and reverse)
+  const platform = resolveRequestFeaturePlatform(request);
   const flagEnabled = await isRemoteFeatureEnabledForUser(
     user,
     AI_ADVISOR_REMOTE_FLAG_KEY,
-    "web"
+    platform
   );
   if (!flagEnabled) {
     return {

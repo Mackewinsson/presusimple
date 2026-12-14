@@ -26,6 +26,7 @@ import {
   formatAdminDateTime,
   formatAdminRelative,
 } from "@/lib/admin/user-dates";
+import { AdminUserFeaturesPanel } from "@/components/admin/AdminUserFeaturesPanel";
 
 export interface AdminUserDetailData {
   _id: string;
@@ -413,6 +414,8 @@ export function AdminUserDetail({
             </div>
           </CardContent>
         </Card>
+
+        <AdminUserFeaturesPanel userId={userId} />
 
         <Card>
           <CardHeader>

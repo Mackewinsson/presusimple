@@ -5,6 +5,11 @@ export interface IFeature extends Document {
   name: string;
   description: string;
   enabled: boolean;
+  /**
+   * Audience mode for who can receive the flag when enabled:
+   * all | free | paid (isPaid) | pro (effective tier).
+   */
+  audience?: 'all' | 'free' | 'paid' | 'pro';
   platforms: ('web' | 'mobile')[];
   userTypes: ('free' | 'pro' | 'admin')[];
   rolloutPercentage: number; // 0-100, for gradual rollouts
@@ -39,6 +44,11 @@ const FeatureSchema = new Schema<IFeature>({
   enabled: {
     type: Boolean,
     default: false,
+  },
+  audience: {
+    type: String,
+    enum: ['all', 'free', 'paid', 'pro'],
+    default: 'all',
   },
   platforms: [{
     type: String,

@@ -48,6 +48,7 @@ import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { budgetKeys } from "@/lib/hooks/useBudgetQueries";
 import { categoryKeys } from "@/lib/hooks/useCategoryQueries";
 import { expenseKeys } from "@/lib/hooks/useExpenseQueries";
+import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 
 function BudgetAppContent() {
   const { t } = useTranslation();
@@ -70,7 +71,7 @@ function BudgetAppContent() {
   const isNewUser = searchParams.get("newUser") === "true" || session?.isNewUser;
   const planFeatureFlags = usePlanFeatureFlags();
   const remoteFeatureFlags = useRemoteFeatureFlags();
-  const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled("aa");
+  const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
 
   // Handle return from Lemon Squeezy checkout: refresh subscription data, clear URL
   const checkoutSuccess = searchParams.get("checkout");
@@ -84,6 +85,11 @@ function BudgetAppContent() {
         toast.success(t("checkoutSuccess") || "Subscription updated. Welcome to Pro!");
         await queryClient.invalidateQueries({ queryKey: ["userSubscription", session.user.email] });
         await queryClient.invalidateQueries({ queryKey: ["userData", session.user.email] });
+        // Immediate grant after paid/trial change: force remote flag re-eval
+        const { requestRemoteFeatureFlagsRefresh } = await import(
+          "@/lib/features/refresh-remote-flags"
+        );
+        requestRemoteFeatureFlagsRefresh();
         router.replace(pathname || "/budget");
       } catch (err) {
         if (!cancelled) toast.error(t("checkoutVerifyError") || "Could not verify checkout.");

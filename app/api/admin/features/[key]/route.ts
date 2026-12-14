@@ -1,288 +1,125 @@
-/**
- * @swagger
- * /api/admin/features/{key}:
- *   get:
- *     summary: Get a specific feature flag
- *     description: Retrieve a feature flag by its unique key
- *     tags: [Admin - Feature Flags]
- *     security:
- *       - BearerAuth: []
- *       - NextAuth: []
- *     parameters:
- *       - in: path
- *         name: key
- *         required: true
- *         schema:
- *           type: string
- *         description: Feature flag key
- *     responses:
- *       200:
- *         description: Feature flag details
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Feature'
- *       401:
- *         description: Unauthorized - Admin access required
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Feature flag not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *   put:
- *     summary: Update a feature flag
- *     description: Update an existing feature flag configuration
- *     tags: [Admin - Feature Flags]
- *     security:
- *       - BearerAuth: []
- *       - NextAuth: []
- *     parameters:
- *       - in: path
- *         name: key
- *         required: true
- *         schema:
- *           type: string
- *         description: Feature flag key
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/FeatureCreateRequest'
- *     responses:
- *       200:
- *         description: Feature flag updated successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Feature'
- *       400:
- *         description: Bad request - Invalid input data
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       401:
- *         description: Unauthorized - Admin access required
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Feature flag not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *   delete:
- *     summary: Delete a feature flag
- *     description: Delete a feature flag by its key
- *     tags: [Admin - Feature Flags]
- *     security:
- *       - BearerAuth: []
- *       - NextAuth: []
- *     parameters:
- *       - in: path
- *         name: key
- *         required: true
- *         schema:
- *           type: string
- *         description: Feature flag key
- *     responses:
- *       200:
- *         description: Feature flag deleted successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: "Feature flag deleted successfully"
- *       401:
- *         description: Unauthorized - Admin access required
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       404:
- *         description: Feature flag not found
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- */
+import { NextRequest, NextResponse } from "next/server";
+import { dbConnect } from "@/lib/mongoose";
+import Feature from "@/models/Feature";
+import { requireAdminApi } from "@/lib/auth/admin";
+import { resolveFeatureAudience } from "@/lib/features/audience";
+import { normalizeFeatureWritePayload } from "@/lib/features/admin-feature-payload";
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { dbConnect } from '@/lib/mongoose';
-import Feature from '@/models/Feature';
+function serializeFeature(feature: InstanceType<typeof Feature>) {
+  const obj = feature.toObject();
+  return {
+    ...obj,
+    _id: String(feature._id),
+    audience: resolveFeatureAudience(feature),
+  };
+}
 
-// List of authorized admin emails
-const AUTHORIZED_ADMINS = [
-  "mackewinsson@gmail.com", // Your email
-  // Add more admin emails here
-];
-
-// GET /api/admin/features/[key] - Get a specific feature flag
+/** GET /api/admin/features/[key] */
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ key: string }> }
 ) {
+  const auth = await requireAdminApi();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    // Check if user is admin
-    if (!AUTHORIZED_ADMINS.includes(session.user.email)) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    // Connect to database
     await dbConnect();
-
-    // Get feature by key
     const { key } = await params;
-    const feature = await Feature.findOne({ key });
-    
+    const feature = await Feature.findOne({ key: key.toLowerCase() });
     if (!feature) {
-      return NextResponse.json(
-        { error: 'Feature not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Feature not found" }, { status: 404 });
     }
-
-    return NextResponse.json(feature);
+    return NextResponse.json(serializeFeature(feature));
   } catch (error) {
-    console.error('Error getting feature:', error);
+    console.error("Error getting feature:", error);
     return NextResponse.json(
-      { error: 'Failed to get feature' },
+      { error: "Failed to get feature" },
       { status: 500 }
     );
   }
 }
 
-// PUT /api/admin/features/[key] - Update a specific feature flag
+/**
+ * PUT /api/admin/features/[key]
+ * Supports partial updates (e.g. toggle `{ enabled }` only) without wiping other fields.
+ */
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ key: string }> }
 ) {
+  const auth = await requireAdminApi();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const raw = await request.json();
+    const { data, error } = normalizeFeatureWritePayload(raw, { partial: true });
+    if (error) {
+      return NextResponse.json({ error }, { status: 400 });
     }
 
-    // Check if user is admin
-    if (!AUTHORIZED_ADMINS.includes(session.user.email)) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    // Parse request body
-    const updateData = await request.json();
-    
-    if (!updateData) {
-      return NextResponse.json(
-        { error: 'Invalid update data' },
-        { status: 400 }
-      );
-    }
-
-    // Connect to database
     await dbConnect();
-
-    // Find and update feature
     const { key } = await params;
-    const feature = await Feature.findOneAndUpdate(
-      { key },
-      { 
-        ...updateData,
-        lastModifiedBy: session.user.email,
-      },
-      { new: true, runValidators: true }
-    );
-    
-    if (!feature) {
-      return NextResponse.json(
-        { error: 'Feature not found' },
-        { status: 404 }
-      );
+    const existing = await Feature.findOne({ key: key.toLowerCase() });
+    if (!existing) {
+      return NextResponse.json({ error: "Feature not found" }, { status: 404 });
     }
 
-    return NextResponse.json(feature);
+    const adminEmail = auth.session?.user?.email || "admin";
+    if (data.name !== undefined) existing.name = data.name;
+    if (data.description !== undefined) existing.description = data.description;
+    if (data.enabled !== undefined) existing.enabled = data.enabled;
+    if (data.audience !== undefined) {
+      existing.audience = data.audience;
+      existing.userTypes = data.userTypes ?? existing.userTypes;
+    } else if (data.userTypes !== undefined) {
+      existing.userTypes = data.userTypes;
+    }
+    if (data.platforms !== undefined) existing.platforms = data.platforms;
+    if (data.rolloutPercentage !== undefined) {
+      existing.rolloutPercentage = data.rolloutPercentage;
+    }
+    if (data.targetUsers !== undefined) existing.targetUsers = data.targetUsers;
+    if (data.excludeUsers !== undefined) existing.excludeUsers = data.excludeUsers;
+    if (data.metadata !== undefined) existing.metadata = data.metadata;
+    existing.lastModifiedBy = adminEmail;
+
+    await existing.save();
+    return NextResponse.json(serializeFeature(existing));
   } catch (error) {
-    console.error('Error updating feature:', error);
+    console.error("Error updating feature:", error);
     return NextResponse.json(
-      { error: 'Failed to update feature' },
+      { error: "Failed to update feature" },
       { status: 500 }
     );
   }
 }
 
-// DELETE /api/admin/features/[key] - Delete a specific feature flag
+/** DELETE /api/admin/features/[key] */
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ key: string }> }
 ) {
+  const auth = await requireAdminApi();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    // Check if user is admin
-    if (!AUTHORIZED_ADMINS.includes(session.user.email)) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    // Connect to database
     await dbConnect();
-
-    // Delete feature
     const { key } = await params;
-    const feature = await Feature.findOneAndDelete({ key });
-    
+    const feature = await Feature.findOneAndDelete({ key: key.toLowerCase() });
     if (!feature) {
-      return NextResponse.json(
-        { error: 'Feature not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Feature not found" }, { status: 404 });
     }
-
-    return NextResponse.json({ message: 'Feature deleted successfully' });
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error deleting feature:', error);
+    console.error("Error deleting feature:", error);
     return NextResponse.json(
-      { error: 'Failed to delete feature' },
+      { error: "Failed to delete feature" },
       { status: 500 }
     );
   }
