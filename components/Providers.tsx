@@ -3,8 +3,8 @@
 import React, { Suspense, useState, useSyncExternalStore } from "react";
 import { AnalyticsPageView } from "@/components/analytics/AnalyticsPageView";
 import { SignUpTracker } from "@/components/analytics/SignUpTracker";
-import { Toaster } from "sonner";
 import { SessionProvider } from "next-auth/react";
+import { MobileAwareToaster } from "@/components/MobileAwareToaster";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
@@ -72,7 +72,7 @@ export default function Providers({ children }: ProvidersProps) {
       </Suspense>
       <SignUpTracker />
       {children}
-      <Toaster richColors />
+      <MobileAwareToaster />
       <ReactQueryDevtools initialIsOpen={false} />
     </>
   );

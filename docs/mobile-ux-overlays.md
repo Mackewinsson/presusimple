@@ -1,0 +1,36 @@
+# Mobile UX: overlays and native feel
+
+Conventions for keeping the SinFuga PWA feeling like a native mobile app.
+
+**Desktop must stay unchanged.** Gate mobile-only behavior with `useIsMobileChrome()` (`max-width: 767px`, same as `MobileBottomTab` / `MobileHeader`). Overlays use `AppBottomSheet` (Drawer below `sm`, centered Dialog at `sm+`). Do not apply tab-bar toast offsets, pull-to-refresh, swipe transforms, or keyboard lift padding on desktop.
+
+## Overlay primitives
+
+| Use case | Component | Notes |
+|----------|-----------|--------|
+| Action / content sheets (AI review, invites, prompts, tutorials) | `AppBottomSheet` (`components/ui/app-bottom-sheet.tsx`) | **Drawer (Vaul)** below `sm`, centered **Dialog** at `sm+`. Supports drag-to-dismiss on mobile. |
+| Destructive confirms | `AlertDialog` | Keep; already slides up as a sheet on mobile. |
+| Non-dismissible progress (AI parsing) | `AppBottomSheet` with `dismissible={false}` | See `AITransactionLoading` / `AILoading`. |
+
+Do **not** force centered mobile modals with `top-[50%] translate-y-[-50%]` overrides unless there is a strong product reason. Prefer the default sheet pattern.
+
+### Shared Drawer rules
+
+- Z-index `z-[110]` so sheets cover `MobileBottomTab` (`z-[100]`).
+- Safe-area bottom padding via `pb-[max(1rem,env(safe-area-inset-bottom))]`.
+- Max height `max-h-[92dvh]` with internal scroll for tall content.
+
+## Related native polish (mobile chrome only)
+
+- **Toasts**: `MobileAwareToaster` — bottom-center + tab offset below `md`; desktop keeps default Sonner placement.
+- **Keyboard**: `KeyboardAwareSticky` only lifts padding when `useIsMobileChrome()`.
+- **Lists**: swipe-to-reveal delete on mobile only (`ExpenseItem`); desktop keeps icon delete.
+- **Refresh**: `PullToRefresh` is a no-op wrapper on desktop (children only).
+- **Haptics**: `lib/haptics.ts` — no-op when Vibration API is unavailable (typical on desktop).
+
+## Adding a new sheet
+
+1. Import `AppBottomSheet` (+ Header/Title/Description as needed).
+2. Control with `open` / `onOpenChange`.
+3. Pass `contentClassName` for width (`sm:max-w-md`) and padding.
+4. Use `dismissible={false}` only for blocking progress states.

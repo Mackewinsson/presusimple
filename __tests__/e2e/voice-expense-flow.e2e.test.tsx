@@ -312,8 +312,11 @@ describe("E2E: Voice, Text, Photo & Subscription Gating Flows", () => {
     const upgradeDialog = await screen.findByRole("dialog");
     expect(within(upgradeDialog).getByText(/Voice-to-Transaction Input/i)).toBeInTheDocument();
 
-    // Close upgrade dialog via Escape
-    fireEvent.keyDown(upgradeDialog, { key: "Escape", code: "Escape" });
+    // Close upgrade sheet (Escape / close control)
+    fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByText(/Voice-to-Transaction Input/i)).toBeNull();
+    });
 
     // 2. Natural-language text input still works end-to-end for trial users
     mockCallGeminiTool.mockResolvedValueOnce({

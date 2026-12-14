@@ -5,6 +5,9 @@ import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@/lib/utils';
 
+/** Above MobileBottomTab (z-100) so sheets fully cover the app chrome on mobile/PWA */
+const DRAWER_Z = 'z-[110]';
+
 const Drawer = ({
   shouldScaleBackground = true,
   ...props
@@ -28,27 +31,38 @@ const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-black/80', className)}
+    className={cn(`fixed inset-0 ${DRAWER_Z} bg-black/80`, className)}
     {...props}
   />
 ));
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
+const DrawerHandle = () => (
+  <div
+    className="mx-auto mt-3 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/30"
+    aria-hidden="true"
+  />
+);
+
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+    hideHandle?: boolean;
+  }
+>(({ className, children, hideHandle = false, ...props }, ref) => (
   <DrawerPortal>
     <DrawerOverlay />
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border bg-background',
+        `fixed inset-x-0 bottom-0 ${DRAWER_Z} mt-24 flex max-h-[92dvh] flex-col rounded-t-2xl border bg-background outline-none`,
+        'pb-[max(1rem,env(safe-area-inset-bottom))]',
+        'overscroll-contain',
         className
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+      {!hideHandle && <DrawerHandle />}
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>
@@ -115,4 +129,5 @@ export {
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
+  DrawerHandle,
 };

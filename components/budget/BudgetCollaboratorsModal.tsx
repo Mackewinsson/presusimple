@@ -2,17 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Users, UserPlus, Mail, Check, AlertCircle } from "lucide-react";
+import { Users, UserPlus, Mail } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -90,30 +88,36 @@ export function BudgetCollaboratorsModal({ budgetId }: BudgetCollaboratorsModalP
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs">
-          <Users className="h-3.5 w-3.5" />
-          <span>{t("sharedBudgets")}</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        className="h-8 gap-1.5 text-xs"
+        onClick={() => setOpen(true)}
+      >
+        <Users className="h-3.5 w-3.5" />
+        <span>{t("sharedBudgets")}</span>
+      </Button>
+
+      <AppBottomSheet
+        open={open}
+        onOpenChange={setOpen}
+        contentClassName="gap-4 p-4 pt-2 sm:max-w-md"
+      >
+        <AppBottomSheetHeader>
+          <AppBottomSheetTitle className="flex items-center gap-2">
             <Users className="h-5 w-5 text-accent-foreground" />
             <span>{t("invitePartner")}</span>
-          </DialogTitle>
-          <DialogDescription>
-            {t("referralDesc")}
-          </DialogDescription>
-        </DialogHeader>
+          </AppBottomSheetTitle>
+          <AppBottomSheetDescription>{t("referralDesc")}</AppBottomSheetDescription>
+        </AppBottomSheetHeader>
 
         <form onSubmit={handleAddMember} className="space-y-4 pt-2">
           <div className="space-y-2">
             <Label htmlFor="collaboratorEmail">{t("invitePartner")}</Label>
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="collaboratorEmail"
                   type="email"
@@ -135,26 +139,29 @@ export function BudgetCollaboratorsModal({ budgetId }: BudgetCollaboratorsModalP
           <PartnerActivityCard collaborators={collaborators} />
         )}
 
-        <div className="space-y-2 pt-3 border-t">
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="space-y-2 border-t pt-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {t("sharedBudgets")} ({collaborators.length})
           </div>
 
           {collaborators.length === 0 ? (
-            <div className="text-xs text-muted-foreground py-2 text-center">
+            <div className="py-2 text-center text-xs text-muted-foreground">
               No collaborators added yet. Invite your partner or roommate!
             </div>
           ) : (
-            <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+            <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
               {collaborators.map((member, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-2 rounded-md bg-muted/40 border text-xs"
+                  className="flex items-center justify-between rounded-md border bg-muted/40 p-2 text-xs"
                 >
-                  <span className="font-medium text-foreground truncate max-w-[200px]">
+                  <span className="max-w-[200px] truncate font-medium text-foreground">
                     {member.email}
                   </span>
-                  <Badge variant={member.status === "accepted" ? "default" : "outline"} className="text-[10px]">
+                  <Badge
+                    variant={member.status === "accepted" ? "default" : "outline"}
+                    className="text-[10px]"
+                  >
                     {member.status === "accepted" ? t("invited") : "Pending"}
                   </Badge>
                 </div>
@@ -162,7 +169,7 @@ export function BudgetCollaboratorsModal({ budgetId }: BudgetCollaboratorsModalP
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </AppBottomSheet>
+    </>
   );
 }

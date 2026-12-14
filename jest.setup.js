@@ -124,6 +124,52 @@ jest.mock('framer-motion', () => ({
   },
 }));
 
+// Mock vaul Drawer for AppBottomSheet mobile path in jsdom
+jest.mock('vaul', () => {
+  const React = require('react');
+  const Passthrough = React.forwardRef(({ children, ...props }, ref) =>
+    React.createElement('div', { ...props, ref }, children)
+  );
+  Passthrough.displayName = 'VaulPassthrough';
+
+  const Content = React.forwardRef(({ children, ...props }, ref) =>
+    React.createElement(
+      'div',
+      { role: 'dialog', 'aria-modal': true, ...props, ref },
+      children
+    )
+  );
+  Content.displayName = 'VaulDrawerContent';
+
+  const Root = ({ open, children, onOpenChange, dismissible = true }) => {
+    React.useEffect(() => {
+      if (!open || dismissible === false) return undefined;
+      const onKeyDown = (event) => {
+        if (event.key === 'Escape') {
+          onOpenChange?.(false);
+        }
+      };
+      document.addEventListener('keydown', onKeyDown);
+      return () => document.removeEventListener('keydown', onKeyDown);
+    }, [open, dismissible, onOpenChange]);
+
+    return open ? React.createElement(React.Fragment, null, children) : null;
+  };
+
+  return {
+    Drawer: {
+      Root,
+      Portal: ({ children }) => children,
+      Overlay: Passthrough,
+      Content,
+      Title: (props) => React.createElement('h2', props),
+      Description: (props) => React.createElement('p', props),
+      Close: Passthrough,
+      Trigger: Passthrough,
+    },
+  };
+});
+
 // Mock ResizeObserver for Recharts
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
   observe: jest.fn(),

@@ -42,6 +42,10 @@ import { useState, useEffect } from "react";
 import { useSilentSync } from "@/hooks/useSilentSync";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { budgetKeys } from "@/lib/hooks/useBudgetQueries";
+import { categoryKeys } from "@/lib/hooks/useCategoryQueries";
+import { expenseKeys } from "@/lib/hooks/useExpenseQueries";
 
 function BudgetAppContent() {
   const { t } = useTranslation();
@@ -197,7 +201,16 @@ function BudgetAppContent() {
           </div>
         </header>
 
-      <main className="flex-1 container mx-auto px-3.5 sm:px-6 pt-2.5 pb-28 sm:py-6 md:py-8">
+      <main className="page-enter flex-1 container mx-auto px-3.5 sm:px-6 pt-2.5 pb-28 sm:py-6 md:py-8">
+        <PullToRefresh
+          onRefresh={async () => {
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+              queryClient.invalidateQueries({ queryKey: categoryKeys.all }),
+              queryClient.invalidateQueries({ queryKey: expenseKeys.all }),
+            ]);
+          }}
+        >
         {/* Trial Status - Desktop top, Mobile below hero */}
         <div className="hidden md:block">
           <TrialStatus />
@@ -260,6 +273,7 @@ function BudgetAppContent() {
             )}
           </div>
         </div>
+        </PullToRefresh>
       </main>
 
       <footer className="mt-auto border-t border-border py-3 sm:py-4 md:py-6 bg-card/5 backdrop-blur-sm hidden md:block">

@@ -34,11 +34,14 @@ import {
   useUserId,
   useCurrentDecimalSeparator,
 } from "@/lib/hooks";
+import { monthlyBudgetKeys } from "@/lib/hooks/useMonthlyBudgetQueries";
 import { HistoryItemSkeleton } from "@/components/ui/loading-skeleton";
 import MobileHeader from "@/components/MobileHeader";
 import { AdminNavLink } from "@/components/admin/AdminNavLink";
 import { useTranslation } from "@/lib/i18n";
 import { getBudgetBasePath, getHistoryBasePath } from "@/lib/budget-routes";
+import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function HistoryPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -47,6 +50,7 @@ export default function HistoryPage() {
   const budgetBase = getBudgetBasePath(pathname);
   const historyBase = getHistoryBasePath(pathname);
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const { data: userId } = useUserId();
   const { data: budgets = [], isLoading: budgetsLoading } = useMonthlyBudgets(
     userId || ""
@@ -106,7 +110,14 @@ export default function HistoryPage() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20 md:pb-8">
+      <main className="page-enter container mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20 md:pb-8">
+        <PullToRefresh
+          onRefresh={async () => {
+            await queryClient.invalidateQueries({
+              queryKey: monthlyBudgetKeys.all,
+            });
+          }}
+        >
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -257,6 +268,7 @@ export default function HistoryPage() {
             </div>
           )}
         </div>
+        </PullToRefresh>
       </main>
     </div>
   );
