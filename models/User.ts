@@ -15,6 +15,13 @@ export interface IUser extends Document {
   plan?: "free" | "pro";
   currency?: string; // Currency code (e.g., "USD", "EUR")
   decimalSeparator?: "dot" | "comma"; // Number format: dot (1,234.56) or comma (1.234,56)
+  /** When false, hide savings prompts/type selector and special savings UI. */
+  savingsCategoryEnabled?: boolean;
+  /**
+   * Running total of savings set aside across closed budget cycles.
+   * Accrues on reset; does not roll into the next cycle's savings category.
+   */
+  lifetimeSavingsTotal?: number;
   // Notification fields
   pushSubscription?: any; // Push subscription object
   notificationEnabled?: boolean;
@@ -51,6 +58,8 @@ const UserSchema = new Schema<IUser>({
   },
   currency: { type: String, default: "USD" },
   decimalSeparator: { type: String, enum: ["dot", "comma"], default: "dot" },
+  savingsCategoryEnabled: { type: Boolean, default: true },
+  lifetimeSavingsTotal: { type: Number, default: 0, min: 0 },
   // Notification fields
   pushSubscription: { type: Schema.Types.Mixed }, // Push subscription object
   notificationEnabled: { type: Boolean, default: false },

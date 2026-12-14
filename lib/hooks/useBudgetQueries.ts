@@ -93,6 +93,7 @@ export const useResetBudget = () => {
       queryClient.invalidateQueries({ queryKey: budgetKeys.lists() });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       queryClient.invalidateQueries({ queryKey: ["expenses"] });
+      queryClient.invalidateQueries({ queryKey: ["userData"] });
 
       // Force refetch the budget to get updated totals
       queryClient.refetchQueries({ queryKey: budgetKeys.list(userId) });

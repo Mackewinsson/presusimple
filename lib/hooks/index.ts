@@ -51,6 +51,12 @@ export {
   useSetDecimalSeparator,
   useCurrentDecimalSeparator,
 } from "./useDecimalSeparatorQueries";
+export {
+  useSavingsCategorySetting,
+  useSetSavingsCategorySetting,
+  useSavingsCategoryFeatureEnabled,
+  savingsCategorySettingKeys,
+} from "./useSavingsCategorySetting";
 export { useAccessControl } from "./useAccessControl";
 export { useStreak } from "./useStreak";
 export { useBudgetPageData } from "./useBudgetPageData";

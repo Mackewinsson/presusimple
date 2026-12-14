@@ -120,15 +120,34 @@ export async function PUT(
   const { id } = await params;
   await dbConnect();
   const data = await req.json();
-  
-  
-  
+
   const budget = await Budget.findByIdAndUpdate(id, data, { new: true });
   if (!budget)
     return NextResponse.json({ error: "Not found" }, { status: 404 });
-  
 
-  
+  // Single-user only for now: if envelope changed, keep savings % of total.
+  // Shared/collaborator budgets are a future consideration — not handled here.
+  const envelopeTotal =
+    (typeof budget.totalBudgeted === "number" ? budget.totalBudgeted : 0) +
+    (typeof budget.totalAvailable === "number" ? budget.totalAvailable : 0);
+
+  if (
+    data.totalBudgeted !== undefined ||
+    data.totalAvailable !== undefined
+  ) {
+    const { recalculateSavingsForEnvelope } = await import(
+      "@/lib/budget/recalculate-savings"
+    );
+    const result = await recalculateSavingsForEnvelope({
+      budgetId: budget._id.toString(),
+      envelopeTotal,
+    });
+    if (result.updated) {
+      const refreshed = await Budget.findById(id);
+      return NextResponse.json(refreshed ?? budget);
+    }
+  }
+
   return NextResponse.json(budget);
 }
 

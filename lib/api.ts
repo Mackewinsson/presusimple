@@ -8,6 +8,8 @@ export interface Budget {
   user: string;
 }
 
+export type CategoryType = "standard" | "savings";
+
 export interface Category {
   _id?: string;
   id?: string;
@@ -16,6 +18,9 @@ export interface Category {
   spent: number;
   budgetId: string;
   order?: number;
+  type?: CategoryType;
+  /** % of total envelope for savings categories (single-user budgets). */
+  savingsPercent?: number | null;
 }
 
 export interface Expense {
@@ -100,6 +105,28 @@ export const decimalSeparatorApi = {
       body: JSON.stringify({ decimalSeparator }),
     });
     if (!response.ok) throw new Error("Failed to update decimal separator");
+    return response.json();
+  },
+};
+
+export const savingsCategoryApi = {
+  get: async (): Promise<boolean> => {
+    const response = await fetch("/api/users/savings-category");
+    if (!response.ok) throw new Error("Failed to get savings category setting");
+    const data = await response.json();
+    return data.savingsCategoryEnabled !== false;
+  },
+  update: async (
+    savingsCategoryEnabled: boolean
+  ): Promise<{ savingsCategoryEnabled: boolean }> => {
+    const response = await fetch("/api/users/savings-category", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ savingsCategoryEnabled }),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to update savings category setting");
+    }
     return response.json();
   },
 };
@@ -194,6 +221,8 @@ export const categoryApi = {
     budgeted: number;
     budgetId: string;
     userId: string;
+    type?: CategoryType;
+    savingsPercent?: number | null;
   }): Promise<Category> => {
     const response = await fetch("/api/categories", {
       method: "POST",

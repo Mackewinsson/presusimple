@@ -476,6 +476,19 @@
   @apply bg-destructive;
 }
 
+.budget-progress-bar.savings-rainbow {
+  background-image: linear-gradient(
+    90deg,
+    #ef4444 0%,
+    #f97316 18%,
+    #eab308 36%,
+    #22c55e 54%,
+    #3b82f6 72%,
+    #8b5cf6 88%,
+    #ec4899 100%
+  );
+}
+
 /* Modern button styles */
 .btn-primary {
   @apply font-semibold rounded-xl px-6 py-3 shadow-lg transition-all duration-200 transform hover:scale-105;

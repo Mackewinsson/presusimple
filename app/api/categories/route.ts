@@ -3,8 +3,16 @@ import { dbConnect } from "@/lib/mongoose";
 import Category from "../../../models/Category";
 import Budget from "../../../models/Budget";
 import { buildExactNameRegex } from "@/lib/utils/normalizeName";
+import {
+  CATEGORY_TYPE_SAVINGS,
+  CATEGORY_TYPE_STANDARD,
+  isCategoryType,
+  sortCategoriesWithSavingsFirst,
+} from "@/lib/constants/category-types";
 
 const DUPLICATE_CATEGORY_NAME_ERROR = "A category with this name already exists";
+const SAVINGS_ALREADY_EXISTS_ERROR =
+  "A savings category already exists for this budget";
 
 /**
  * @swagger
@@ -53,7 +61,7 @@ export async function GET(request: NextRequest) {
 
     if (userId) {
       // Get user's budget first
-      const budget = await Budget.findOne({ user: userId });
+      const budget = await Budget.findOne({ user: userId }).sort({ createdAt: -1 });
       if (!budget) {
         return NextResponse.json([]);
       }
@@ -61,9 +69,9 @@ export async function GET(request: NextRequest) {
       // Get categories for this budget (using budgetId for backend logic)
       const categories = await Category.find({
         budgetId: budget._id,
-      }).sort({ order: 1, createdAt: 1 });
+      }).lean();
 
-      return NextResponse.json(categories);
+      return NextResponse.json(sortCategoriesWithSavingsFirst(categories));
     } else if (budgetId) {
       // Get categories for a specific budget
       const budget = await Budget.findById(budgetId);
@@ -74,13 +82,13 @@ export async function GET(request: NextRequest) {
       // Get categories for this budget (using budgetId for backend logic)
       const categories = await Category.find({
         budgetId: budget._id,
-      }).sort({ order: 1, createdAt: 1 });
+      }).lean();
 
-      return NextResponse.json(categories);
+      return NextResponse.json(sortCategoriesWithSavingsFirst(categories));
     } else {
       // Get all categories (for admin purposes)
-      const categories = await Category.find({}).sort({ order: 1, createdAt: 1 });
-      return NextResponse.json(categories);
+      const categories = await Category.find({}).lean();
+      return NextResponse.json(sortCategoriesWithSavingsFirst(categories));
     }
   } catch (error) {
     console.error("Error fetching categories:", error);
@@ -97,7 +105,7 @@ export async function POST(request: NextRequest) {
     await dbConnect();
     const body = await request.json();
 
-    const { name, budgeted, budgetId } = body;
+    const { name, budgeted, budgetId, type: rawType, savingsPercent } = body;
 
     if (!name || budgeted === undefined || !budgetId) {
       return NextResponse.json(
@@ -112,6 +120,8 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const type = isCategoryType(rawType) ? rawType : CATEGORY_TYPE_STANDARD;
 
     const trimmedName = name.trim();
     if (!trimmedName) {
@@ -133,42 +143,102 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (type === CATEGORY_TYPE_SAVINGS) {
+      const existingSavings = await Category.findOne({
+        budgetId,
+        type: CATEGORY_TYPE_SAVINGS,
+      });
+      if (existingSavings) {
+        return NextResponse.json(
+          { error: SAVINGS_ALREADY_EXISTS_ERROR },
+          { status: 409 }
+        );
+      }
+    }
+
     const maxOrderCategory = await Category.findOne({ budgetId })
       .sort({ order: -1 })
       .select("order")
       .lean() as { order?: number } | null;
-    const nextOrder = (maxOrderCategory?.order ?? -1) + 1;
+    const nextOrder =
+      type === CATEGORY_TYPE_SAVINGS
+        ? -1
+        : (maxOrderCategory?.order ?? -1) + 1;
+
+    const normalizedPercent =
+      type === CATEGORY_TYPE_SAVINGS &&
+      typeof savingsPercent === "number" &&
+      Number.isFinite(savingsPercent)
+        ? Math.max(0, Math.min(100, savingsPercent))
+        : null;
+
+    const budgetedAmount =
+      type === CATEGORY_TYPE_SAVINGS ? Math.floor(Number(budgeted)) : budgeted;
+
+    if (type === CATEGORY_TYPE_SAVINGS && budgetedAmount < 1) {
+      return NextResponse.json(
+        { error: "Savings amount must be at least 1" },
+        { status: 400 }
+      );
+    }
 
     const category = new Category({
       name: trimmedName,
-      budgeted,
+      budgeted: budgetedAmount,
       spent: 0,
       budgetId,
       order: nextOrder,
+      type,
+      savingsPercent: normalizedPercent,
     });
 
     const savedCategory = await category.save();
 
     // Update the budget's totalBudgeted to reflect the new category
     const budget = await Budget.findById(budgetId);
-    
-    if (budget) {
-      // Get all categories for this budget (including the newly created one)
+
+    if (!budget) {
+      // Do not leave an orphan category (esp. savings) without a budget
+      await Category.findByIdAndDelete(savedCategory._id);
+      return NextResponse.json({ error: "Budget not found" }, { status: 404 });
+    }
+
+    try {
       const allCategories = await Category.find({
         budgetId: budget._id,
       });
-      
-      // Calculate total budgeted from all categories
-      const totalBudgeted = allCategories.reduce((sum, cat) => sum + cat.budgeted, 0);
-      
-      // Update budget totals atomically
+
+      const totalBudgeted = allCategories.reduce(
+        (sum, cat) => sum + cat.budgeted,
+        0
+      );
+
       const totalBudgetAmount = budget.totalBudgeted + budget.totalAvailable;
       const newTotalAvailable = Math.max(0, totalBudgetAmount - totalBudgeted);
 
-      const updatedBudget = await Budget.findByIdAndUpdate(budget._id, {
-        totalBudgeted: totalBudgeted,
-        totalAvailable: newTotalAvailable,
-      }, { new: true });
+      if (totalBudgeted > totalBudgetAmount) {
+        await Category.findByIdAndDelete(savedCategory._id);
+        return NextResponse.json(
+          { error: "Budgeted amount exceeds available envelope" },
+          { status: 400 }
+        );
+      }
+
+      await Budget.findByIdAndUpdate(
+        budget._id,
+        {
+          totalBudgeted,
+          totalAvailable: newTotalAvailable,
+        },
+        { new: true }
+      );
+    } catch (updateError) {
+      console.error("Error updating budget after category create:", updateError);
+      await Category.findByIdAndDelete(savedCategory._id);
+      return NextResponse.json(
+        { error: "Failed to create category" },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json(savedCategory, { status: 201 });

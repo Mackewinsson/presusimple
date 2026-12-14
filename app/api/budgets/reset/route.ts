@@ -6,55 +6,29 @@ import Expense from "@/models/Expense";
 import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { clearCycleSavingsAndAccrueLifetime } from "@/lib/budget/clear-cycle-savings";
+import { CATEGORY_TYPE_SAVINGS } from "@/lib/constants/category-types";
 
 /**
  * @swagger
  * /api/budgets/reset:
  *   post:
  *     summary: Reset user's budget data
- *     description: Reset all budget data for a user (budgets, categories, expenses)
+ *     description: >
+ *       Save-and-reset for the single active budget. Clears expenses and spent,
+ *       removes the savings category (no rollover of amount/percent), accrues
+ *       that cycle's savings into User.lifetimeSavingsTotal, and keeps other
+ *       category allocations.
  *     tags: [Budgets]
  *     security:
  *       - NextAuth: []
  *     responses:
  *       200:
  *         description: Budget data reset successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: "Budget data reset successfully"
- *                 deletedCounts:
- *                   type: object
- *                   properties:
- *                     budgets:
- *                       type: number
- *                       example: 2
- *                     categories:
- *                       type: number
- *                       example: 15
- *                     expenses:
- *                       type: number
- *                       example: 45
  *       401:
  *         description: Unauthorized
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *             example:
- *               error: "Unauthorized"
  *       500:
  *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *             example:
- *               error: "Internal server error"
  */
 export async function POST(request: NextRequest) {
   try {
@@ -65,66 +39,77 @@ export async function POST(request: NextRequest) {
 
     await dbConnect();
 
-    // Get the user ID directly from the database
     const user = await User.findOne({ email: session.user.email });
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
     const userId = user._id;
 
-    // Get the current budget for the user
-    const budget = await Budget.findOne({ user: userId });
+    // Single active budget path (newest first) — matches client getBudget()
+    const budget = await Budget.findOne({ user: userId }).sort({
+      createdAt: -1,
+    });
     if (!budget) {
       return NextResponse.json({ error: "Budget not found" }, { status: 404 });
     }
 
-    // Get all categories for this budget
+    // Snapshot categories before clearing savings / zeroing spent
     const categories = await Category.find({
       budgetId: budget._id,
     });
 
-    // Get all expenses for this user
     const expenses = await Expense.find({ user: userId });
 
-    // Calculate total spent from expenses
     const totalSpent = expenses.reduce((sum, expense) => {
       return (
         sum + (expense.type === "expense" ? expense.amount : -expense.amount)
       );
     }, 0);
 
-    // Reset all categories (set spent to 0, keep budgeted amounts)
+    // Accrue lifetime savings and delete cycle savings (no amount/% carry-over)
+    const savingsResult = await clearCycleSavingsAndAccrueLifetime({
+      userId: String(userId),
+      budgetId: String(budget._id),
+    });
+
+    // Reset remaining (non-savings) categories: spent → 0
     await Category.updateMany(
-      { budgetId: budget._id },
+      { budgetId: budget._id, type: { $ne: CATEGORY_TYPE_SAVINGS } },
       { $set: { spent: 0 } }
     );
 
-    // Delete all expenses for this user
     await Expense.deleteMany({ user: userId });
 
-    // Calculate total budgeted from categories (to keep allocations)
-    const totalBudgetedFromCategories = categories.reduce(
+    const remainingCategories = await Category.find({ budgetId: budget._id });
+    const totalBudgetedFromCategories = remainingCategories.reduce(
       (sum, cat) => sum + cat.budgeted,
       0
     );
 
-    // Update budget totals - ensure totalBudgeted matches the sum of category budgets
-    // The total budget amount should remain the same, just ensure proper synchronization
+    // Preserve envelope size from pre-reset budget (before savings freed space)
     const totalBudgetAmount = budget.totalBudgeted + budget.totalAvailable;
-    
     const newTotalBudgeted = totalBudgetedFromCategories;
-    const newTotalAvailable = totalBudgetAmount - totalBudgetedFromCategories;
+    const newTotalAvailable = Math.max(
+      0,
+      totalBudgetAmount - totalBudgetedFromCategories
+    );
 
-    const updateResult = await Budget.findByIdAndUpdate(budget._id, {
-      totalBudgeted: newTotalBudgeted,
-      totalAvailable: newTotalAvailable,
-    }, { new: true });
+    await Budget.findByIdAndUpdate(
+      budget._id,
+      {
+        totalBudgeted: newTotalBudgeted,
+        totalAvailable: newTotalAvailable,
+      },
+      { new: true }
+    );
 
-    // Get the updated budget to return the correct totals
     const updatedBudget = await Budget.findById(budget._id);
 
     return NextResponse.json({
       message: "Budget reset successfully",
+      savingsCleared: savingsResult.deletedCount > 0,
+      cycleSavingsContribution: savingsResult.cycleContribution,
+      lifetimeSavingsTotal: savingsResult.lifetimeSavingsTotal,
       savedData: {
         month: budget.month,
         year: budget.year,
@@ -132,6 +117,7 @@ export async function POST(request: NextRequest) {
           name: cat.name,
           budgeted: cat.budgeted,
           spent: cat.spent,
+          type: cat.type,
         })),
         totalBudgeted:
           updatedBudget?.totalBudgeted || totalBudgetedFromCategories,

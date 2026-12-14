@@ -603,6 +603,42 @@ const translations = {
     aiAdvisorListEmpty: "No advice yet. Generate your first weekly tip.",
     aiAdvisorGetFirst: "Get this week's tip",
     aiAdvisorBackToList: "Back to advisor",
+    categoryTypeLabel: "Category type",
+    categoryTypeStandard: "Standard",
+    categoryTypeSavingsBilingual: "Savings / Ahorros",
+    savingsCategoryDefaultName: "Savings",
+    savingsAlreadyExists: "A savings category already exists",
+    savingsPromptTitle: "Savings / Ahorros",
+    savingsPromptBodyEn: "Do you want to create a Savings category?",
+    savingsPromptBodyEs: "¿Quieres crear una categoría de Ahorros?",
+    savingsPromptYes: "Yes / Sí",
+    savingsPromptSkip: "Not now / Ahora no",
+    savingsNoRoomTitle: "No room for savings",
+    savingsNoRoomBodyEn:
+      "There is no money available to budget. Free up some available amount before adding Savings.",
+    savingsNoRoomBodyEs:
+      "No hay dinero disponible para presupuestar. Libera monto disponible antes de agregar Ahorros.",
+    savingsNoRoomOk: "OK",
+    savingsAmountTitle: "Set savings amount",
+    savingsAmountDesc: "Drag to choose a percentage for savings.",
+    savingsAmountDescTotal:
+      "Drag to choose a percentage of your total budget for Savings / Ahorros.",
+    savingsOfTotal: "of total",
+    savingsCappedToAvailable: "Capped to available-to-budget",
+    savingsConfirmAmount: "Create savings",
+    savingsUnlockEdit: "Unlock to edit savings",
+    savingsModifyConfirmTitle: "Are you sure you want to modify it?",
+    savingsModifyConfirmDesc:
+      "Savings / Ahorros is a priority category. Confirm before changing it.",
+    savingsModifyConfirmYes: "Yes, modify",
+    savingsFeatureSettingLabel: "Savings / Ahorros category",
+    savingsFeatureSettingDescription:
+      "When on, prompts you to create a Savings category and enables the special type, rainbow progress, and lock-gated edits.",
+    savingsWholeUnitsHint: "Amount snaps to whole currency units (no cents).",
+    lifetimeSavings: "Lifetime savings",
+    lifetimeSavingsHint:
+      "Total set aside across every closed budget cycle. Hidden by default so it stays out of sight.",
+    lifetimeSavingsTotal: "All-time total",
   },
   es: {
     createBudget: "Crear Presupuesto",
@@ -1205,6 +1241,42 @@ const translations = {
     aiAdvisorListEmpty: "Aún no hay consejos. Genera tu primer tip semanal.",
     aiAdvisorGetFirst: "Obtener tip de esta semana",
     aiAdvisorBackToList: "Volver al asesor",
+    categoryTypeLabel: "Tipo de categoría",
+    categoryTypeStandard: "Estándar",
+    categoryTypeSavingsBilingual: "Savings / Ahorros",
+    savingsCategoryDefaultName: "Ahorros",
+    savingsAlreadyExists: "Ya existe una categoría de ahorros",
+    savingsPromptTitle: "Savings / Ahorros",
+    savingsPromptBodyEn: "Do you want to create a Savings category?",
+    savingsPromptBodyEs: "¿Quieres crear una categoría de Ahorros?",
+    savingsPromptYes: "Yes / Sí",
+    savingsPromptSkip: "Not now / Ahora no",
+    savingsNoRoomTitle: "Sin espacio para ahorros",
+    savingsNoRoomBodyEn:
+      "There is no money available to budget. Free up some available amount before adding Savings.",
+    savingsNoRoomBodyEs:
+      "No hay dinero disponible para presupuestar. Libera monto disponible antes de agregar Ahorros.",
+    savingsNoRoomOk: "OK",
+    savingsAmountTitle: "Definir monto de ahorros",
+    savingsAmountDesc: "Arrastra para elegir un porcentaje para ahorros.",
+    savingsAmountDescTotal:
+      "Arrastra para elegir un porcentaje de tu presupuesto total para Savings / Ahorros.",
+    savingsOfTotal: "del total",
+    savingsCappedToAvailable: "Limitado al disponible para presupuestar",
+    savingsConfirmAmount: "Crear ahorros",
+    savingsUnlockEdit: "Desbloquear para editar ahorros",
+    savingsModifyConfirmTitle: "¿Seguro que quieres modificarla?",
+    savingsModifyConfirmDesc:
+      "Savings / Ahorros es una categoría prioritaria. Confirma antes de cambiarla.",
+    savingsModifyConfirmYes: "Sí, modificar",
+    savingsFeatureSettingLabel: "Categoría Savings / Ahorros",
+    savingsFeatureSettingDescription:
+      "Si está activa, te sugiere crear Ahorros y habilita el tipo especial, la barra arcoíris y la edición con candado.",
+    savingsWholeUnitsHint: "El monto se redondea a unidades enteras (sin centavos).",
+    lifetimeSavings: "Ahorros de por vida",
+    lifetimeSavingsHint:
+      "Total reservado en cada ciclo cerrado. Oculto por defecto para no tentarte a gastarlo.",
+    lifetimeSavingsTotal: "Total histórico",
   },
 };
 
