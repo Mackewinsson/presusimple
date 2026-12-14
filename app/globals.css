@@ -481,6 +481,11 @@
   @apply bg-destructive;
 }
 
+/* Deeper red when spending exceeds the budget (distinct from at-budget red) */
+.budget-progress-bar.danger-over {
+  @apply bg-red-800 dark:bg-red-700;
+}
+
 /* Savings categories keep the rainbow fill */
 .budget-progress-bar.savings-rainbow {
   background-image: linear-gradient(

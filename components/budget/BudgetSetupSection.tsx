@@ -382,6 +382,35 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     }
   };
 
+  const handleTransferBudget = async (plan: {
+    sourceId: string;
+    targetId: string;
+    amount: number;
+    sourceNextBudgeted: number;
+    targetNextBudgeted: number;
+  }) => {
+    const source = categories.find(
+      (c) => c._id === plan.sourceId || c.id === plan.sourceId
+    );
+    const target = categories.find(
+      (c) => c._id === plan.targetId || c.id === plan.targetId
+    );
+    if (!source || !target) {
+      toast.error(t("coverOverageFailed"));
+      return;
+    }
+
+    // Free budget on the source first, then raise the overspent target.
+    await updateCategoryMutation.mutateAsync({
+      id: plan.sourceId,
+      updates: { budgeted: plan.sourceNextBudgeted },
+    });
+    await updateCategoryMutation.mutateAsync({
+      id: plan.targetId,
+      updates: { budgeted: plan.targetNextBudgeted },
+    });
+  };
+
 
 
   // Update total budget
@@ -634,6 +663,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
               <form onSubmit={handleCreateBudget} className="space-y-4">
             <Input
               type="number"
+              inputMode="decimal"
               placeholder={t("totalBudgetPlaceholder")}
               value={newTotal}
               onChange={(e) => setNewTotal(e.target.value)}
@@ -656,6 +686,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
               </Select>
               <Input
                 type="number"
+                inputMode="numeric"
                 placeholder={t("yearPlaceholder")}
                 value={newYear}
                 onChange={(e) => setNewYear(Number(e.target.value))}
@@ -731,6 +762,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                   </Select>
                   <Input
                     type="number"
+                    inputMode="numeric"
                     placeholder={t("yearPlaceholder")}
                     value={newYear}
                     onChange={(e) => setNewYear(Number(e.target.value))}
@@ -919,6 +951,24 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                               existingCategoryNames={existingCategoryNames}
                               isEditMode={isEditingCategories}
                               savingsFeatureEnabled={savingsFeatureEnabled}
+                              siblingCategories={categoriesWithSpent.map(
+                                (c) => ({
+                                  id: c._id || c.id || "",
+                                  name: c.name,
+                                  budgeted: c.budgeted,
+                                  spent: c.spent,
+                                  type: c.type,
+                                })
+                              )}
+                              categoryExpenses={expenses.map((e) => ({
+                                _id: e._id,
+                                categoryId: e.categoryId,
+                                amount: e.amount,
+                                description: e.description,
+                                date: e.date,
+                                type: e.type,
+                              }))}
+                              onTransferBudget={handleTransferBudget}
                               dragHandleProps={
                                 savingsFeatureEnabled &&
                                 isSavingsCategory(category.type)

@@ -285,6 +285,7 @@ const TransactionPreview = ({ transactions, transcript, availableBudget, availab
                         <Input
                           id={`budget-${index}`}
                           type="number"
+                          inputMode="decimal"
                           min="0"
                           step="0.01"
                           value={budgetAmount}

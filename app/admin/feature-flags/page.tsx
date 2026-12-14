@@ -438,6 +438,7 @@ export default function FeatureFlagsAdminPage() {
                   <Input
                     id="rollout"
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     max="100"
                     value={formData.rolloutPercentage}
@@ -631,6 +632,7 @@ export default function FeatureFlagsAdminPage() {
                   <Input
                     id="edit-rollout"
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     max="100"
                     value={formData.rolloutPercentage}

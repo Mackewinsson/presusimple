@@ -34,13 +34,24 @@ import {
 } from "@/components/ui/app-bottom-sheet";
 import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
 import {
+  getCategoryConsumptionPercent,
+  getCategoryOverageAmount,
   isCategoryFullySpent,
+  isCategoryOverBudget,
   isSavingsGoalAchieved,
 } from "@/lib/budget/category-progress-label";
 import {
   getCategoryProgressBarClass,
   getCategoryProgressLabelTone,
 } from "@/lib/budget/category-progress-color";
+import {
+  CategoryOverBudgetFixSheet,
+  type FixSheetExpense,
+} from "@/components/budget/CategoryOverBudgetFixSheet";
+import type {
+  CoverOverageTransferPlan,
+  TransferCategory,
+} from "@/lib/budget/cover-overage-transfer";
 
 interface BudgetCategoryItemProps {
   category: any;
@@ -51,6 +62,11 @@ interface BudgetCategoryItemProps {
   isEditMode?: boolean;
   /** When false, treat savings like a normal category (no lock/rainbow/badge). */
   savingsFeatureEnabled?: boolean;
+  /** Sibling categories for over-budget transfer sources. */
+  siblingCategories?: TransferCategory[];
+  /** Expenses used by the over-budget trim nudge. */
+  categoryExpenses?: FixSheetExpense[];
+  onTransferBudget?: (plan: CoverOverageTransferPlan) => Promise<void> | void;
   dragHandleProps?: any;
   draggableProps?: any;
   innerRef?: (element: HTMLElement | null) => void;
@@ -64,6 +80,9 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   existingCategoryNames,
   isEditMode = true,
   savingsFeatureEnabled = true,
+  siblingCategories = [],
+  categoryExpenses = [],
+  onTransferBudget,
   dragHandleProps,
   draggableProps,
   innerRef,
@@ -75,6 +94,8 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   const isMobileChrome = useIsMobileChrome();
   const useNativeEditSheet = isMobileChrome === true;
   const [isEditing, setIsEditing] = useState(false);
+  const [isFixOpen, setIsFixOpen] = useState(false);
+  const [isFixSubmitting, setIsFixSubmitting] = useState(false);
   const [editName, setEditName] = useState(category.name);
   const [editBudgeted, setEditBudgeted] = useState(category.budgeted.toString());
 
@@ -147,8 +168,10 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     }
   };
 
-  const safePercentage =
-    category.budgeted > 0 ? (category.spent / category.budgeted) * 100 : 0;
+  const safePercentage = getCategoryConsumptionPercent({
+    spent: category.spent,
+    budgeted: category.budgeted,
+  });
 
   const isSavings = savingsFeatureEnabled && category.type === "savings";
   const savingsGoalDone = isSavingsGoalAchieved({
@@ -161,28 +184,49 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     spent: category.spent,
     budgeted: category.budgeted,
   });
-  /** Same word as savings ("done") when the budget is exhausted. */
-  const showDoneLabel = savingsGoalDone || (!isSavings && categoryFullySpent);
+  const categoryOverBudget =
+    !isSavings &&
+    isCategoryOverBudget({
+      spent: category.spent,
+      budgeted: category.budgeted,
+    });
+  const overageAmount = getCategoryOverageAmount({
+    spent: category.spent,
+    budgeted: category.budgeted,
+  });
+  /** At-budget (not over): same "done" word as savings. */
+  const showDoneLabel =
+    savingsGoalDone || (!isSavings && categoryFullySpent && !categoryOverBudget);
 
   const progressBarClass = getCategoryProgressBarClass({
     percentage: safePercentage,
     isSavings,
+    isOverBudget: categoryOverBudget,
   });
   const progressLabelTone = getCategoryProgressLabelTone({
     percentage: safePercentage,
-    isFullySpent: categoryFullySpent && !isSavings,
+    isFullySpent: categoryFullySpent && !isSavings && !categoryOverBudget,
+    isOverBudget: categoryOverBudget,
     isSavingsDone: savingsGoalDone,
   });
   const progressLabelToneClass =
     progressLabelTone === "success"
       ? "text-success"
-      : progressLabelTone === "danger"
-        ? "text-destructive"
-        : progressLabelTone === "warning"
-          ? "text-orange-500"
-          : progressLabelTone === "caution"
-            ? "text-yellow-500"
-            : "text-muted-foreground";
+      : progressLabelTone === "danger-over"
+        ? "text-red-800 dark:text-red-500"
+        : progressLabelTone === "danger"
+          ? "text-destructive"
+          : progressLabelTone === "warning"
+            ? "text-orange-500"
+            : progressLabelTone === "caution"
+              ? "text-yellow-500"
+              : "text-muted-foreground";
+  // Always go through formatAmount so privacy mode uses maskMoney.
+  const overageDisplay = formatAmount(
+    -overageAmount,
+    currentCurrency,
+    decimalSeparator
+  );
 
   const editFields = (
     <div className="space-y-3">
@@ -207,6 +251,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           />
           <Input
             type="number"
+            inputMode="decimal"
             value={editBudgeted}
             onChange={(e) => setEditBudgeted(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -242,6 +287,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           />
           <Input
             type="number"
+            inputMode="decimal"
             value={editBudgeted}
             onChange={(e) => setEditBudgeted(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -418,20 +464,83 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
               }}
             />
           </div>
-          <span
-            className={cn(
-              "shrink-0 text-[11px] font-medium tabular-nums sm:text-xs",
-              progressLabelToneClass
-            )}
-          >
-            {showDoneLabel
-              ? t("savingsGoalDone")
-              : isPrivateMode
-                ? formatPercent(category.spent, category.budgeted)
-                : `${safePercentage.toFixed(0)}%`}
-          </span>
+          {categoryOverBudget ? (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("light");
+                setIsFixOpen(true);
+              }}
+              className={cn(
+                "shrink-0 rounded-md px-1.5 py-0.5 text-left text-[11px] font-medium tabular-nums transition-colors hover:bg-destructive/10 sm:text-xs",
+                progressLabelToneClass
+              )}
+              aria-label={t("fixOverBudget")}
+            >
+              <span className="block">
+                {t("over")} {overageDisplay}
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-wide sm:text-[11px]">
+                {t("fixOverBudget")}
+              </span>
+            </button>
+          ) : (
+            <span
+              className={cn(
+                "shrink-0 text-[11px] font-medium tabular-nums sm:text-xs",
+                progressLabelToneClass
+              )}
+            >
+              {showDoneLabel
+                ? t("savingsGoalDone")
+                : isPrivateMode
+                  ? formatPercent(category.spent, category.budgeted)
+                  : `${safePercentage.toFixed(0)}%`}
+            </span>
+          )}
         </div>
       </div>
+
+      {categoryOverBudget && isFixOpen && (
+        <CategoryOverBudgetFixSheet
+          open={isFixOpen}
+          onOpenChange={setIsFixOpen}
+          target={{
+            id: category._id || category.id,
+            name: category.name,
+            budgeted: category.budgeted,
+            spent: category.spent,
+            type: category.type,
+          }}
+          categories={siblingCategories}
+          expenses={categoryExpenses}
+          totalAvailable={totalAvailable}
+          isSubmitting={isFixSubmitting}
+          onRaiseBudget={async (nextBudgeted) => {
+            setIsFixSubmitting(true);
+            try {
+              await onUpdate(
+                category._id || category.id,
+                category.name,
+                nextBudgeted
+              );
+              toast.success(t("coverOverageRaiseSuccess"));
+            } finally {
+              setIsFixSubmitting(false);
+            }
+          }}
+          onConfirmTransfer={async (plan) => {
+            if (!onTransferBudget) return;
+            setIsFixSubmitting(true);
+            try {
+              await onTransferBudget(plan);
+              toast.success(t("coverOverageTransferSuccess"));
+            } finally {
+              setIsFixSubmitting(false);
+            }
+          }}
+        />
+      )}
 
       {useNativeEditSheet && (
         <AppBottomSheet

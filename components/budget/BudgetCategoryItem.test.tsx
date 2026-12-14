@@ -4,7 +4,9 @@ import BudgetCategoryItem from './BudgetCategoryItem';
 // Mock the dependencies
 jest.mock('@/lib/hooks/useFormatMoney', () => ({
   useFormatMoney: () => ({
-    formatAmount: (amount: number) => `$${amount.toFixed(2)}`,
+    // Mirror Intl-style signed currency so overages render as -$50.00
+    formatAmount: (amount: number) =>
+      amount < 0 ? `-$${Math.abs(amount).toFixed(2)}` : `$${amount.toFixed(2)}`,
     formatPercent: () => '0%',
     isPrivateMode: false,
   }),
@@ -87,7 +89,7 @@ describe('BudgetCategoryItem', () => {
     expect(screen.getByText('83%')).toBeInTheDocument();
   });
 
-  it('handles over-budget scenario', () => {
+  it('handles over-budget scenario with overage amount', () => {
     const overBudgetCategory = {
       ...mockCategory,
       budgeted: 200,
@@ -104,11 +106,53 @@ describe('BudgetCategoryItem', () => {
       />
     );
 
-    // Fully spent / over: same "done" label; bar stays red (danger tone)
-    const done = screen.getByText('done');
-    expect(done).toBeInTheDocument();
-    expect(done).toHaveClass('text-destructive');
-    expect(document.querySelector('.budget-progress-bar.danger')).toBeTruthy();
+    // Distinct from "done": deeper red bar + "over" and negative overage
+    expect(screen.getByText('over -$50.00')).toBeInTheDocument();
+    expect(screen.queryByText('done')).not.toBeInTheDocument();
+    expect(document.querySelector('.budget-progress-bar.danger-over')).toBeTruthy();
+  });
+
+  it('treats spend against a zero budget as over, not done', () => {
+    const zeroBudgetWithSpend = {
+      ...mockCategory,
+      budgeted: 0,
+      spent: 25,
+    };
+
+    render(
+      <BudgetCategoryItem
+        category={zeroBudgetWithSpend}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+      />
+    );
+
+    expect(screen.getByText('over -$25.00')).toBeInTheDocument();
+    expect(screen.queryByText('done')).not.toBeInTheDocument();
+    expect(document.querySelector('.budget-progress-bar.danger-over')).toBeTruthy();
+  });
+
+  it('shows 0% green for categories with no transactions yet', () => {
+    const unused = {
+      ...mockCategory,
+      budgeted: 200,
+      spent: 0,
+    };
+
+    render(
+      <BudgetCategoryItem
+        category={unused}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+      />
+    );
+
+    expect(screen.getByText('0%')).toBeInTheDocument();
+    expect(document.querySelector('.budget-progress-bar.success')).toBeTruthy();
   });
 
   it('shows green done for a filled savings category, not 0% over', () => {
