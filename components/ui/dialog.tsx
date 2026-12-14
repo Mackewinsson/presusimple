@@ -14,7 +14,7 @@ const DialogPortal = DialogPrimitive.Portal;
 
 const DialogClose = DialogPrimitive.Close;
 
-/** Above MobileBottomTab (z-100) so modals fully cover the app chrome on mobile/PWA */
+/** Above app chrome so modals fully cover the UI on mobile/PWA */
 const DIALOG_Z = 'z-[110]';
 
 const DialogOverlay = React.forwardRef<

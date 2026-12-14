@@ -39,7 +39,7 @@ export default function PWAInstallPrompt() {
   const isIOSFlow = isIOS && !deferredPrompt;
 
   return (
-    <div className={`fixed bottom-16 left-3 right-3 z-50 md:left-auto md:right-4 md:max-w-sm transition-all duration-300 ${
+    <div className={`fixed bottom-4 left-3 right-3 z-50 md:left-auto md:right-4 md:max-w-sm transition-all duration-300 ${
       isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
     }`}>
       <div className="bg-background/95 backdrop-blur-sm border border-border rounded-xl shadow-lg px-4 py-3 flex items-center gap-3">

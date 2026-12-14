@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useViewport } from "@/hooks/useViewport";
 import { useTranslation } from "@/lib/i18n";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, History, Home, Settings, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StreakWidget } from "@/components/streak/StreakWidget";
 import PrivateModeToggle from "@/components/PrivateModeToggle";
 import { AppIcon } from "@/components/ui/app-icon";
+import { AdminNavLink } from "@/components/admin/AdminNavLink";
+import { useFeatureFlags as useRemoteFeatureFlags } from "@/hooks/useFeatureFlags";
+import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 import {
   getBudgetBasePath,
   getBudgetAiAdvisorPath,
@@ -28,30 +31,36 @@ interface MobileHeaderProps {
   className?: string;
 }
 
-export default function MobileHeader({ 
-  title, 
-  showBackButton = true, 
+const HEADER_ICON_CLASS =
+  "flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all active:scale-95 hover:bg-muted/80";
+
+export default function MobileHeader({
+  title,
+  showBackButton = true,
   backHref,
-  className 
+  className,
 }: MobileHeaderProps) {
   const { isMobile } = useViewport();
   const pathname = usePathname();
   const { t } = useTranslation();
+  const remoteFlags = useRemoteFeatureFlags();
+  const includeAdvisor = remoteFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
 
-  // Only render on mobile devices
+  // Desktop must stay unchanged — never mount mobile chrome above md
   if (!isMobile) {
     return null;
   }
 
-  // Don't render on auth pages, landing page, or welcome page
-  if (pathname.startsWith('/auth/') || pathname === '/' || pathname.startsWith('/welcome')) {
+  // Auth / marketing surfaces keep their own chrome
+  if (pathname.startsWith("/auth/") || pathname === "/" || pathname.startsWith("/welcome")) {
     return null;
   }
 
   const budgetBase = getBudgetBasePath(pathname);
   const historyBase = getHistoryBasePath(pathname);
+  const advisorBase = getBudgetAiAdvisorPath(pathname);
+  const isBudgetHome = pathname === budgetBase;
 
-  // Determine back href if not provided
   const getBackHref = () => {
     if (backHref) return backHref;
     if (isBudgetAddPath(pathname)) return budgetBase;
@@ -65,7 +74,6 @@ export default function MobileHeader({
     return budgetBase;
   };
 
-  // Determine if back button should be shown
   const shouldShowBackButton = () => {
     if (!showBackButton) return false;
     if (pathname === budgetBase) return false;
@@ -79,7 +87,6 @@ export default function MobileHeader({
     );
   };
 
-  // Determine title if not provided
   const getTitle = () => {
     if (title) return title;
     if (isBudgetAddPath(pathname)) return t("addTransaction");
@@ -97,51 +104,79 @@ export default function MobileHeader({
     return t("appName");
   };
 
+  const showPrimaryNav = isBudgetHome || isBudgetAiAdvisorListPath(pathname);
+
   return (
-    <header className={cn(
-      "sticky top-0 z-40 bg-background/95 backdrop-blur-xl border-b border-border",
-      "pt-[env(safe-area-inset-top)]",
-      className
-    )}>
-      <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
+    <header
+      className={cn(
+        "safe-area-top sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-xl",
+        className
+      )}
+    >
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           {shouldShowBackButton() && (
-            <Link
-              href={getBackHref()}
-              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all active:scale-95 hover:bg-muted/80"
-            >
+            <Link href={getBackHref()} className={HEADER_ICON_CLASS}>
               <ArrowLeft className="h-4 w-4 text-foreground" />
             </Link>
           )}
           {shouldShowBackButton() && (
-            <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
+            <h1 className="truncate text-base font-semibold text-foreground">
               {getTitle()}
             </h1>
           )}
         </div>
-        
-        {/* Brand logo + title for main budget page */}
+
         {!shouldShowBackButton() && (
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <AppIcon size={24} className="h-6 w-6 shrink-0" />
-            <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
+            <h1 className="truncate text-base font-semibold text-foreground">
               {getTitle()}
             </h1>
           </div>
         )}
-        
+
         <div className="flex shrink-0 items-center gap-1.5">
           {pathname === budgetBase && <StreakWidget />}
           <PrivateModeToggle />
-          {/* Home button for quick access to main budget page */}
-          {pathname !== budgetBase && !pathname.startsWith(budgetBase + "/") && (
-            <Link
-              href={budgetBase}
-              className="flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full bg-muted transition-all active:scale-95 hover:bg-muted/80"
-            >
-              <Home className="h-4 w-4 text-foreground" />
-            </Link>
+          {showPrimaryNav && (
+            <>
+              {includeAdvisor && (
+                <Link
+                  href={advisorBase}
+                  className={HEADER_ICON_CLASS}
+                  aria-label={t("aiAdvisorTab")}
+                >
+                  <Sparkles className="h-4 w-4 text-foreground" />
+                </Link>
+              )}
+              <Link
+                href={historyBase}
+                className={HEADER_ICON_CLASS}
+                aria-label={t("history")}
+              >
+                <History className="h-4 w-4 text-foreground" />
+              </Link>
+              <Link
+                href={`${budgetBase}/settings`}
+                className={HEADER_ICON_CLASS}
+                aria-label={t("settings")}
+              >
+                <Settings className="h-4 w-4 text-foreground" />
+              </Link>
+              <AdminNavLink
+                variant="icon"
+                className="h-10 w-10 shadow-none sm:h-10 sm:w-10"
+              />
+            </>
           )}
+          {pathname !== budgetBase &&
+            !pathname.startsWith(budgetBase + "/") &&
+            !isBudgetAiAdvisorPath(pathname) && (
+              <Link href={budgetBase} className={HEADER_ICON_CLASS} aria-label={t("budget")}>
+                <Home className="h-4 w-4 text-foreground" />
+              </Link>
+            )}
         </div>
       </div>
     </header>

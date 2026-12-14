@@ -341,26 +341,25 @@
     }
   }
 
-  /* Safe area handling for notched devices */
-  .safe-area-inset {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  /* Mobile bottom tab spacing */
+  /* Safe area handling for notched devices — mobile only (desktop unchanged) */
   @media (max-width: 767px) {
-    /* Remove body padding-bottom as it's causing issues */
-    /* body {
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
-    } */
+    .safe-area-inset {
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-    /* Ensure main content has proper bottom padding for mobile bottom tab */
+    /* Top inset for sticky mobile chrome (status bar / notch / Dynamic Island) */
+    .safe-area-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* Content spacing (no bottom tab bar — home indicator only) */
     main {
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
-      /* Space for bottom tab + safe area; --vh set by ViewportOptimizer */
-      min-height: calc((var(--vh, 1vh) * 100) - 80px - env(safe-area-inset-bottom));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      /* --vh set by ViewportOptimizer */
+      min-height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px));
     }
 
     .page-enter {
@@ -378,14 +377,23 @@
       }
     }
 
-    /* Mobile header spacing */
     .mobile-header-spacing {
-      padding-top: calc(60px + env(safe-area-inset-top));
+      padding-top: calc(60px + env(safe-area-inset-top, 0px));
     }
 
-    /* Ensure all page containers have proper bottom spacing on mobile */
     .page-container {
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  /* Mobile standalone only: notch padding before sticky header mounts (desktop untouched) */
+  @media (max-width: 767px) and (display-mode: standalone) {
+    body {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body:has(header.safe-area-top) {
+      padding-top: 0;
     }
   }
 

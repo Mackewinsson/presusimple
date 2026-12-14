@@ -4,10 +4,10 @@ import { Toaster } from 'sonner';
 
 import { useIsMobileChrome } from '@/hooks/useMediaQuery';
 
-const MOBILE_TAB_OFFSET = 'calc(5.5rem + env(safe-area-inset-bottom, 0px))';
+const MOBILE_SAFE_OFFSET = 'calc(1rem + env(safe-area-inset-bottom, 0px))';
 
 /**
- * Sonner toaster: mobile/PWA sits above the bottom tab bar;
+ * Sonner toaster: mobile/PWA uses bottom-center above the home indicator;
  * desktop keeps the default top-right placement (unchanged).
  */
 export function MobileAwareToaster() {
@@ -18,7 +18,7 @@ export function MobileAwareToaster() {
       <Toaster
         richColors
         position="bottom-center"
-        offset={MOBILE_TAB_OFFSET}
+        offset={MOBILE_SAFE_OFFSET}
       />
     );
   }

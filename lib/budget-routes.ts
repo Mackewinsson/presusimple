@@ -1,6 +1,6 @@
 /**
  * Shared route helpers for budget-related paths.
- * Single source of truth for locale-aware budget routes (used by MobileBottomTab, MobileHeader, add page).
+ * Single source of truth for locale-aware budget routes (used by MobileHeader, add page, etc.).
  */
 
 const BUDGET_BASE = "/budget";
