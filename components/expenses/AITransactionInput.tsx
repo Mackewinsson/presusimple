@@ -1322,9 +1322,9 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         open={isOpen}
         onOpenChange={setIsOpen}
         hideHandle
-        contentClassName="gap-0 overflow-hidden border-accent/20 p-0 pt-0 sm:max-w-4xl"
+        contentClassName="gap-0 overflow-hidden border-accent/20 sm:max-w-4xl sm:p-0"
       >
-        <AppBottomSheetHeader className="shrink-0 space-y-1 border-b border-border/60 px-4 pb-3 pt-3 pr-12 text-left">
+        <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
           <AppBottomSheetTitle className="flex items-center gap-2 text-base leading-snug sm:text-xl">
             <Sparkles className="h-5 w-5 shrink-0 text-success" /> {t("reviewTransactions")}
           </AppBottomSheetTitle>
@@ -1333,7 +1333,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           </AppBottomSheetDescription>
         </AppBottomSheetHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <TransactionPreview
             transactions={parsedTransactions}
             transcript={transcript}
@@ -1355,7 +1355,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           <AppBottomSheetTitle>{t("proFeature")}</AppBottomSheetTitle>
           <AppBottomSheetDescription>{t("paidProRequiredVoice")}</AppBottomSheetDescription>
         </AppBottomSheetHeader>
-        <div className="px-4 pb-2">
+        <div className="pb-2 pt-1">
           <UpgradeToProCTA feature="transactionVoiceInput" className="border-0 shadow-none" />
         </div>
       </AppBottomSheet>

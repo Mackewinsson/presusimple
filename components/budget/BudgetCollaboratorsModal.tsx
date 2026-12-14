@@ -102,7 +102,7 @@ export function BudgetCollaboratorsModal({ budgetId }: BudgetCollaboratorsModalP
       <AppBottomSheet
         open={open}
         onOpenChange={setOpen}
-        contentClassName="gap-4 p-4 pt-2 sm:max-w-md"
+        contentClassName="gap-4 sm:max-w-md"
       >
         <AppBottomSheetHeader>
           <AppBottomSheetTitle className="flex items-center gap-2">

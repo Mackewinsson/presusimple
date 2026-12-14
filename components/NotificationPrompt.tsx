@@ -141,7 +141,7 @@ export default function NotificationPrompt({
     <AppBottomSheet
       open={isVisible}
       onOpenChange={handleOpenChange}
-      contentClassName="gap-4 p-4 pt-2 sm:max-w-md"
+      contentClassName="gap-4 sm:max-w-md"
     >
       <AppBottomSheetHeader>
         <div className="flex items-center gap-2">

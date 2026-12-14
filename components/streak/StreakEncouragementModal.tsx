@@ -66,9 +66,9 @@ export function StreakEncouragementModal({
       onOpenChange={(open) => !open && handleContinue()}
       contentClassName="overflow-hidden border-warning/20 sm:max-w-md"
     >
-      <div className="relative px-2 pb-2">
+      <div className="relative pb-2">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-warning/10 to-transparent" />
-        <AppBottomSheetHeader className="relative flex flex-col items-center pt-2 pb-2">
+        <AppBottomSheetHeader className="relative flex flex-col items-center pb-3 pt-3 pr-10">
           <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-warning shadow-lg">
             <Flame
               className="h-14 w-14 text-warning-foreground drop-shadow-md"
