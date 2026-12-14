@@ -933,11 +933,13 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       const failed = results.filter(result => result.status === 'rejected').length;
       
       if (successful > 0) {
+        triggerHaptic("success");
         toast({
           title: t("success"),
           description: `${successful} ${t("transactionsSaved")}${failed > 0 ? `, ${failed} ${t("transactionsFailed")}` : ''}${newCategoriesToCreate.length > 0 ? `, ${newCategoriesToCreate.length} ${t("categoriesCreated")}` : ''}`,
         });
       } else {
+        triggerHaptic("error");
         toast({
           title: t("error"),
           description: t("failedToSaveAny"),
@@ -979,6 +981,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         }
       }
       
+      triggerHaptic("error");
       toast({
         title: t("error"),
         description: errorMessage,
@@ -1209,7 +1212,10 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           </div>
 
           {!isRecording && (
-            <div className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5">
+            <KeyboardAwareSticky
+              stickyOnMobile
+              className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 p-3 sm:static sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5"
+            >
               <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-1 sm:items-center sm:gap-1.5">
                 <input
                   type="file"
@@ -1265,7 +1271,10 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               </div>
 
               <Button
-                onClick={handleParse}
+                onClick={() => {
+                  triggerHaptic("medium");
+                  void handleParse();
+                }}
                 disabled={
                   !hasAnyInput ||
                   isParsing ||
@@ -1286,7 +1295,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   </span>
                 )}
               </Button>
-            </div>
+            </KeyboardAwareSticky>
           )}
 
           {categories?.length === 0 && !isLoadingCategories && (
@@ -1313,9 +1322,9 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         open={isOpen}
         onOpenChange={setIsOpen}
         hideHandle
-        contentClassName="gap-0 overflow-hidden border-accent/20 p-0 pt-0 sm:max-w-4xl"
+        contentClassName="gap-0 overflow-hidden border-accent/20 sm:max-w-4xl sm:p-0"
       >
-        <AppBottomSheetHeader className="shrink-0 space-y-1 border-b border-border/60 px-4 pb-3 pt-3 pr-12 text-left">
+        <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
           <AppBottomSheetTitle className="flex items-center gap-2 text-base leading-snug sm:text-xl">
             <Sparkles className="h-5 w-5 shrink-0 text-success" /> {t("reviewTransactions")}
           </AppBottomSheetTitle>
@@ -1324,7 +1333,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           </AppBottomSheetDescription>
         </AppBottomSheetHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <TransactionPreview
             transactions={parsedTransactions}
             transcript={transcript}
@@ -1346,7 +1355,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           <AppBottomSheetTitle>{t("proFeature")}</AppBottomSheetTitle>
           <AppBottomSheetDescription>{t("paidProRequiredVoice")}</AppBottomSheetDescription>
         </AppBottomSheetHeader>
-        <div className="px-4 pb-2">
+        <div className="pb-2 pt-1">
           <UpgradeToProCTA feature="transactionVoiceInput" className="border-0 shadow-none" />
         </div>
       </AppBottomSheet>

@@ -23,6 +23,7 @@ import { LoadingButton } from "@/components/ui/loading-skeleton";
 import type { Budget } from "@/lib/api";
 import { useTranslation } from "@/lib/i18n";
 import { hasDuplicateName } from "@/lib/utils/normalizeName";
+import { triggerHaptic } from "@/lib/haptics";
 
 interface Category {
   _id?: string;
@@ -66,12 +67,14 @@ const ResetButton: React.FC<ResetButtonProps> = ({
 
   const handleReset = async () => {
     if (!budget || !userId) {
+      triggerHaptic("error");
       toast.error(t('noBudgetFoundToReset'));
       return;
     }
 
     const trimmedMonthName = monthName.trim();
     if (!trimmedMonthName) {
+      triggerHaptic("warning");
       toast.error(t('enterNameForMonth'));
       return;
     }
@@ -82,11 +85,13 @@ const ResetButton: React.FC<ResetButtonProps> = ({
         savedBudgets.map((savedBudget) => savedBudget.name)
       )
     ) {
+      triggerHaptic("warning");
       toast.error(t('monthlyBudgetNameAlreadyExists'));
       return;
     }
 
     try {
+      triggerHaptic("medium");
       // Calculate total spent from expenses
       const totalSpent = expenses.reduce((sum, expense) => {
         return (
@@ -153,10 +158,12 @@ const ResetButton: React.FC<ResetButtonProps> = ({
       // Then reset the budget (clear expenses and reset spent amounts)
       await resetBudgetMutation.mutateAsync(userId);
 
+      triggerHaptic("success");
       toast.success(t('currentMonthSavedAndReset'));
       setIsOpen(false); // Close the modal after successful reset
     } catch (error) {
       console.error("Error during reset:", error);
+      triggerHaptic("error");
       if (
         error instanceof Error &&
         error.message.toLowerCase().includes("already exists")

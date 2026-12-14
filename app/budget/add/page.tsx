@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useBudgetPageData } from "@/lib/hooks";
 import { getBudgetBasePath } from "@/lib/budget-routes";
 import { useViewport } from "@/hooks/useViewport";
-import MobileHeader from "@/components/MobileHeader";
+import { MobileAppShell } from "@/components/MobileAppShell";
 import DailySpendingTracker from "@/components/expenses/DailySpendingTracker";
 import { AppLoadingSkeleton } from "@/components/ui/loading-skeleton";
 
@@ -42,17 +42,18 @@ export default function BudgetAddPage() {
   }
 
   return (
-    <div className="min-h-screen gradient-bg-dark flex flex-col">
-      <MobileHeader />
-      <main className="flex-1 container mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 md:pb-8">
-        {budget && accessControl.canAccessExpenses ? (
-          <DailySpendingTracker
-            budget={budget}
-            categories={categories}
-            expenses={expenses}
-          />
-        ) : null}
-      </main>
-    </div>
+    <MobileAppShell>
+      <div className="flex min-h-screen flex-col gradient-bg-dark">
+        <main className="container mx-auto flex-1 px-4 py-4 pb-28 sm:px-6 sm:py-6 md:pb-8">
+          {budget && accessControl.canAccessExpenses ? (
+            <DailySpendingTracker
+              budget={budget}
+              categories={categories}
+              expenses={expenses}
+            />
+          ) : null}
+        </main>
+      </div>
+    </MobileAppShell>
   );
 }

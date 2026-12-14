@@ -32,7 +32,7 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 
 const MobileSheetHandle = () => (
   <div
-    className="mx-auto mt-2 mb-1 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30 sm:hidden"
+    className="mx-auto mt-2.5 mb-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30 sm:hidden"
     aria-hidden="true"
   />
 );
@@ -48,7 +48,7 @@ const AlertDialogContent = React.forwardRef<
       className={cn(
         `fixed ${ALERT_DIALOG_Z} flex w-full min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain border bg-background shadow-lg duration-200`,
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-        'inset-x-0 bottom-0 top-auto max-h-[92dvh] rounded-t-2xl p-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]',
+        'inset-x-0 bottom-0 top-auto max-h-[92dvh] rounded-t-2xl px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1.5',
         'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
         'sm:inset-auto sm:left-[50%] sm:top-[50%] sm:max-h-[90vh] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg sm:p-6 sm:pb-6 sm:pt-6',
         'sm:data-[state=closed]:slide-out-to-left-1/2 sm:data-[state=closed]:slide-out-to-top-[48%] sm:data-[state=open]:slide-in-from-left-1/2 sm:data-[state=open]:slide-in-from-top-[48%]',
@@ -84,7 +84,7 @@ const AlertDialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:space-x-2 sm:gap-0',
+      'flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end sm:space-x-2 sm:gap-0',
       className
     )}
     {...props}
@@ -98,7 +98,7 @@ const AlertDialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AlertDialogPrimitive.Title
     ref={ref}
-    className={cn('text-lg font-semibold', className)}
+    className={cn('text-lg font-semibold leading-snug', className)}
     {...props}
   />
 ));

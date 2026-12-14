@@ -102,8 +102,8 @@ export function ZeroBasedBudgetTutorial({
       onOpenChange={onOpenChange}
       contentClassName="overflow-hidden sm:max-w-md"
     >
-      <div className="px-2 pb-2">
-        <AppBottomSheetHeader className="relative flex flex-col items-center pt-1 pb-1">
+      <div className="pb-2">
+        <AppBottomSheetHeader className="relative flex flex-col items-center pb-2 pt-2 pr-10">
           <AppBottomSheetTitle className="text-center text-lg font-semibold text-foreground">
             {t("zbbTutorialTitle")}
           </AppBottomSheetTitle>

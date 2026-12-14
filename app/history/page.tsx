@@ -36,7 +36,7 @@ import {
 } from "@/lib/hooks";
 import { monthlyBudgetKeys } from "@/lib/hooks/useMonthlyBudgetQueries";
 import { HistoryItemSkeleton } from "@/components/ui/loading-skeleton";
-import MobileHeader from "@/components/MobileHeader";
+import { MobileAppShell } from "@/components/MobileAppShell";
 import { AdminNavLink } from "@/components/admin/AdminNavLink";
 import { useTranslation } from "@/lib/i18n";
 import { getBudgetBasePath, getHistoryBasePath } from "@/lib/budget-routes";
@@ -80,9 +80,8 @@ export default function HistoryPage() {
   };
 
   return (
+    <MobileAppShell>
     <div className="min-h-screen bg-background">
-      <MobileHeader />
-
       <header className="hidden md:block border-b bg-card/90 backdrop-blur-lg sticky top-0 z-50">
         <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center justify-between">
@@ -271,5 +270,6 @@ export default function HistoryPage() {
         </PullToRefresh>
       </main>
     </div>
+    </MobileAppShell>
   );
 }

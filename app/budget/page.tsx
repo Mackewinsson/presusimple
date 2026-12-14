@@ -29,7 +29,7 @@ import { NewUserOnboarding } from "@/components/NewUserOnboarding";
 import { Suspense } from "react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/lib/i18n";
-import MobileHeader from "@/components/MobileHeader";
+import { MobileAppShell } from "@/components/MobileAppShell";
 import { StreakWidget } from "@/components/streak/StreakWidget";
 import { StreakEncouragementTrigger } from "@/components/streak/StreakEncouragementTrigger";
 import { ZbbTutorialTrigger } from "@/components/onboarding/ZbbTutorialTrigger";
@@ -152,10 +152,8 @@ function BudgetAppContent() {
     <ErrorBoundary>
       <StreakEncouragementTrigger />
       <ZbbTutorialTrigger />
+      <MobileAppShell>
       <div className="min-h-screen gradient-bg-dark flex flex-col">
-        {/* Mobile Header */}
-        <MobileHeader />
-        
         {/* Desktop Header */}
         <header className="hidden md:block border-b border-border bg-card/5 backdrop-blur-xl sticky top-0 z-50">
           <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
@@ -287,6 +285,7 @@ function BudgetAppContent() {
       
 
       </div>
+      </MobileAppShell>
     </ErrorBoundary>
   );
 }

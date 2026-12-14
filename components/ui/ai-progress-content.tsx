@@ -37,7 +37,7 @@ export function AIProgressContent({
   );
 
   return (
-    <div className={cn('px-4 pb-2 pt-1', className)}>
+    <div className={cn('pb-3 pt-2', className)}>
       <div className="mb-5 text-center">
         <div className="relative mb-4 inline-flex h-16 w-16 items-center justify-center">
           <Sparkles className="absolute -top-1 -left-1 h-5 w-5 animate-pulse text-success" />
