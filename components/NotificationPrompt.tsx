@@ -3,12 +3,11 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from '@/components/ui/app-bottom-sheet';
 import { Bell, CheckCircle, AlertTriangle, Target } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useBudgetStatus } from '@/hooks/useBudgetStatus';
@@ -139,72 +138,74 @@ export default function NotificationPrompt({
   }
 
   return (
-    <Dialog open={isVisible} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-success" />
-            <DialogTitle>{t('stayUpdated')}</DialogTitle>
+    <AppBottomSheet
+      open={isVisible}
+      onOpenChange={handleOpenChange}
+      contentClassName="gap-4 p-4 pt-2 sm:max-w-md"
+    >
+      <AppBottomSheetHeader>
+        <div className="flex items-center gap-2">
+          <Bell className="h-5 w-5 text-success" />
+          <AppBottomSheetTitle>{t('stayUpdated')}</AppBottomSheetTitle>
+        </div>
+        <AppBottomSheetDescription>{t('getNotifiedDescription')}</AppBottomSheetDescription>
+      </AppBottomSheetHeader>
+
+      <div className="space-y-4">
+        {error && (
+          <div className="rounded-md border border-border bg-destructive/10 p-3">
+            <p className="text-sm text-destructive">
+              {error || t('notificationEnableFailed')}
+            </p>
           </div>
-          <DialogDescription>{t('getNotifiedDescription')}</DialogDescription>
-        </DialogHeader>
+        )}
 
-        <div className="space-y-4">
-          {error && (
-            <div className="rounded-md border border-border bg-destructive/10 p-3">
-              <p className="text-sm text-destructive">
-                {error || t('notificationEnableFailed')}
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <CheckCircle className="h-4 w-4 text-success" />
-              <span>{t('budgetAlertsWhenApproaching')}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <AlertTriangle className="h-4 w-4 text-success" />
-              <span>{t('expenseRemindersAndTips')}</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Target className="h-4 w-4 text-success" />
-              <span>{t('goalAchievementsAndMilestones')}</span>
-            </div>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CheckCircle className="h-4 w-4 text-success" />
+            <span>{t('budgetAlertsWhenApproaching')}</span>
           </div>
-
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button
-              variant="default"
-              onClick={handleEnableNotifications}
-              disabled={isLoading}
-              className="flex-1"
-            >
-              {isLoading ? t('enabling') : error ? t('retry') : t('enableNotifications')}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleDismiss}
-              disabled={isLoading}
-              className="flex-1"
-            >
-              {t('later')}
-            </Button>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <AlertTriangle className="h-4 w-4 text-success" />
+            <span>{t('expenseRemindersAndTips')}</span>
           </div>
-
-          <div className="text-center">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleDontAskAgain}
-              disabled={isLoading}
-              className="text-xs text-muted-foreground hover:text-foreground"
-            >
-              {t('dontAskAgain')}
-            </Button>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Target className="h-4 w-4 text-success" />
+            <span>{t('goalAchievementsAndMilestones')}</span>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            variant="default"
+            onClick={handleEnableNotifications}
+            disabled={isLoading}
+            className="flex-1"
+          >
+            {isLoading ? t('enabling') : error ? t('retry') : t('enableNotifications')}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleDismiss}
+            disabled={isLoading}
+            className="flex-1"
+          >
+            {t('later')}
+          </Button>
+        </div>
+
+        <div className="text-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleDontAskAgain}
+            disabled={isLoading}
+            className="text-xs text-muted-foreground hover:text-foreground"
+          >
+            {t('dontAskAgain')}
+          </Button>
+        </div>
+      </div>
+    </AppBottomSheet>
   );
 }

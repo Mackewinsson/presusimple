@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useCurrentCurrency, useCurrentDecimalSeparator } from "@/lib/hooks";
@@ -33,10 +33,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { useUpdateExpense, useDeleteExpense } from "@/lib/hooks";
+import { triggerHaptic } from "@/lib/haptics";
 
 interface Category {
   _id?: string;
@@ -63,6 +63,9 @@ interface ExpenseItemProps {
   categories: Category[];
 }
 
+const SWIPE_ACTION_WIDTH = 72;
+const SWIPE_THRESHOLD = 48;
+
 const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   const { t } = useTranslation();
   const currentCurrency = useCurrentCurrency();
@@ -79,6 +82,13 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   const [editedCategoryId, setEditedCategoryId] = useState(expense.categoryId);
   const [editedDate, setEditedDate] = useState(expense.date);
   const [editedType, setEditedType] = useState<TransactionType>(expense.type);
+  const [swipeOffset, setSwipeOffset] = useState(0);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const startXRef = useRef(0);
+  const startYRef = useRef(0);
+  const offsetRef = useRef(0);
+  const lockingRef = useRef<"none" | "h" | "v">("none");
 
   const category = categories.find(
     (cat) => cat._id === expense.categoryId || cat.id === expense.categoryId
@@ -86,9 +96,13 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
 
   const handleRemoveExpense = async () => {
     try {
+      triggerHaptic("warning");
       await deleteExpenseMutation.mutateAsync(expense._id);
+      triggerHaptic("success");
+      setSwipeOffset(0);
     } catch (error) {
       console.error("Error deleting expense:", error);
+      triggerHaptic("error");
     }
   };
 
@@ -112,9 +126,11 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
         },
       });
 
+      triggerHaptic("success");
       setIsEditing(false);
     } catch (error) {
       console.error("Error updating expense:", error);
+      triggerHaptic("error");
     }
   };
 
@@ -127,25 +143,60 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
     setIsEditing(false);
   };
 
+  const handleTouchStart = (event: React.TouchEvent) => {
+    startXRef.current = event.touches[0].clientX;
+    startYRef.current = event.touches[0].clientY;
+    offsetRef.current = swipeOffset;
+    lockingRef.current = "none";
+  };
+
+  const handleTouchMove = (event: React.TouchEvent) => {
+    const dx = event.touches[0].clientX - startXRef.current;
+    const dy = event.touches[0].clientY - startYRef.current;
+
+    if (lockingRef.current === "none") {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      lockingRef.current = Math.abs(dx) > Math.abs(dy) ? "h" : "v";
+    }
+
+    if (lockingRef.current !== "h") return;
+
+    const next = Math.min(0, Math.max(-SWIPE_ACTION_WIDTH, offsetRef.current + dx));
+    setSwipeOffset(next);
+  };
+
+  const handleTouchEnd = () => {
+    if (lockingRef.current !== "h") {
+      lockingRef.current = "none";
+      return;
+    }
+
+    const open = swipeOffset <= -SWIPE_THRESHOLD;
+    setSwipeOffset(open ? -SWIPE_ACTION_WIDTH : 0);
+    if (open) triggerHaptic("light");
+    lockingRef.current = "none";
+  };
+
   const formattedDate = format(new Date(expense.date), "MMM dd, yyyy");
 
   if (isEditing) {
     return (
-      <div className="p-4 border rounded-lg bg-card">
+      <div className="rounded-lg border bg-card p-4">
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-hidden">
-            <div className="space-y-2 min-w-0">
-              <label className="text-sm font-medium">{t('amount')}</label>
+          <div className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2">
+            <div className="min-w-0 space-y-2">
+              <label className="text-sm font-medium">{t("amount")}</label>
               <Input
                 type="number"
+                inputMode="decimal"
                 value={editedAmount}
                 onChange={(e) => setEditedAmount(e.target.value)}
                 min="0"
                 step="0.01"
               />
             </div>
-            <div className="space-y-2 min-w-0">
-              <label className="text-sm font-medium">{t('type')}</label>
+            <div className="min-w-0 space-y-2">
+              <label className="text-sm font-medium">{t("type")}</label>
               <Select
                 value={editedType}
                 onValueChange={(value: TransactionType) => setEditedType(value)}
@@ -154,24 +205,24 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="expense">{t('expense')}</SelectItem>
-                  <SelectItem value="income">{t('income')}</SelectItem>
+                  <SelectItem value="expense">{t("expense")}</SelectItem>
+                  <SelectItem value="income">{t("income")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">{t('description')}</label>
+            <label className="text-sm font-medium">{t("description")}</label>
             <Input
               value={editedDescription}
               onChange={(e) => setEditedDescription(e.target.value)}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-hidden">
-            <div className="space-y-2 min-w-0">
-              <label className="text-sm font-medium">{t('category')}</label>
+          <div className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2">
+            <div className="min-w-0 space-y-2">
+              <label className="text-sm font-medium">{t("category")}</label>
               <Select
                 value={editedCategoryId}
                 onValueChange={setEditedCategoryId}
@@ -180,19 +231,19 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {categories.map((category) => (
+                  {categories.map((cat) => (
                     <SelectItem
-                      key={category._id || category.id}
-                      value={category._id || category.id || ""}
+                      key={cat._id || cat.id}
+                      value={cat._id || cat.id || ""}
                     >
-                      {category.name}
+                      {cat.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2 min-w-0">
-              <label className="text-sm font-medium">{t('date')}</label>
+            <div className="min-w-0 space-y-2">
+              <label className="text-sm font-medium">{t("date")}</label>
               <Input
                 type="date"
                 value={editedDate}
@@ -204,12 +255,12 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
 
           <div className="flex gap-2">
             <Button onClick={handleSaveEdit} size="sm">
-              <Save className="h-4 w-4 mr-1" />
-              {t('save')}
+              <Save className="mr-1 h-4 w-4" />
+              {t("save")}
             </Button>
             <Button onClick={handleCancelEdit} variant="outline" size="sm">
-              <X className="h-4 w-4 mr-1" />
-              {t('cancel')}
+              <X className="mr-1 h-4 w-4" />
+              {t("cancel")}
             </Button>
           </div>
         </div>
@@ -218,78 +269,113 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   }
 
   return (
-    <div className="p-4 border rounded-lg bg-card hover:bg-accent-muted transition-colors">
-      <div className="flex justify-between items-start">
-        <div className="space-y-1">
-          <div className="font-medium">
-            {expense.description ||
-              `${expense.type === "expense" ? t('expense') : t('income')} ${t('for')} ${
-                category?.name || t('unknown')
-              }`}
-          </div>
-          <div className="text-sm text-muted-foreground">
-            {category?.name || t('unknown')} • {formattedDate}
-          </div>
-        </div>
-        <div className="flex items-start space-x-2">
-          <div className="text-right">
-            <div
-              className={`font-medium flex items-center gap-1 ${
-                expense.type === "expense"
-                  ? "text-destructive"
-                  : "text-success"
-              }`}
-            >
-              {expense.type === "expense" ? (
-                <ArrowUpCircle className="h-4 w-4 text-destructive" />
-              ) : (
-                <ArrowDownCircle className="h-4 w-4 text-success" />
-              )}
-              <span className={cn(isPrivateMode && "sensitive-amount")}>
-                {formatAmount(expense.amount, currentCurrency, decimalSeparator)}
-              </span>
+    <div className="relative overflow-hidden rounded-lg border bg-card">
+      {/* Mobile swipe reveal delete */}
+      <div
+        className="absolute inset-y-0 right-0 flex w-[72px] items-center justify-center bg-destructive md:hidden"
+        aria-hidden={swipeOffset === 0}
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-full w-full rounded-none text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground"
+          onClick={() => {
+            triggerHaptic("light");
+            setIsDeleteOpen(true);
+          }}
+          aria-label={t("delete")}
+        >
+          <Trash2 className="h-5 w-5" />
+        </Button>
+      </div>
+
+      <div
+        className="relative bg-card transition-transform duration-150 ease-out touch-pan-y md:transform-none"
+        style={{ transform: `translateX(${swipeOffset}px)` }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          lockingRef.current = "none";
+          setSwipeOffset(0);
+        }}
+      >
+        <div className="flex items-start justify-between p-4 transition-colors hover:bg-accent-muted">
+          <div className="space-y-1">
+            <div className="font-medium">
+              {expense.description ||
+                `${expense.type === "expense" ? t("expense") : t("income")} ${t("for")} ${
+                  category?.name || t("unknown")
+                }`}
+            </div>
+            <div className="text-sm text-muted-foreground">
+              {category?.name || t("unknown")} • {formattedDate}
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsEditing(true)}
-              className="h-8 w-8 p-0"
-            >
-              <Edit2 className="h-4 w-4" />
-            </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                <AlertDialogTitle>{t('deleteTransaction')}</AlertDialogTitle>
-                <AlertDialogDescription>
-                    {t('areYouSureDeleteTransaction')}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleRemoveExpense}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    {t('delete')}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+          <div className="flex items-start space-x-2">
+            <div className="text-right">
+              <div
+                className={cn(
+                  "flex items-center gap-1 font-medium",
+                  expense.type === "expense" ? "text-destructive" : "text-success"
+                )}
+              >
+                {expense.type === "expense" ? (
+                  <ArrowUpCircle className="h-4 w-4 text-destructive" />
+                ) : (
+                  <ArrowDownCircle className="h-4 w-4 text-success" />
+                )}
+                <span className={cn(isPrivateMode && "sensitive-amount")}>
+                  {formatAmount(expense.amount, currentCurrency, decimalSeparator)}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSwipeOffset(0);
+                  setIsEditing(true);
+                }}
+                className="h-8 w-8 p-0"
+                aria-label={t("edit") || "Edit"}
+              >
+                <Edit2 className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="hidden h-8 w-8 p-0 text-destructive hover:text-destructive md:inline-flex"
+                aria-label={t("delete")}
+                onClick={() => setIsDeleteOpen(true)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
+
+      <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deleteTransaction")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("areYouSureDeleteTransaction")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleRemoveExpense}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

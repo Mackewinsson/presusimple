@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { Button } from "@/components/ui/button";
 import {
   Target,
@@ -98,20 +97,24 @@ export function ZeroBasedBudgetTutorial({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bottom-auto top-[50%] max-h-[85dvh] translate-y-[-50%] rounded-2xl border border-border bg-card shadow-2xl inset-x-4 overflow-hidden sm:max-w-md [&>div:first-child]:hidden data-[state=open]:slide-in-from-top-[48%] data-[state=closed]:slide-out-to-top-[48%]">
-        <DialogHeader className="relative flex flex-col items-center pt-2 pb-1">
-          <DialogTitle className="text-lg font-semibold text-center text-foreground">
+    <AppBottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      contentClassName="overflow-hidden sm:max-w-md"
+    >
+      <div className="px-2 pb-2">
+        <AppBottomSheetHeader className="relative flex flex-col items-center pt-1 pb-1">
+          <AppBottomSheetTitle className="text-center text-lg font-semibold text-foreground">
             {t("zbbTutorialTitle")}
-          </DialogTitle>
-          <DialogDescription className="text-center text-xs text-muted-foreground">
+          </AppBottomSheetTitle>
+          <AppBottomSheetDescription className="text-center text-xs text-muted-foreground">
             {interpolateStep(
               t("zbbTutorialStepOf"),
               currentSlide + 1,
               SLIDES.length
             )}
-          </DialogDescription>
-        </DialogHeader>
+          </AppBottomSheetDescription>
+        </AppBottomSheetHeader>
 
         <div className="flex flex-col items-center gap-4 px-1 py-2">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg">
@@ -194,7 +197,7 @@ export function ZeroBasedBudgetTutorial({
             </Button>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </AppBottomSheet>
   );
 }

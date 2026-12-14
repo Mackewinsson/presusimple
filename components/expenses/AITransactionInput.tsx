@@ -8,7 +8,12 @@ import { useTranslation } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,8 +26,10 @@ import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useFeatureFlags } from "@/lib/hooks/useFeatureFlags";
 import { AITransactionLoading } from "@/components/ui/ai-transaction-loading";
+import { KeyboardAwareSticky } from "@/components/ui/keyboard-aware";
 import { UpgradeToProCTA } from "@/components/UpgradeToProCTA";
 import { cn } from "@/lib/utils";
+import { triggerHaptic } from "@/lib/haptics";
 import { QuickPresetChips } from "./QuickPresetChips";
 import {
   useVoiceRecorder,
@@ -417,9 +424,12 @@ const TransactionPreview = ({ transactions, transcript, availableBudget, availab
       </div>
       </div>
       
-      <div className="shrink-0 flex flex-col gap-2 border-t border-border bg-background pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:gap-3 sm:pb-0 sm:pt-4">
+      <KeyboardAwareSticky className="flex shrink-0 flex-col gap-2 border-t border-border bg-background pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:gap-3 sm:pb-0 sm:pt-4">
         <Button
-          onClick={handleConfirm}
+          onClick={() => {
+            triggerHaptic("medium");
+            handleConfirm();
+          }}
           disabled={isSaving || hasInsufficientBudget || reviewTransactions.length === 0}
           className={`min-h-[44px] w-full touch-manipulation active:scale-[0.98] sm:min-h-[40px] sm:flex-1 ${
             hasInsufficientBudget 
@@ -437,7 +447,7 @@ const TransactionPreview = ({ transactions, transcript, availableBudget, availab
         >
           {t('cancel')}
         </Button>
-      </div>
+      </KeyboardAwareSticky>
     </div>
   );
 };
@@ -1299,40 +1309,47 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         />
       </div>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="gap-0 overflow-hidden border-accent/20 p-0 pt-0 sm:max-w-4xl [&>div:first-child]:hidden">
-          <DialogHeader className="shrink-0 space-y-1 border-b border-border/60 px-4 pb-3 pt-1 pr-12 text-left">
-            <DialogTitle className="text-base sm:text-xl flex items-center gap-2 leading-snug">
-              <Sparkles className="h-5 w-5 shrink-0 text-success" /> {t('reviewTransactions')}
-            </DialogTitle>
-            <DialogDescription className="text-left text-sm">
-              {t("reviewParsedTransactions")}
-            </DialogDescription>
-          </DialogHeader>
+      <AppBottomSheet
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        hideHandle
+        contentClassName="gap-0 overflow-hidden border-accent/20 p-0 pt-0 sm:max-w-4xl"
+      >
+        <AppBottomSheetHeader className="shrink-0 space-y-1 border-b border-border/60 px-4 pb-3 pt-3 pr-12 text-left">
+          <AppBottomSheetTitle className="flex items-center gap-2 text-base leading-snug sm:text-xl">
+            <Sparkles className="h-5 w-5 shrink-0 text-success" /> {t("reviewTransactions")}
+          </AppBottomSheetTitle>
+          <AppBottomSheetDescription className="text-left text-sm">
+            {t("reviewParsedTransactions")}
+          </AppBottomSheetDescription>
+        </AppBottomSheetHeader>
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4">
-            <TransactionPreview
-              transactions={parsedTransactions}
-              transcript={transcript}
-              availableBudget={availableBudget}
-              availableCategories={categories || []}
-              onConfirm={handleConfirm}
-              onCancel={handleCancel}
-              isSaving={isSaving}
-            />
-          </div>
-        </DialogContent>
-      </Dialog>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4">
+          <TransactionPreview
+            transactions={parsedTransactions}
+            transcript={transcript}
+            availableBudget={availableBudget}
+            availableCategories={categories || []}
+            onConfirm={handleConfirm}
+            onCancel={handleCancel}
+            isSaving={isSaving}
+          />
+        </div>
+      </AppBottomSheet>
 
-      <Dialog open={showVoiceUpgradeDialog} onOpenChange={setShowVoiceUpgradeDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader className="sr-only">
-            <DialogTitle>{t("proFeature")}</DialogTitle>
-            <DialogDescription>{t("paidProRequiredVoice")}</DialogDescription>
-          </DialogHeader>
+      <AppBottomSheet
+        open={showVoiceUpgradeDialog}
+        onOpenChange={setShowVoiceUpgradeDialog}
+        contentClassName="sm:max-w-md"
+      >
+        <AppBottomSheetHeader className="sr-only">
+          <AppBottomSheetTitle>{t("proFeature")}</AppBottomSheetTitle>
+          <AppBottomSheetDescription>{t("paidProRequiredVoice")}</AppBottomSheetDescription>
+        </AppBottomSheetHeader>
+        <div className="px-4 pb-2">
           <UpgradeToProCTA feature="transactionVoiceInput" className="border-0 shadow-none" />
-        </DialogContent>
-      </Dialog>
+        </div>
+      </AppBottomSheet>
     </>
   );
 }; 

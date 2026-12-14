@@ -2,13 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -118,40 +116,45 @@ export function CategoryCollaboratorsModal({
   const activeCount = collaborators.length || collaboratorsCount;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
-          title={t("shareCategory")}
-        >
-          <Share2 className="h-3.5 w-3.5" />
-          {activeCount > 0 && (
-            <Badge variant="secondary" className="h-4 px-1 text-[10px]">
-              {activeCount}
-            </Badge>
-          )}
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+        title={t("shareCategory")}
+        onClick={() => setOpen(true)}
+      >
+        <Share2 className="h-3.5 w-3.5" />
+        {activeCount > 0 && (
+          <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+            {activeCount}
+          </Badge>
+        )}
+      </Button>
+
+      <AppBottomSheet
+        open={open}
+        onOpenChange={setOpen}
+        contentClassName="gap-4 p-4 pt-2 sm:max-w-md"
+      >
+        <AppBottomSheetHeader>
+          <AppBottomSheetTitle className="flex items-center gap-2">
             <Share2 className="h-5 w-5 text-accent-foreground" />
             <span>
-              {t("shareCategory")}: <span className="text-primary">{categoryName}</span>
+              {t("shareCategory")}:{" "}
+              <span className="text-primary">{categoryName}</span>
             </span>
-          </DialogTitle>
-          <DialogDescription>{t("shareCategoryDesc")}</DialogDescription>
-        </DialogHeader>
+          </AppBottomSheetTitle>
+          <AppBottomSheetDescription>{t("shareCategoryDesc")}</AppBottomSheetDescription>
+        </AppBottomSheetHeader>
 
         <form onSubmit={handleAddMember} className="space-y-4 pt-2">
           <div className="space-y-2">
             <Label htmlFor="categoryMemberEmail">Invite Partner or Roommate</Label>
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="categoryMemberEmail"
                   type="email"
@@ -170,30 +173,36 @@ export function CategoryCollaboratorsModal({
         </form>
 
         {collaborators.length > 0 && (
-          <PartnerActivityCard collaborators={collaborators} categoryName={categoryName} />
+          <PartnerActivityCard
+            collaborators={collaborators}
+            categoryName={categoryName}
+          />
         )}
 
-        <div className="space-y-2 pt-3 border-t">
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="space-y-2 border-t pt-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Category Collaborators ({collaborators.length})
           </div>
 
           {collaborators.length === 0 ? (
-            <div className="text-xs text-muted-foreground py-2 text-center">
+            <div className="py-2 text-center text-xs text-muted-foreground">
               No one else has access to this category.
             </div>
           ) : (
-            <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+            <div className="max-h-40 space-y-2 overflow-y-auto pr-1">
               {collaborators.map((member, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between p-2 rounded-md bg-muted/40 border text-xs"
+                  className="flex items-center justify-between rounded-md border bg-muted/40 p-2 text-xs"
                 >
-                  <span className="font-medium text-foreground truncate max-w-[200px]">
+                  <span className="max-w-[200px] truncate font-medium text-foreground">
                     {member.email}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <Badge variant={member.status === "accepted" ? "default" : "outline"} className="text-[10px]">
+                    <Badge
+                      variant={member.status === "accepted" ? "default" : "outline"}
+                      className="text-[10px]"
+                    >
                       {member.status}
                     </Badge>
                     <Button
@@ -211,7 +220,7 @@ export function CategoryCollaboratorsModal({
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </AppBottomSheet>
+    </>
   );
 }

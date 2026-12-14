@@ -72,7 +72,11 @@ export default function Providers({ children }: ProvidersProps) {
       </Suspense>
       <SignUpTracker />
       {children}
-      <Toaster richColors />
+      <Toaster
+        richColors
+        position="bottom-center"
+        offset="calc(5.5rem + env(safe-area-inset-bottom, 0px))"
+      />
       <ReactQueryDevtools initialIsOpen={false} />
     </>
   );

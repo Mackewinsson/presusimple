@@ -323,8 +323,23 @@
     /* Ensure main content has proper bottom padding for mobile bottom tab */
     main {
       padding-bottom: calc(80px + env(safe-area-inset-bottom));
-      /* Space for bottom tab + safe area */
-      min-height: calc(100vh - 80px - env(safe-area-inset-bottom));
+      /* Space for bottom tab + safe area; --vh set by ViewportOptimizer */
+      min-height: calc((var(--vh, 1vh) * 100) - 80px - env(safe-area-inset-bottom));
+    }
+
+    .page-enter {
+      animation: page-enter 220ms ease-out;
+    }
+
+    @keyframes page-enter {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Mobile header spacing */
