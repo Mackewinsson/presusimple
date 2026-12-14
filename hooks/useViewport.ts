@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { viewportUtils } from '@/lib/viewport';
+import { isKeyboardOpenFromHeights } from '@/lib/constants/keyboard';
 
 /**
  * Custom hook for viewport detection and utilities
@@ -173,10 +174,12 @@ export function useViewportHeight() {
     };
   }, []);
 
+  const keyboardHeight = Math.max(0, height - visualHeight);
+
   return {
     height,
     visualHeight,
-    isKeyboardOpen: visualHeight < height,
-    keyboardHeight: height - visualHeight,
+    isKeyboardOpen: isKeyboardOpenFromHeights(height, visualHeight),
+    keyboardHeight,
   };
 }

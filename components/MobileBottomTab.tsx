@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useViewport } from "@/hooks/useViewport";
+import { useViewport, useViewportHeight } from "@/hooks/useViewport";
 import { useTranslation } from "@/lib/i18n";
 import { Wallet, History, Settings, Shield, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -96,6 +96,7 @@ function buildTabItems(
 
 export default function MobileBottomTab() {
   const { isMobile } = useViewport();
+  const { isKeyboardOpen } = useViewportHeight();
   const pathname = usePathname();
   const { t } = useTranslation();
   const isAdmin = useIsAdmin();
@@ -123,12 +124,18 @@ export default function MobileBottomTab() {
 
   // Use transform: translateZ(0) to force GPU compositing - fixes iOS Safari fixed
   // position bug where the tab bar drifts to the middle of the screen when scrolling.
+  // When the keyboard is open, slide the tab bar away (native pattern) so it never
+  // sits mid-screen above the keypad.
   const navContent = (
     <nav
-      className="fixed left-0 right-0 bottom-0 z-[100] bg-background/95 backdrop-blur-xl border-t border-border pb-[env(safe-area-inset-bottom)]"
+      className={cn(
+        "fixed left-0 right-0 bottom-0 z-[100] bg-background/95 backdrop-blur-xl border-t border-border pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-out",
+        isKeyboardOpen && "pointer-events-none translate-y-full"
+      )}
       style={{
         willChange: "transform",
       }}
+      aria-hidden={isKeyboardOpen}
     >
       <div className="flex items-center justify-around px-2 pt-0 pb-2">
         {buildTabItems(pathname, isAdmin, includeAdvisor).map((item) => {

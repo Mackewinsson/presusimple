@@ -172,7 +172,9 @@ export const viewport = {
   viewportFit: "cover",
   themeColor: "#0f172a",
   colorScheme: "dark light",
-  interactiveWidget: "resizes-content",
+  // Keep layout viewport stable when the OS keyboard opens so fixed chrome
+  // (bottom tabs) is not shoved up mid-screen. Keyboard overlays content.
+  interactiveWidget: "overlays-content",
 };
 
 export default function RootLayout({
