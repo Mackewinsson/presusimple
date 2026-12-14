@@ -200,7 +200,7 @@ function BudgetAppContent() {
           </div>
         </header>
 
-      <main className="page-enter flex-1 container mx-auto px-3.5 sm:px-6 pt-2.5 pb-8 sm:py-6 md:py-8">
+      <main className="page-enter flex-1 container mx-auto px-3.5 sm:px-6 pt-2.5 pb-28 sm:py-6 md:py-8">
         <PullToRefresh
           onRefresh={async () => {
             await Promise.all([

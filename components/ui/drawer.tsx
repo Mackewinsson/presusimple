@@ -5,7 +5,7 @@ import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@/lib/utils';
 
-/** Above app chrome so sheets fully cover the UI on mobile/PWA */
+/** Above MobileBottomTab (z-100) so sheets fully cover the app chrome on mobile/PWA */
 const DRAWER_Z = 'z-[110]';
 
 const Drawer = ({

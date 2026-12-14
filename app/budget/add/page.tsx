@@ -44,7 +44,7 @@ export default function BudgetAddPage() {
   return (
     <MobileAppShell>
       <div className="flex min-h-screen flex-col gradient-bg-dark">
-        <main className="container mx-auto flex-1 px-4 py-4 pb-8 sm:px-6 sm:py-6 md:pb-8">
+        <main className="container mx-auto flex-1 px-4 py-4 pb-28 sm:px-6 sm:py-6 md:pb-8">
           {budget && accessControl.canAccessExpenses ? (
             <DailySpendingTracker
               budget={budget}

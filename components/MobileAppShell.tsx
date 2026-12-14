@@ -15,8 +15,7 @@ interface MobileAppShellProps {
 /**
  * Shared authenticated mobile chrome: sticky MobileHeader + page content.
  * Desktop is unchanged (`MobileHeader` returns null when `!isMobile`).
- * Primary nav (history / settings / advisor) lives in the header; transaction
- * add/history stay in the budget DailySpendingTracker — no bottom tab bar.
+ * Bottom tabs stay in root layout (`MobileBottomTab`); Add is not in the tab bar.
  */
 export function MobileAppShell({
   children,

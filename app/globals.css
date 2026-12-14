@@ -355,11 +355,10 @@
       padding-top: env(safe-area-inset-top, 0px);
     }
 
-    /* Content spacing (no bottom tab bar — home indicator only) */
+    /* Space for bottom tab + safe area; --vh set by ViewportOptimizer */
     main {
-      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-      /* --vh set by ViewportOptimizer */
-      min-height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      min-height: calc((var(--vh, 1vh) * 100) - 80px - env(safe-area-inset-bottom, 0px));
     }
 
     .page-enter {
@@ -382,7 +381,7 @@
     }
 
     .page-container {
-      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
   }
 

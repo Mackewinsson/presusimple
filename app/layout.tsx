@@ -10,6 +10,7 @@ import NotificationPrompt from "@/components/NotificationPrompt";
 import NotificationResync from "@/components/NotificationResync";
 import ViewportOptimizer from "@/components/ViewportOptimizer";
 import PWASplashScreen from "@/components/PWASplashScreen";
+import MobileBottomTab from "@/components/MobileBottomTab";
 import {
   PWA_SPLASH_ELEMENT_ID,
   PWA_SPLASH_SESSION_KEY,
@@ -235,6 +236,7 @@ export default function RootLayout({
               <PWAInstallPrompt />
               <NotificationPrompt />
               <NotificationResync />
+              <MobileBottomTab />
               <CookieConsentBanner />
             </Providers>
           </LocaleProvider>

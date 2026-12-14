@@ -32,7 +32,7 @@ export function useIsDesktopOverlay(): boolean | null {
 }
 
 /**
- * Matches mobile chrome (`MobileHeader` / PWA overlays): below `md` (768px).
+ * Matches mobile chrome (`MobileBottomTab` / `MobileHeader`): below `md` (768px).
  * Use this to gate PWA-only UX so desktop layouts stay unchanged.
  */
 export function useIsMobileChrome(): boolean | null {
