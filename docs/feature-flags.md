@@ -266,6 +266,10 @@ const { features, userType, platform, error } = useFeatureFlags();
 console.log('Feature flags debug:', { features, userType, platform, error });
 ```
 
+## Related locked product rules
+
+See `docs/ai-advisor-locked-rules.md` for AI Advisor audience/override rules and the savings-only “done” (green) display rule when a savings category is fully filled.
+
 ## Future Enhancements
 
 Potential improvements:
