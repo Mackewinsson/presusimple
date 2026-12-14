@@ -933,11 +933,13 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       const failed = results.filter(result => result.status === 'rejected').length;
       
       if (successful > 0) {
+        triggerHaptic("success");
         toast({
           title: t("success"),
           description: `${successful} ${t("transactionsSaved")}${failed > 0 ? `, ${failed} ${t("transactionsFailed")}` : ''}${newCategoriesToCreate.length > 0 ? `, ${newCategoriesToCreate.length} ${t("categoriesCreated")}` : ''}`,
         });
       } else {
+        triggerHaptic("error");
         toast({
           title: t("error"),
           description: t("failedToSaveAny"),
@@ -979,6 +981,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         }
       }
       
+      triggerHaptic("error");
       toast({
         title: t("error"),
         description: errorMessage,
@@ -1209,7 +1212,10 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
           </div>
 
           {!isRecording && (
-            <div className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5">
+            <KeyboardAwareSticky
+              stickyOnMobile
+              className="flex flex-col gap-2.5 border-t border-border/30 bg-muted/20 p-3 sm:static sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5"
+            >
               <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-1 sm:items-center sm:gap-1.5">
                 <input
                   type="file"
@@ -1265,7 +1271,10 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               </div>
 
               <Button
-                onClick={handleParse}
+                onClick={() => {
+                  triggerHaptic("medium");
+                  void handleParse();
+                }}
                 disabled={
                   !hasAnyInput ||
                   isParsing ||
@@ -1286,7 +1295,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                   </span>
                 )}
               </Button>
-            </div>
+            </KeyboardAwareSticky>
           )}
 
           {categories?.length === 0 && !isLoadingCategories && (

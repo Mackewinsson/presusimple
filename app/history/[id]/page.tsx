@@ -31,7 +31,7 @@ import {
 } from "@/lib/hooks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import MobileHeader from "@/components/MobileHeader";
+import { MobileAppShell } from "@/components/MobileAppShell";
 import { BudgetChartsPanel } from "@/components/budget/BudgetChartsPanel";
 import { SnapshotInsights } from "@/components/budget/SnapshotInsights";
 import { useTranslation } from "@/lib/i18n";
@@ -135,9 +135,8 @@ export default function BudgetDetailPage() {
   };
 
   return (
+    <MobileAppShell>
     <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      <MobileHeader />
-
       <header className="hidden md:block border-b bg-card/80 backdrop-blur-lg sticky top-0 z-50">
         <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
           <div className="flex items-center justify-between">
@@ -441,5 +440,6 @@ export default function BudgetDetailPage() {
         )}
       </main>
     </div>
+    </MobileAppShell>
   );
 }

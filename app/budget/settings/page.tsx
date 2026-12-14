@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Crown, Clock, CreditCard, Calendar, LogOut, Lock, Eye, EyeOff, Shield, BookOpen } from 'lucide-react';
-import MobileHeader from '@/components/MobileHeader';
+import { MobileAppShell } from '@/components/MobileAppShell';
 import { AdminNavLink } from '@/components/admin/AdminNavLink';
 import SignOutButton from '@/components/SignOutButton';
 import { useViewport } from '@/hooks/useViewport';
@@ -250,10 +250,8 @@ export default function SettingsPage() {
   };
 
   return (
+    <MobileAppShell title={t('settings')}>
     <div className="min-h-screen bg-gradient-to-b from-background to-secondary/20">
-      {/* Mobile Header */}
-      <MobileHeader title={t('settings')} />
-      
       {/* Desktop Header */}
       <header className="hidden md:block border-b bg-card/80 backdrop-blur-lg sticky top-0 z-50">
         <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
@@ -608,5 +606,6 @@ export default function SettingsPage() {
         </div>
       </main>
     </div>
+    </MobileAppShell>
   );
 }

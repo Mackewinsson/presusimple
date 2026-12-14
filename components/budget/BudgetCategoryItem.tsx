@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/icon";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n";
 import { hasDuplicateName } from "@/lib/utils/normalizeName";
+import { triggerHaptic } from "@/lib/haptics";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,7 +58,9 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   const [editBudgeted, setEditBudgeted] = useState(category.budgeted.toString());
 
   const handleRemoveCategory = () => {
+    triggerHaptic("warning");
     onRemove(category._id || category.id);
+    triggerHaptic("success");
     toast.success(t("categoryRemoved"));
   };
 
@@ -102,6 +105,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
 
     onUpdate(category._id || category.id, trimmedName, budgetAmount);
     setIsEditing(false);
+    triggerHaptic("success");
     toast.success(t("categoryUpdated"));
   };
 

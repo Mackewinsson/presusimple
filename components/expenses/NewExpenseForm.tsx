@@ -18,6 +18,8 @@ import { useSession } from "next-auth/react";
 import { useUserId, useCreateExpense } from "@/lib/hooks";
 import { useTranslation } from "@/lib/i18n";
 import { parseDecimalInput } from "@/lib/utils/formatMoney";
+import { KeyboardAwareSticky } from "@/components/ui/keyboard-aware";
+import { triggerHaptic } from "@/lib/haptics";
 import { QuickPresetChips } from "./QuickPresetChips";
 
 interface Budget {
@@ -84,22 +86,26 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
     e.preventDefault();
 
     if (!amount || !description || !categoryId) {
+      triggerHaptic("warning");
       toast.error(t("fillAllFields"));
       return;
     }
 
     const numAmount = parseDecimalInput(amount);
     if (numAmount <= 0) {
+      triggerHaptic("warning");
       toast.error(t("enterValidAmount"));
       return;
     }
 
     if (!userId) {
+      triggerHaptic("error");
       toast.error(t("mustBeSignedIn"));
       return;
     }
 
     try {
+      triggerHaptic("medium");
       await createExpenseMutation.mutateAsync({
         user: userId,
         budget: budget._id,
@@ -110,6 +116,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
         type,
       });
 
+      triggerHaptic("success");
       // Reset form
       setAmount("");
       setDescription("");
@@ -117,6 +124,7 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
       setDate(format(new Date(), "yyyy-MM-dd"));
       setType("expense");
     } catch (error) {
+      triggerHaptic("error");
       console.error("Error adding expense:", error);
     }
   };
@@ -230,25 +238,30 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
         </div>
       </div>
 
-      <Button
-        type="submit"
-        variant="default"
-        size="lg"
-        className="min-h-[46px] w-full touch-manipulation rounded-xl font-semibold shadow-md transition-all active:scale-[0.98] hover:shadow-lg accent-fill hover:bg-accent/90 sm:rounded-md"
-        disabled={createExpenseMutation.isPending}
+      <KeyboardAwareSticky
+        stickyOnMobile
+        className="-mx-1 border-t border-border/50 bg-card/95 px-1 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:pb-0 sm:backdrop-blur-none"
       >
-        {createExpenseMutation.isPending ? (
-          <>
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent mr-2" />
-            {t('addTransaction')}
-          </>
-        ) : (
-          <>
-            <Plus className="h-4 w-4 mr-2" />
-            {t('addTransaction')}
-          </>
-        )}
-      </Button>
+        <Button
+          type="submit"
+          variant="default"
+          size="lg"
+          className="min-h-[46px] w-full touch-manipulation rounded-xl font-semibold shadow-md transition-all active:scale-[0.98] hover:shadow-lg accent-fill hover:bg-accent/90 sm:rounded-md"
+          disabled={createExpenseMutation.isPending}
+        >
+          {createExpenseMutation.isPending ? (
+            <>
+              <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              {t("addTransaction")}
+            </>
+          ) : (
+            <>
+              <Plus className="mr-2 h-4 w-4" />
+              {t("addTransaction")}
+            </>
+          )}
+        </Button>
+      </KeyboardAwareSticky>
     </form>
   );
 };

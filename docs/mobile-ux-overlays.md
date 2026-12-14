@@ -4,6 +4,14 @@ Conventions for keeping the SinFuga PWA feeling like a native mobile app.
 
 **Desktop must stay unchanged.** Gate mobile-only behavior with `useIsMobileChrome()` (`max-width: 767px`, same as `MobileBottomTab` / `MobileHeader`). Overlays use `AppBottomSheet` (Drawer below `sm`, centered Dialog at `sm+`). Do not apply tab-bar toast offsets, pull-to-refresh, swipe transforms, or keyboard lift padding on desktop.
 
+## App shell
+
+| Piece | Location | Notes |
+|-------|----------|--------|
+| Mobile header | `MobileAppShell` → `MobileHeader` | Use `MobileAppShell` on authenticated budget/history pages |
+| Bottom tabs | Root `app/layout.tsx` → `MobileBottomTab` | Global; self-hides on desktop |
+| Page enter | `.page-enter` in `globals.css` | Mobile-only (`max-width: 767px`) |
+
 ## Overlay primitives
 
 | Use case | Component | Notes |
@@ -14,6 +22,8 @@ Conventions for keeping the SinFuga PWA feeling like a native mobile app.
 
 Do **not** force centered mobile modals with `top-[50%] translate-y-[-50%]` overrides unless there is a strong product reason. Prefer the default sheet pattern.
 
+Unused shadcn `Sheet` / `Popover` scaffolds were removed; prefer `AppBottomSheet` or `Dialog` / `AlertDialog`.
+
 ### Shared Drawer rules
 
 - Z-index `z-[110]` so sheets cover `MobileBottomTab` (`z-[100]`).
@@ -23,10 +33,10 @@ Do **not** force centered mobile modals with `top-[50%] translate-y-[-50%]` over
 ## Related native polish (mobile chrome only)
 
 - **Toasts**: `MobileAwareToaster` — bottom-center + tab offset below `md`; desktop keeps default Sonner placement.
-- **Keyboard**: `KeyboardAwareSticky` only lifts padding when `useIsMobileChrome()`.
+- **Keyboard**: `KeyboardAwareSticky` (+ optional `stickyOnMobile`) only lifts / pins when `useIsMobileChrome()`.
 - **Lists**: swipe-to-reveal delete on mobile only (`ExpenseItem`); desktop keeps icon delete.
 - **Refresh**: `PullToRefresh` is a no-op wrapper on desktop (children only).
-- **Haptics**: `lib/haptics.ts` — no-op when Vibration API is unavailable (typical on desktop).
+- **Haptics**: `lib/haptics.ts` — light feedback on save/delete/confirm; no-op when Vibration API is unavailable.
 
 ## Adding a new sheet
 
