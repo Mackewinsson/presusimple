@@ -15,25 +15,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { 
-  Settings, 
-  Bell, 
-  Flag, 
-  Users, 
-  Crown, 
-  CheckCircle, 
-  XCircle, 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Save, 
-  Monitor, 
-  Smartphone,
+import {
+  Settings,
+  Bell,
+  Flag,
+  Users,
+  Crown,
+  CheckCircle,
+  XCircle,
   Send,
   BarChart3,
   History,
-  Eye,
-  EyeOff,
   Clock,
 } from "lucide-react";
 import { FEATURES } from "@/lib/features";
@@ -41,25 +33,10 @@ import { getAuthorizedAdminEmails } from "@/lib/auth/admin-config";
 import { AdminUsersPanel } from "@/components/admin/AdminUsersPanel";
 import { AdminReferralsPanel } from "@/components/admin/AdminReferralsPanel";
 import { AdminSharedBudgetsPanel } from "@/components/admin/AdminSharedBudgetsPanel";
+import { AdminFeatureFlagsPanel, type AdminRemoteFeature } from "@/components/admin/AdminFeatureFlagsPanel";
 
 // Types
-interface Feature {
-  _id: string;
-  key: string;
-  name: string;
-  description: string;
-  enabled: boolean;
-  platforms: ('web' | 'mobile')[];
-  userTypes: ('free' | 'pro' | 'admin')[];
-  rolloutPercentage: number;
-  targetUsers?: string[];
-  excludeUsers?: string[];
-  metadata?: Record<string, any>;
-  createdAt: string;
-  updatedAt: string;
-  createdBy: string;
-  lastModifiedBy: string;
-}
+type Feature = AdminRemoteFeature;
 
 interface NotificationStats {
   totalSubscribers: number;
@@ -94,22 +71,8 @@ export default function UnifiedAdminDashboard() {
   // Active tab state
   const [activeTab, setActiveTab] = useState(() => searchParams.get("tab") || "overview");
   
-  // Feature Flags state
+  // Feature Flags state (overview; CRUD via AdminFeatureFlagsPanel)
   const [features, setFeatures] = useState<Feature[]>([]);
-  const [isCreateFeatureDialogOpen, setIsCreateFeatureDialogOpen] = useState(false);
-  const [editingFeature, setEditingFeature] = useState<Feature | null>(null);
-  const [featureFormData, setFeatureFormData] = useState({
-    key: '',
-    name: '',
-    description: '',
-    enabled: false,
-    platforms: [] as ('web' | 'mobile')[],
-    userTypes: [] as ('free' | 'pro' | 'admin')[],
-    rolloutPercentage: 100,
-    targetUsers: '',
-    excludeUsers: '',
-    metadata: '',
-  });
 
   // Notifications state
   const [notificationFormData, setNotificationFormData] = useState({
@@ -181,101 +144,6 @@ export default function UnifiedAdminDashboard() {
     }
   };
 
-  const handleCreateFeature = async () => {
-    try {
-      setLoading(true);
-      
-      const payload = {
-        ...featureFormData,
-        targetUsers: featureFormData.targetUsers ? featureFormData.targetUsers.split(',').map(id => id.trim()) : [],
-        excludeUsers: featureFormData.excludeUsers ? featureFormData.excludeUsers.split(',').map(id => id.trim()) : [],
-        metadata: featureFormData.metadata ? JSON.parse(featureFormData.metadata) : {},
-      };
-
-      const response = await fetch('/api/admin/features', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.ok) {
-        toast.success('Feature created successfully');
-        setIsCreateFeatureDialogOpen(false);
-        resetFeatureForm();
-        loadFeatureFlags();
-      } else {
-        const error = await response.json();
-        toast.error(error.error || 'Failed to create feature');
-      }
-    } catch (error) {
-      console.error('Error creating feature:', error);
-      toast.error('Failed to create feature');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleToggleFeature = async (feature: Feature) => {
-    try {
-      const response = await fetch(`/api/admin/features/${feature.key}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled: !feature.enabled }),
-      });
-
-      if (response.ok) {
-        toast.success(`Feature ${!feature.enabled ? 'enabled' : 'disabled'} successfully`);
-        loadFeatureFlags();
-      } else {
-        const error = await response.json();
-        toast.error(error.error || 'Failed to update feature');
-      }
-    } catch (error) {
-      console.error('Error toggling feature:', error);
-      toast.error('Failed to update feature');
-    }
-  };
-
-  const handleDeleteFeature = async (feature: Feature) => {
-    if (!confirm(`Are you sure you want to delete the feature "${feature.name}"?`)) {
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/admin/features/${feature.key}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        toast.success('Feature deleted successfully');
-        loadFeatureFlags();
-      } else {
-        const error = await response.json();
-        toast.error(error.error || 'Failed to delete feature');
-      }
-    } catch (error) {
-      console.error('Error deleting feature:', error);
-      toast.error('Failed to delete feature');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const resetFeatureForm = () => {
-    setFeatureFormData({
-      key: '',
-      name: '',
-      description: '',
-      enabled: false,
-      platforms: [],
-      userTypes: [],
-      rolloutPercentage: 100,
-      targetUsers: '',
-      excludeUsers: '',
-      metadata: '',
-    });
-  };
 
   // Notifications functions
   const loadNotificationStats = async () => {
@@ -619,228 +487,11 @@ export default function UnifiedAdminDashboard() {
               <AdminSharedBudgetsPanel />
             </TabsContent>
 
-            {/* Feature Flags Tab */}
+            {/* Feature Flags Tab — audience + toggles (same panel as /admin/feature-flags) */}
             <TabsContent value="feature-flags" className="space-y-6">
-              <div className="flex justify-between items-center">
-                <div>
-                  <h2 className="text-2xl font-bold">Feature Flags</h2>
-                  <p className="text-muted-foreground">Manage dynamic feature flags</p>
-                </div>
-                <Dialog open={isCreateFeatureDialogOpen} onOpenChange={setIsCreateFeatureDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button>
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Feature Flag
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-h-[92dvh] overflow-y-auto overscroll-contain sm:max-h-[90vh] sm:max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Create New Feature Flag</DialogTitle>
-                      <DialogDescription>
-                        Create a new feature flag that can be controlled across web and mobile platforms.
-                      </DialogDescription>
-                    </DialogHeader>
-                    
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div>
-                          <Label htmlFor="key">Feature Key</Label>
-                          <Input
-                            id="key"
-                            value={featureFormData.key}
-                            onChange={(e) => setFeatureFormData({ ...featureFormData, key: e.target.value })}
-                            placeholder="e.g., new_dashboard"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="name">Feature Name</Label>
-                          <Input
-                            id="name"
-                            value={featureFormData.name}
-                            onChange={(e) => setFeatureFormData({ ...featureFormData, name: e.target.value })}
-                            placeholder="e.g., New Dashboard"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="description">Description</Label>
-                        <Textarea
-                          id="description"
-                          value={featureFormData.description}
-                          onChange={(e) => setFeatureFormData({ ...featureFormData, description: e.target.value })}
-                          placeholder="Describe what this feature does..."
-                        />
-                      </div>
-
-                      <div className="flex items-center space-x-2">
-                        <Switch
-                          id="enabled"
-                          checked={featureFormData.enabled}
-                          onCheckedChange={(checked) => setFeatureFormData({ ...featureFormData, enabled: checked })}
-                        />
-                        <Label htmlFor="enabled">Enabled by default</Label>
-                      </div>
-
-                      <div>
-                        <Label>Platforms</Label>
-                        <div className="flex space-x-4 mt-2">
-                          <div className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              id="web"
-                              checked={featureFormData.platforms.includes('web')}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setFeatureFormData({ ...featureFormData, platforms: [...featureFormData.platforms, 'web'] });
-                                } else {
-                                  setFeatureFormData({ ...featureFormData, platforms: featureFormData.platforms.filter(p => p !== 'web') });
-                                }
-                              }}
-                            />
-                            <Label htmlFor="web" className="flex items-center">
-                              <Monitor className="h-4 w-4 mr-1" />
-                              Web
-                            </Label>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              id="mobile"
-                              checked={featureFormData.platforms.includes('mobile')}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setFeatureFormData({ ...featureFormData, platforms: [...featureFormData.platforms, 'mobile'] });
-                                } else {
-                                  setFeatureFormData({ ...featureFormData, platforms: featureFormData.platforms.filter(p => p !== 'mobile') });
-                                }
-                              }}
-                            />
-                            <Label htmlFor="mobile" className="flex items-center">
-                              <Smartphone className="h-4 w-4 mr-1" />
-                              Mobile
-                            </Label>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label>User Types</Label>
-                        <div className="flex space-x-4 mt-2">
-                          {['free', 'pro', 'admin'].map((type) => (
-                            <div key={type} className="flex items-center space-x-2">
-                              <input
-                                type="checkbox"
-                                id={type}
-                                checked={featureFormData.userTypes.includes(type as any)}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setFeatureFormData({ ...featureFormData, userTypes: [...featureFormData.userTypes, type as any] });
-                                  } else {
-                                    setFeatureFormData({ ...featureFormData, userTypes: featureFormData.userTypes.filter(t => t !== type) });
-                                  }
-                                }}
-                              />
-                              <Label htmlFor={type} className="capitalize">{type}</Label>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="rollout">Rollout Percentage</Label>
-                        <Input
-                          id="rollout"
-                          type="number"
-                          inputMode="numeric"
-                          min="0"
-                          max="100"
-                          value={featureFormData.rolloutPercentage}
-                          onChange={(e) => setFeatureFormData({ ...featureFormData, rolloutPercentage: parseInt(e.target.value) || 0 })}
-                        />
-                      </div>
-                    </div>
-
-                    <DialogFooter>
-                      <Button variant="outline" onClick={() => setIsCreateFeatureDialogOpen(false)}>
-                        Cancel
-                      </Button>
-                      <Button onClick={handleCreateFeature} disabled={loading}>
-                        <Save className="h-4 w-4 mr-2" />
-                        Create Feature
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </div>
-
-              <div className="grid gap-4">
-                {features.map((feature) => (
-                  <Card key={feature._id}>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="flex items-center gap-2">
-                            {feature.name}
-                            <Badge variant={feature.enabled ? "default" : "secondary"}>
-                              {feature.enabled ? "Enabled" : "Disabled"}
-                            </Badge>
-                          </CardTitle>
-                          <CardDescription>{feature.description}</CardDescription>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Switch
-                            checked={feature.enabled}
-                            onCheckedChange={() => handleToggleFeature(feature)}
-                          />
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDeleteFeature(feature)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                        <div>
-                          <strong>Key:</strong> <code>{feature.key}</code>
-                        </div>
-                        <div>
-                          <strong>Platforms:</strong> {feature.platforms.join(', ')}
-                        </div>
-                        <div>
-                          <strong>User Types:</strong> {feature.userTypes.join(', ')}
-                        </div>
-                        <div>
-                          <strong>Rollout:</strong> {feature.rolloutPercentage}%
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              {features.length === 0 && (
-                <Card>
-                  <CardContent className="text-center py-8">
-                    <Flag className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">No feature flags yet</h3>
-                    <p className="text-muted-foreground mb-4">
-                      Create your first feature flag to start controlling features across your applications.
-                    </p>
-                    <Button onClick={() => setIsCreateFeatureDialogOpen(true)}>
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Feature Flag
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
+              <AdminFeatureFlagsPanel onFeaturesChange={setFeatures} />
             </TabsContent>
 
-            {/* Notifications Tab */}
             <TabsContent value="notifications" className="space-y-6">
               <div>
                 <h2 className="text-2xl font-bold">Notifications</h2>
