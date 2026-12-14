@@ -21,8 +21,6 @@ import {
   Flag,
   Users,
   Crown,
-  CheckCircle,
-  XCircle,
   Send,
   BarChart3,
   History,
@@ -34,6 +32,7 @@ import { AdminUsersPanel } from "@/components/admin/AdminUsersPanel";
 import { AdminReferralsPanel } from "@/components/admin/AdminReferralsPanel";
 import { AdminSharedBudgetsPanel } from "@/components/admin/AdminSharedBudgetsPanel";
 import { AdminFeatureFlagsPanel, type AdminRemoteFeature } from "@/components/admin/AdminFeatureFlagsPanel";
+import { AdminStaticFeaturesPanel } from "@/components/admin/AdminStaticFeaturesPanel";
 
 // Types
 type Feature = AdminRemoteFeature;
@@ -298,7 +297,6 @@ export default function UnifiedAdminDashboard() {
     return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
   }
 
-  const plans = ["free", "pro"] as const;
 
   return (
     <div className="space-y-6">
@@ -777,107 +775,9 @@ export default function UnifiedAdminDashboard() {
             </TabsContent>
 
 
-            {/* Static Features Tab */}
+            {/* Features Tab — tap card opens config bottom sheet */}
             <TabsContent value="static-features" className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-bold">Static Features</h2>
-                <p className="text-muted-foreground">Hard-coded features and their plan availability</p>
-              </div>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Feature Overview</CardTitle>
-                  <CardDescription>
-                    All features and their plan availability
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {Object.entries(FEATURES).map(([key, feature]) => (
-                      <div key={key} className="border rounded-lg p-4">
-                        <div className="flex items-start justify-between mb-3">
-                          <div>
-                            <h3 className="font-semibold">{feature.label}</h3>
-                            <p className="text-sm text-muted-foreground mt-1">{feature.description}</p>
-                          </div>
-                          <Badge variant="outline">
-                            {key}
-                          </Badge>
-                        </div>
-                        
-                        <div className="flex items-center gap-4">
-                          {plans.map((plan) => {
-                            const hasAccess = feature.plans.includes(plan as any);
-                            return (
-                              <div key={plan} className="flex items-center gap-2">
-                                <div className="flex items-center gap-1">
-                                  {hasAccess ? (
-                                    <CheckCircle className="h-4 w-4 text-success" />
-                                  ) : (
-                                    <XCircle className="h-4 w-4 text-red-400" />
-                                  )}
-                                  <span className={`text-sm font-medium ${
-                                    hasAccess ? 'text-success' : 'text-red-400'
-                                  }`}>
-                                    {plan === "pro" ? (
-                                      <span className="flex items-center gap-1">
-                                        <Crown className="h-3 w-3" />
-                                        Pro
-                                      </span>
-                                    ) : (
-                                      "Free"
-                                    )}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Plan Comparison</CardTitle>
-                  <CardDescription>
-                    What each plan includes
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    {plans.map((plan) => (
-                      <div key={plan} className="border rounded-lg p-4">
-                        <div className="flex items-center gap-2 mb-4">
-                          {plan === "pro" ? (
-                            <Crown className="h-5 w-5 text-amber-400" />
-                          ) : (
-                            <Users className="h-5 w-5 text-slate-400" />
-                          )}
-                          <h3 className={`font-semibold text-lg ${
-                            plan === "pro" ? "text-amber-400" : "text-foreground"
-                          }`}>
-                            {plan === "pro" ? "Pro Plan" : "Free Plan"}
-                          </h3>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          {Object.entries(FEATURES)
-                            .filter(([_, feature]) => feature.plans.includes(plan as any))
-                            .map(([key, feature]) => (
-                              <div key={key} className="flex items-center gap-2">
-                                <CheckCircle className="h-4 w-4 text-success" />
-                                <span className="text-sm">{feature.label}</span>
-                              </div>
-                            ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+              <AdminStaticFeaturesPanel />
             </TabsContent>
           </Tabs>
     </div>

@@ -4,8 +4,8 @@ Product decisions locked for the AI Spending Advisor control plane and related b
 
 ## Admin UI
 
-- **Unified dashboard:** `/admin` → **Feature Flags** tab (audience all / free / paid / pro)
-- **Dedicated page:** `/admin/feature-flags` (same panel)
+- **Features list:** `/admin` → **Features** — tap a feature card → bottom sheet to enable the remote flag, set audience (all / free / paid / pro), and platforms. Creates the remote flag if missing (e.g. `aiAdvisor` → `ai-advisor`).
+- **Feature Flags tab / page:** `/admin` → **Feature Flags** or `/admin/feature-flags` — full remote-flag CRUD (same audience model).
 - **Per-user overrides:** `/admin` → **Users** → open user → feature toggles
 
 Remote AI Advisor key: `ai-advisor` (not the static plan key `aiAdvisor`).
