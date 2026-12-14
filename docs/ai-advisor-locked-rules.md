@@ -2,6 +2,14 @@
 
 Product decisions locked for the AI Spending Advisor control plane and related budget UI.
 
+## Admin UI
+
+- **Unified dashboard:** `/admin` → **Feature Flags** tab (audience all / free / paid / pro)
+- **Dedicated page:** `/admin/feature-flags` (same panel)
+- **Per-user overrides:** `/admin` → **Users** → open user → feature toggles
+
+Remote AI Advisor key: `ai-advisor` (not the static plan key `aiAdvisor`).
+
 ## Feature-flag evaluation (remote `ai-advisor`)
 
 1. **Per-user force-on** can enable a feature even when it is globally off.
