@@ -30,6 +30,18 @@ Unused shadcn `Sheet` / `Popover` scaffolds were removed; prefer `AppBottomSheet
 - Safe-area bottom padding via `pb-[max(1rem,env(safe-area-inset-bottom))]`.
 - Max height `max-h-[92dvh]` with internal scroll for tall content.
 
+## Modify / edit flows (mobile chrome only)
+
+Gate with `useIsMobileChrome()` (`max-width: 767px`). Desktop keeps the previous inline expand / in-place forms.
+
+| Flow | Mobile | Desktop |
+|------|--------|---------|
+| Edit expense (pencil) | `AppBottomSheet` form | Inline expand in list row |
+| Edit category (pencil / unlock) | `AppBottomSheet` form | Inline expand in category row |
+| Edit monthly total | `AppBottomSheet` + `MonthlyBudgetSliderCard` | Inline expand in setup header |
+| Add category | `AppBottomSheet` + `NewCategoryForm` | Inline form under category list |
+| Collaborators / AI review / confirms | Already `AppBottomSheet` / `AlertDialog` | Dialog / existing pattern |
+
 ## Related native polish (mobile chrome only)
 
 - **Splash**: cold-open logo splash in standalone PWA (`PWASplashScreen` + early-paint script in `app/layout.tsx`). Once per session; desktop/browser tabs skip it. iOS also has static `startupImage` splash assets under `public/splash/`.

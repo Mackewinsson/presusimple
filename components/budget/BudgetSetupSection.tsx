@@ -55,6 +55,13 @@ import { hasDuplicateName } from "@/lib/utils/normalizeName";
 import { AILoading } from "@/components/ui/ai-loading";
 import { useFeatureFlags as usePlanFeatureFlags } from "@/lib/hooks/useFeatureFlags";
 import { useFeatureFlags as useRemoteFeatureFlags } from "@/hooks/useFeatureFlags";
+import { useIsMobileChrome } from "@/hooks/useMediaQuery";
+import {
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { UpgradeToProCTA } from "@/components/UpgradeToProCTA";
 import {
   AlertDialog,
@@ -110,6 +117,8 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   const currentCurrency = useCurrentCurrency();
   const decimalSeparator = useCurrentDecimalSeparator();
   const { formatAmount, isPrivateMode } = useFormatMoney();
+  const isMobileChrome = useIsMobileChrome();
+  const useNativeModifySheets = isMobileChrome === true;
   const {
     data: userId,
     isLoading: userIdLoading,
@@ -806,8 +815,13 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
               </AlertDialogContent>
             </AlertDialog>
           </div>
-          <div className={cn("text-right", isEditingTotal && "w-full sm:w-80")}>
-            {isEditingTotal ? (
+          <div
+            className={cn(
+              "text-right",
+              isEditingTotal && !useNativeModifySheets && "w-full sm:w-80"
+            )}
+          >
+            {isEditingTotal && !useNativeModifySheets ? (
               <MonthlyBudgetSliderCard
                 currentTotal={calculatedTotalBudgeted + (budget?.totalAvailable || 0)}
                 minBudgeted={budget?.totalBudgeted || 0}
@@ -934,7 +948,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
             </div>
           )}
 
-          {showCategoryForm ? (
+          {showCategoryForm && !useNativeModifySheets ? (
             <NewCategoryForm
               onComplete={(name, budgeted, type, savingsPercent) => {
                 handleAddCategory(name, budgeted, type, savingsPercent);
@@ -972,6 +986,66 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
         </div>
       </CardContent>
     </Card>
+
+    {useNativeModifySheets && (
+      <AppBottomSheet
+        open={isEditingTotal}
+        onOpenChange={(open) => {
+          if (!open) setIsEditingTotal(false);
+          else setIsEditingTotal(true);
+        }}
+        contentClassName="sm:max-w-md"
+      >
+        <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
+          <AppBottomSheetTitle>{t("editTotalBudget")}</AppBottomSheetTitle>
+          <AppBottomSheetDescription className="sr-only">
+            {t("editTotalBudget")}
+          </AppBottomSheetDescription>
+        </AppBottomSheetHeader>
+        <div className="px-1 py-4">
+          <MonthlyBudgetSliderCard
+            currentTotal={calculatedTotalBudgeted + (budget?.totalAvailable || 0)}
+            minBudgeted={budget?.totalBudgeted || 0}
+            currency={currency}
+            decimalSeparator={decimalSeparator}
+            isLoading={updateBudgetMutation.isPending}
+            onSave={handleSaveTotalBudgetAmount}
+            onCancel={() => setIsEditingTotal(false)}
+          />
+        </div>
+      </AppBottomSheet>
+    )}
+
+    {useNativeModifySheets && (
+      <AppBottomSheet
+        open={showCategoryForm}
+        onOpenChange={setShowCategoryForm}
+        contentClassName="sm:max-w-md"
+      >
+        <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
+          <AppBottomSheetTitle>{t("addCategory")}</AppBottomSheetTitle>
+          <AppBottomSheetDescription className="sr-only">
+            {t("addCategory")}
+          </AppBottomSheetDescription>
+        </AppBottomSheetHeader>
+        <div className="max-h-[70dvh] overflow-y-auto px-1 py-4">
+          <NewCategoryForm
+            onComplete={(name, budgeted, type, savingsPercent) => {
+              handleAddCategory(name, budgeted, type, savingsPercent);
+              setShowCategoryForm(false);
+            }}
+            onCancel={() => setShowCategoryForm(false)}
+            totalAvailable={budget?.totalAvailable || 0}
+            totalBudget={
+              (budget?.totalBudgeted || 0) + (budget?.totalAvailable || 0)
+            }
+            existingCategoryNames={existingCategoryNames}
+            hasSavingsCategory={hasSavingsCategory}
+            savingsFeatureEnabled={savingsFeatureEnabled}
+          />
+        </div>
+      </AppBottomSheet>
+    )}
 
     <SavingsCategoryPrompt
       open={

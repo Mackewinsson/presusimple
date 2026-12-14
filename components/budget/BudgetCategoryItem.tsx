@@ -7,12 +7,13 @@ import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useCurrentCurrency, useCurrentDecimalSeparator } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import { Edit2, Trash2, Check, X, GripVertical, Lock } from "lucide-react";
+import { Edit2, Trash2, Check, X, GripVertical, Lock, Save } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n";
 import { hasDuplicateName } from "@/lib/utils/normalizeName";
 import { triggerHaptic } from "@/lib/haptics";
+import { useIsMobileChrome } from "@/hooks/useMediaQuery";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +25,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  AppBottomSheet,
+  AppBottomSheetDescription,
+  AppBottomSheetFooter,
+  AppBottomSheetHeader,
+  AppBottomSheetTitle,
+} from "@/components/ui/app-bottom-sheet";
 import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
 import { isSavingsGoalAchieved } from "@/lib/budget/category-progress-label";
 
@@ -36,8 +44,8 @@ interface BudgetCategoryItemProps {
   isEditMode?: boolean;
   /** When false, treat savings like a normal category (no lock/rainbow/badge). */
   savingsFeatureEnabled?: boolean;
-  dragHandleProps?: any; // DraggableProvidedDragHandleProps from @hello-pangea/dnd
-  draggableProps?: any; // DraggableProvidedDraggableProps from @hello-pangea/dnd
+  dragHandleProps?: any;
+  draggableProps?: any;
   innerRef?: (element: HTMLElement | null) => void;
 }
 
@@ -57,6 +65,8 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   const currentCurrency = useCurrentCurrency();
   const decimalSeparator = useCurrentDecimalSeparator();
   const { formatAmount, formatPercent, isPrivateMode } = useFormatMoney();
+  const isMobileChrome = useIsMobileChrome();
+  const useNativeEditSheet = isMobileChrome === true;
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(category.name);
   const [editBudgeted, setEditBudgeted] = useState(category.budgeted.toString());
@@ -75,7 +85,6 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   };
 
   const handleStartEdit = () => {
-    // Savings categories require an unlock confirmation first (when feature on)
     if (savingsFeatureEnabled && category.type === "savings") return;
     beginEditing();
   };
@@ -83,15 +92,13 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   const handleSave = () => {
     const trimmedName = editName.trim();
     const budgetAmount = parseDecimalInput(editBudgeted);
-    
+
     if (trimmedName === "") {
       toast.error(t("pleaseEnterCategoryName"));
       return;
     }
 
-    if (
-      hasDuplicateName(trimmedName, existingCategoryNames, category.name)
-    ) {
+    if (hasDuplicateName(trimmedName, existingCategoryNames, category.name)) {
       toast.error(t("categoryNameAlreadyExists"));
       return;
     }
@@ -104,7 +111,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     const budgetDiff = budgetAmount - category.budgeted;
     if (budgetDiff > totalAvailable) {
       toast.error(
-        `${t('cannotIncreaseBudgetByMore')} (${formatAmount(
+        `${t("cannotIncreaseBudgetByMore")} (${formatAmount(
           totalAvailable,
           currentCurrency,
           decimalSeparator
@@ -136,8 +143,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   const safePercentage =
     category.budgeted > 0 ? (category.spent / category.budgeted) * 100 : 0;
 
-  const isSavings =
-    savingsFeatureEnabled && category.type === "savings";
+  const isSavings = savingsFeatureEnabled && category.type === "savings";
   const savingsGoalDone = isSavingsGoalAchieved({
     type: category.type,
     spent: category.spent,
@@ -152,6 +158,95 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     return "success";
   };
 
+  const editFields = (
+    <div className="space-y-3">
+      <div className="space-y-2">
+        <label className="text-sm font-medium">{t("categoryName")}</label>
+        <Input
+          type="text"
+          value={editName}
+          onChange={(e) => setEditName(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="h-10 text-sm"
+          placeholder={t("categoryName")}
+          autoFocus={!useNativeEditSheet}
+        />
+      </div>
+      <div className="space-y-2">
+        <label className="text-sm font-medium">{t("amount")}</label>
+        <div className="relative">
+          <Icon
+            size={16}
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="number"
+            value={editBudgeted}
+            onChange={(e) => setEditBudgeted(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="h-10 pl-9 text-sm"
+            placeholder="0.00"
+            min="0"
+            step="0.01"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  /** Desktop-only inline editor — unchanged compact row layout. */
+  const desktopInlineEditor = (
+    <div className="flex-1 space-y-2">
+      <div className="flex items-center gap-2">
+        <Input
+          type="text"
+          value={editName}
+          onChange={(e) => setEditName(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="h-9 flex-1 text-sm"
+          placeholder={t("categoryName")}
+          autoFocus
+        />
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Icon
+            size={16}
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="number"
+            value={editBudgeted}
+            onChange={(e) => setEditBudgeted(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="h-9 pl-9 text-sm"
+            placeholder="0.00"
+            min="0"
+            step="0.01"
+          />
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={handleSave}
+          className="btn-compact h-8 w-8 p-0 text-success hover:text-success/80"
+        >
+          <Check className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={handleCancel}
+          className="btn-compact h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div
       ref={innerRef}
@@ -165,7 +260,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
               <div
                 {...dragHandleProps}
                 className={cn(
-                  "flex-shrink-0 cursor-grab active:cursor-grabbing touch-none p-1 -m-1 rounded text-muted-foreground hover:text-foreground",
+                  "flex-shrink-0 cursor-grab touch-none rounded p-1 -m-1 text-muted-foreground hover:text-foreground active:cursor-grabbing",
                   !isEditMode && "hidden sm:block"
                 )}
                 aria-label="Drag to reorder"
@@ -173,53 +268,8 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                 <GripVertical className="h-4 w-4" />
               </div>
             )}
-            {isEditing ? (
-              <div className="flex-1 space-y-2">
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="text"
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    className="flex-1 text-sm h-9"
-                    placeholder={t("categoryName")}
-                    autoFocus
-                  />
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Icon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      type="number"
-                      value={editBudgeted}
-                      onChange={(e) => setEditBudgeted(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      className="pl-9 text-sm h-9"
-                      placeholder="0.00"
-                      min="0"
-                      step="0.01"
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={handleSave}
-                    className="btn-compact h-8 w-8 p-0 text-success hover:text-success/80"
-                  >
-                    <Check className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={handleCancel}
-                    className="btn-compact h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
+            {isEditing && !useNativeEditSheet ? (
+              desktopInlineEditor
             ) : (
               <>
                 <span className="truncate text-sm font-medium text-foreground sm:text-base">
@@ -296,21 +346,21 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                     <AlertDialogContent className="sm:max-w-md">
                       <AlertDialogHeader>
                         <AlertDialogTitle className="text-lg sm:text-xl">
-                          {t('deleteCategory')}
+                          {t("deleteCategory")}
                         </AlertDialogTitle>
                         <AlertDialogDescription className="text-sm sm:text-base">
-                          {t('areYouSureDeleteCategory')}
+                          {t("areYouSureDeleteCategory")}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel className="text-sm sm:text-base">
-                          {t('cancel')}
+                          {t("cancel")}
                         </AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleRemoveCategory}
                           className="text-sm sm:text-base"
                         >
-                          {t('delete')}
+                          {t("delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -320,10 +370,10 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
             )}
           </div>
 
-          {!isEditing && (
+          {!(isEditing && !useNativeEditSheet) && (
             <span
               className={cn(
-                "shrink-0 text-xs sm:text-sm font-medium tabular-nums text-muted-foreground",
+                "shrink-0 text-xs font-medium tabular-nums text-muted-foreground sm:text-sm",
                 isPrivateMode && "sensitive-amount"
               )}
             >
@@ -344,28 +394,61 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           </div>
           <span
             className={cn(
-              "shrink-0 text-[11px] sm:text-xs font-medium tabular-nums",
+              "shrink-0 text-[11px] font-medium tabular-nums sm:text-xs",
               savingsGoalDone
                 ? "text-success"
                 : category.spent > category.budgeted
-                ? "text-destructive"
-                : safePercentage > 80
-                ? "text-amber-500"
-                : "text-muted-foreground"
+                  ? "text-destructive"
+                  : safePercentage > 80
+                    ? "text-amber-500"
+                    : "text-muted-foreground"
             )}
           >
             {savingsGoalDone
               ? t("savingsGoalDone")
               : category.spent >= category.budgeted
-              ? isPrivateMode
-                ? `${formatPercent(category.spent, category.budgeted)} ${t("over")}`
-                : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t("over")}`
-              : isPrivateMode
-                ? formatPercent(category.spent, category.budgeted)
-                : `${safePercentage.toFixed(0)}%`}
+                ? isPrivateMode
+                  ? `${formatPercent(category.spent, category.budgeted)} ${t("over")}`
+                  : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t("over")}`
+                : isPrivateMode
+                  ? formatPercent(category.spent, category.budgeted)
+                  : `${safePercentage.toFixed(0)}%`}
           </span>
         </div>
       </div>
+
+      {useNativeEditSheet && (
+        <AppBottomSheet
+          open={isEditing}
+          onOpenChange={(open) => {
+            if (!open) handleCancel();
+            else setIsEditing(true);
+          }}
+          contentClassName="sm:max-w-md"
+        >
+          <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
+            <AppBottomSheetTitle>{t("editCategory")}</AppBottomSheetTitle>
+            <AppBottomSheetDescription className="sr-only">
+              {t("editCategory")}
+            </AppBottomSheetDescription>
+          </AppBottomSheetHeader>
+          <div className="px-1 py-4">{editFields}</div>
+          <AppBottomSheetFooter className="gap-2 border-t border-border/60 pt-3 sm:flex-row">
+            <Button onClick={handleSave} className="w-full sm:w-auto">
+              <Save className="mr-1 h-4 w-4" />
+              {t("save")}
+            </Button>
+            <Button
+              onClick={handleCancel}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              <X className="mr-1 h-4 w-4" />
+              {t("cancel")}
+            </Button>
+          </AppBottomSheetFooter>
+        </AppBottomSheet>
+      )}
     </div>
   );
 };
