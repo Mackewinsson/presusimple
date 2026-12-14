@@ -25,6 +25,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
+import { isSavingsGoalAchieved } from "@/lib/budget/category-progress-label";
 
 interface BudgetCategoryItemProps {
   category: any;
@@ -137,6 +138,12 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
 
   const isSavings =
     savingsFeatureEnabled && category.type === "savings";
+  const savingsGoalDone = isSavingsGoalAchieved({
+    type: category.type,
+    spent: category.spent,
+    budgeted: category.budgeted,
+    savingsFeatureEnabled,
+  });
 
   const getProgressColor = () => {
     if (isSavings) return "savings-rainbow";
@@ -338,17 +345,21 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           <span
             className={cn(
               "shrink-0 text-[11px] sm:text-xs font-medium tabular-nums",
-              category.spent > category.budgeted
+              savingsGoalDone
+                ? "text-success"
+                : category.spent > category.budgeted
                 ? "text-destructive"
                 : safePercentage > 80
                 ? "text-amber-500"
                 : "text-muted-foreground"
             )}
           >
-            {category.spent >= category.budgeted
+            {savingsGoalDone
+              ? t("savingsGoalDone")
+              : category.spent >= category.budgeted
               ? isPrivateMode
-                ? `${formatPercent(category.spent, category.budgeted)} ${t('over')}`
-                : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t('over')}`
+                ? `${formatPercent(category.spent, category.budgeted)} ${t("over")}`
+                : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t("over")}`
               : isPrivateMode
                 ? formatPercent(category.spent, category.budgeted)
                 : `${safePercentage.toFixed(0)}%`}

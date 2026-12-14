@@ -108,6 +108,53 @@ describe('BudgetCategoryItem', () => {
     expect(screen.getByText('25% over')).toBeInTheDocument();
   });
 
+  it('shows green done for a filled savings category, not 0% over', () => {
+    const filledSavings = {
+      ...mockCategory,
+      name: 'Savings',
+      type: 'savings',
+      budgeted: 200,
+      spent: 200,
+    };
+
+    render(
+      <BudgetCategoryItem
+        category={filledSavings}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+      />
+    );
+
+    const done = screen.getByText('done');
+    expect(done).toBeInTheDocument();
+    expect(done).toHaveClass('text-success');
+    expect(screen.queryByText('0% over')).not.toBeInTheDocument();
+  });
+
+  it('keeps N% over for non-savings categories at exact budget', () => {
+    const filledStandard = {
+      ...mockCategory,
+      type: 'standard',
+      budgeted: 200,
+      spent: 200,
+    };
+
+    render(
+      <BudgetCategoryItem
+        category={filledStandard}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+      />
+    );
+
+    expect(screen.getByText('0% over')).toBeInTheDocument();
+    expect(screen.queryByText('done')).not.toBeInTheDocument();
+  });
+
   it('handles zero budget scenario', () => {
     const zeroBudgetCategory = {
       ...mockCategory,

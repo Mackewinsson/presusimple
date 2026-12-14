@@ -1,0 +1,34 @@
+# AI Advisor & related locked product rules
+
+Product decisions locked for the AI Spending Advisor control plane and related budget UI.
+
+## Feature-flag evaluation (remote `ai-advisor`)
+
+1. **Per-user force-on** can enable a feature even when it is globally off.
+2. **paid** audience = `isPaid === true` only (excludes trial). **pro** audience = effective Pro (paid + trial + permanent grants).
+3. **Personal override** beats audience mode; clearing the override falls back to audience (+ allowlist/rollout).
+4. **User override** wins over the feature allowlist (`targetUsers`).
+
+Additional decisions locked later (see PR #18):
+
+- Plan/trial free ↔ paid/pro: grant/revoke **immediately**
+- Mid-session flags: refetch on **focus + navigation**
+- Advisor API `403`: **force** remote-flag refresh
+- Dual gate: keep Pro `aiAdvisor` **and** remote `ai-advisor`
+- Collaborators: gate by **signed-in user**
+- Orphans on allowlists/overrides: **leave** (no auto-cleanup)
+- No separate **admin** audience mode
+- Platform mismatch (web-only on mobile / reverse): **always off**
+- Unfinished “and also…” item: **dropped**
+
+## Savings category display (budget UI)
+
+**Applies only to the savings category** — not other budget categories.
+
+When a savings goal is fully achieved (the savings category is filled: `spent >= budgeted` and `budgeted > 0`), the progress label must show **“done”** in **green** (`text-success`).
+
+It must **not** show `"0% over"` (or any `"N% over"`) for a filled savings category.
+
+Standard and other non-savings categories keep the existing over-budget `"N% over"` behavior unchanged.
+
+Implementation: `lib/budget/category-progress-label.ts`, `components/budget/BudgetCategoryItem.tsx`, i18n key `savingsGoalDone`.

@@ -635,6 +635,8 @@ const translations = {
     savingsFeatureSettingDescription:
       "When on, prompts you to create a Savings category and enables the special type, rainbow progress, and lock-gated edits.",
     savingsWholeUnitsHint: "Amount snaps to whole currency units (no cents).",
+    /** Savings category only: filled goal shows "done" (green), never "0% over". */
+    savingsGoalDone: "done",
     lifetimeSavings: "Lifetime savings",
     lifetimeSavingsHint:
       "Total set aside across every closed budget cycle. Hidden by default so it stays out of sight.",
@@ -1276,6 +1278,8 @@ const translations = {
     savingsFeatureSettingDescription:
       "Si está activa, te sugiere crear Ahorros y habilita el tipo especial, la barra arcoíris y la edición con candado.",
     savingsWholeUnitsHint: "El monto se redondea a unidades enteras (sin centavos).",
+    /** Solo categoría ahorros: meta llena muestra "listo" en verde, nunca "0% sobre". */
+    savingsGoalDone: "listo",
     lifetimeSavings: "Ahorros de por vida",
     lifetimeSavingsHint:
       "Total reservado en cada ciclo cerrado. Oculto por defecto para no tentarte a gastarlo.",
