@@ -67,6 +67,27 @@ export async function getLatestAdviceForWeek(params: {
   }).sort({ createdAt: -1 });
 }
 
+export async function listAdviceForUser(params: {
+  userId: string;
+  limit?: number;
+}): Promise<IBudgetAdvice[]> {
+  const limit = Math.min(Math.max(params.limit ?? 30, 1), 50);
+  return BudgetAdvice.find({ user: params.userId })
+    .sort({ createdAt: -1 })
+    .limit(limit);
+}
+
+export async function getAdviceByIdForUser(params: {
+  userId: string;
+  adviceId: string;
+}): Promise<IBudgetAdvice | null> {
+  const advice = await BudgetAdvice.findById(params.adviceId);
+  if (!advice || advice.user.toString() !== params.userId) {
+    return null;
+  }
+  return advice;
+}
+
 export async function generateAndStoreAdvice(params: {
   userId: string;
   locale: "en" | "es";

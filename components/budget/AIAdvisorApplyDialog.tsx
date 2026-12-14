@@ -31,9 +31,10 @@ export function AIAdvisorApplyDialog({
 }: AIAdvisorApplyDialogProps) {
   const { t } = useTranslation();
   const { formatAmount } = useFormatMoney();
+  const snapshot = data.snapshot;
 
   const categoryById = new Map(
-    data.snapshot.categories.map((c) => [c.id, c])
+    (snapshot?.categories ?? []).map((c) => [c.id, c])
   );
 
   const rows = data.advice.reallocations
@@ -59,7 +60,9 @@ export function AIAdvisorApplyDialog({
     (sum, r) => sum + r.newBudgeted,
     0
   );
-  const nextAvailable = data.snapshot.envelopeTotal - nextBudgeted;
+  const nextAvailable = snapshot
+    ? snapshot.envelopeTotal - nextBudgeted
+    : null;
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -72,7 +75,7 @@ export function AIAdvisorApplyDialog({
         </AlertDialogHeader>
 
         <div className="space-y-3 py-2">
-          {rows.length === 0 ? (
+          {!snapshot || rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {t("aiAdvisorNoReallocations")}
             </p>
@@ -97,15 +100,17 @@ export function AIAdvisorApplyDialog({
                   </span>
                 </div>
               ))}
-              <div className="grid grid-cols-[1fr_auto_auto] gap-2 pt-2 text-sm">
-                <span className="text-foreground">{t("aiAdvisorAvailable")}</span>
-                <span className="text-right text-muted-foreground">
-                  {formatAmount(data.snapshot.totalAvailable)}
-                </span>
-                <span className="text-right font-medium text-foreground">
-                  {formatAmount(nextAvailable)}
-                </span>
-              </div>
+              {nextAvailable !== null && (
+                <div className="grid grid-cols-[1fr_auto_auto] gap-2 pt-2 text-sm">
+                  <span className="text-foreground">{t("aiAdvisorAvailable")}</span>
+                  <span className="text-right text-muted-foreground">
+                    {formatAmount(snapshot.totalAvailable)}
+                  </span>
+                  <span className="text-right font-medium text-foreground">
+                    {formatAmount(nextAvailable)}
+                  </span>
+                </div>
+              )}
             </div>
           )}
           <p className="text-xs text-muted-foreground">{t("aiAdvisorDisclaimer")}</p>
@@ -114,7 +119,7 @@ export function AIAdvisorApplyDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isApplying}>{t("cancel")}</AlertDialogCancel>
           <AlertDialogAction
-            disabled={isApplying || rows.length === 0}
+            disabled={isApplying || rows.length === 0 || !snapshot}
             onClick={(e) => {
               e.preventDefault();
               onConfirm();

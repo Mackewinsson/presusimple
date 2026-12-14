@@ -384,18 +384,27 @@ export interface AdvisorSnapshotCategory {
   remaining: number;
 }
 
+export interface AdvisorSnapshot {
+  envelopeTotal: number;
+  totalAvailable: number;
+  totalBudgeted: number;
+  daysLeftInMonth: number;
+  categories: AdvisorSnapshotCategory[];
+}
+
 export interface AdvisorResponse {
   advice: BudgetAdvice;
   stale: boolean;
   generationsRemaining: number;
   isOwner: boolean;
-  snapshot: {
-    envelopeTotal: number;
-    totalAvailable: number;
-    totalBudgeted: number;
-    daysLeftInMonth: number;
-    categories: AdvisorSnapshotCategory[];
-  };
+  snapshot: AdvisorSnapshot | null;
+}
+
+export interface AdvisorHistoryResponse {
+  items: BudgetAdvice[];
+  generationsRemaining: number;
+  isOwner: boolean;
+  hasBudget: boolean;
 }
 
 export interface AdvisorApplyResponse {
@@ -427,6 +436,28 @@ export const advisorApi = {
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.error || "Failed to load AI advice");
+    }
+    return response.json();
+  },
+
+  listAdvice: async (limit = 30): Promise<AdvisorHistoryResponse> => {
+    const url = new URL("/api/ai/advisor/history", window.location.origin);
+    url.searchParams.set("limit", String(limit));
+    const response = await fetch(url.toString(), { method: "GET" });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to load advice history");
+    }
+    return response.json();
+  },
+
+  getAdviceById: async (adviceId: string): Promise<AdvisorResponse> => {
+    const response = await fetch(`/api/ai/advisor/history/${adviceId}`, {
+      method: "GET",
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to load advice");
     }
     return response.json();
   },

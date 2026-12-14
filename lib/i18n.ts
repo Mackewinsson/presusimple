@@ -598,6 +598,11 @@ const translations = {
     aiAdvisorApplied: "Plan applied",
     aiAdvisorBackToBudget: "Back to budget",
     aiAdvisorCardCta: "Open AI Advisor",
+    aiAdvisorTab: "Advisor",
+    aiAdvisorListSubtitle: "Your weekly tips and restructure plans",
+    aiAdvisorListEmpty: "No advice yet. Generate your first weekly tip.",
+    aiAdvisorGetFirst: "Get this week's tip",
+    aiAdvisorBackToList: "Back to advisor",
   },
   es: {
     createBudget: "Crear Presupuesto",
@@ -1195,6 +1200,11 @@ const translations = {
     aiAdvisorApplied: "Plan aplicado",
     aiAdvisorBackToBudget: "Volver al presupuesto",
     aiAdvisorCardCta: "Abrir Asesor IA",
+    aiAdvisorTab: "Asesor",
+    aiAdvisorListSubtitle: "Tus consejos semanales y planes de ajuste",
+    aiAdvisorListEmpty: "Aún no hay consejos. Genera tu primer tip semanal.",
+    aiAdvisorGetFirst: "Obtener tip de esta semana",
+    aiAdvisorBackToList: "Volver al asesor",
   },
 };
 

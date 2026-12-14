@@ -7,7 +7,10 @@ import { Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation, useLocale } from "@/lib/i18n";
 import { useAIAdvisor } from "@/lib/hooks/useAIAdvisorQueries";
-import { getBudgetAiAdvisorPath } from "@/lib/budget-routes";
+import {
+  getBudgetAiAdvisorDetailPath,
+  getBudgetAiAdvisorPath,
+} from "@/lib/budget-routes";
 import {
   AI_ADVISOR_REMOTE_FLAG_KEY,
   AI_ADVISOR_TEASER_DISMISSED_PREFIX,
@@ -62,7 +65,9 @@ export function AIAdvisorTeaser({ hasBudget }: AIAdvisorTeaserProps) {
     return null;
   }
 
-  const advisorPath = getBudgetAiAdvisorPath(pathname);
+  const detailPath = data.advice?._id
+    ? getBudgetAiAdvisorDetailPath(pathname, data.advice._id)
+    : getBudgetAiAdvisorPath(pathname);
 
   const handleDismiss = () => {
     if (typeof sessionStorage !== "undefined") {
@@ -99,9 +104,16 @@ export function AIAdvisorTeaser({ hasBudget }: AIAdvisorTeaserProps) {
               <X className="h-4 w-4" />
             </Button>
           </div>
-          <Button asChild size="sm" className="font-semibold">
-            <Link href={advisorPath}>{t("aiAdvisorViewPlan")}</Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" className="font-semibold">
+              <Link href={detailPath}>{t("aiAdvisorViewPlan")}</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href={getBudgetAiAdvisorPath(pathname)}>
+                {t("aiAdvisorCardCta")}
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
     </div>

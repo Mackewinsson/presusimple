@@ -6,10 +6,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useViewport } from "@/hooks/useViewport";
 import { useTranslation } from "@/lib/i18n";
-import { Wallet, Plus, History, Settings, Shield } from "lucide-react";
+import { Wallet, Plus, History, Settings, Shield, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getBudgetBasePath, getHistoryBasePath, isBudgetAddPath } from "@/lib/budget-routes";
+import {
+  getBudgetBasePath,
+  getBudgetAiAdvisorPath,
+  getHistoryBasePath,
+  isBudgetAddPath,
+  isBudgetAiAdvisorPath,
+} from "@/lib/budget-routes";
 import { useIsAdmin } from "@/lib/hooks";
+import { useFeatureFlags as useRemoteFeatureFlags } from "@/hooks/useFeatureFlags";
+import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 
 interface TabItem {
   href: string;
@@ -19,9 +27,14 @@ interface TabItem {
   isActive?: (pathname: string) => boolean;
 }
 
-function buildTabItems(pathname: string, includeAdmin: boolean): TabItem[] {
+function buildTabItems(
+  pathname: string,
+  includeAdmin: boolean,
+  includeAdvisor: boolean
+): TabItem[] {
   const budgetBase = getBudgetBasePath(pathname);
   const historyBase = getHistoryBasePath(pathname);
+  const advisorBase = getBudgetAiAdvisorPath(pathname);
   const items: TabItem[] = [
     {
       href: `${budgetBase}/add`,
@@ -37,8 +50,24 @@ function buildTabItems(pathname: string, includeAdmin: boolean): TabItem[] {
       translationKey: "budget",
       isActive: (p) =>
         p === budgetBase ||
-        (p.startsWith(budgetBase + "/") && p !== budgetBase + "/settings" && p !== budgetBase + "/add"),
+        (p.startsWith(budgetBase + "/") &&
+          p !== budgetBase + "/settings" &&
+          p !== budgetBase + "/add" &&
+          !isBudgetAiAdvisorPath(p)),
     },
+  ];
+
+  if (includeAdvisor) {
+    items.push({
+      href: advisorBase,
+      icon: Sparkles,
+      label: "Advisor",
+      translationKey: "aiAdvisorTab",
+      isActive: isBudgetAiAdvisorPath,
+    });
+  }
+
+  items.push(
     {
       href: historyBase,
       icon: History,
@@ -52,8 +81,8 @@ function buildTabItems(pathname: string, includeAdmin: boolean): TabItem[] {
       label: "Settings",
       translationKey: "settings",
       isActive: (p) => p === budgetBase + "/settings",
-    },
-  ];
+    }
+  );
 
   if (includeAdmin) {
     items.push({
@@ -73,6 +102,8 @@ export default function MobileBottomTab() {
   const pathname = usePathname();
   const { t } = useTranslation();
   const isAdmin = useIsAdmin();
+  const remoteFlags = useRemoteFeatureFlags();
+  const includeAdvisor = remoteFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -99,7 +130,7 @@ export default function MobileBottomTab() {
       }}
     >
       <div className="flex items-center justify-around px-2 pt-0 pb-2">
-        {buildTabItems(pathname, isAdmin).map((item) => {
+        {buildTabItems(pathname, isAdmin, includeAdvisor).map((item) => {
           const Icon = item.icon;
           const isActive = item.isActive ? item.isActive(pathname) : pathname === item.href;
 

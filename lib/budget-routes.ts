@@ -26,17 +26,46 @@ export function isBudgetAddPath(pathname: string): boolean {
 }
 
 /**
- * Returns the AI advisor path for the current locale from pathname.
+ * Returns the AI advisor list path for the current locale from pathname.
  */
 export function getBudgetAiAdvisorPath(pathname: string): string {
   return pathname.startsWith("/es") ? ES_BUDGET_AI_ADVISOR : BUDGET_AI_ADVISOR;
 }
 
 /**
- * True when pathname is the AI advisor page.
+ * Returns the AI advisor detail path for an advice id.
+ */
+export function getBudgetAiAdvisorDetailPath(
+  pathname: string,
+  adviceId: string
+): string {
+  return `${getBudgetAiAdvisorPath(pathname)}/${adviceId}`;
+}
+
+/**
+ * True when pathname is the AI advisor list page.
+ */
+export function isBudgetAiAdvisorListPath(pathname: string): boolean {
+  return pathname === BUDGET_AI_ADVISOR || pathname === ES_BUDGET_AI_ADVISOR;
+}
+
+/**
+ * True when pathname is an AI advisor detail page.
+ */
+export function isBudgetAiAdvisorDetailPath(pathname: string): boolean {
+  return (
+    /^\/budget\/ai-advisor\/[^/]+$/.test(pathname) ||
+    /^\/es\/budget\/ai-advisor\/[^/]+$/.test(pathname)
+  );
+}
+
+/**
+ * True when pathname is any AI advisor route (list or detail).
  */
 export function isBudgetAiAdvisorPath(pathname: string): boolean {
-  return pathname === BUDGET_AI_ADVISOR || pathname === ES_BUDGET_AI_ADVISOR;
+  return (
+    isBudgetAiAdvisorListPath(pathname) || isBudgetAiAdvisorDetailPath(pathname)
+  );
 }
 
 const HISTORY_BASE = "/history";
