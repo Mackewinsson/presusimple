@@ -36,6 +36,7 @@ import { ZbbTutorialTrigger } from "@/components/onboarding/ZbbTutorialTrigger";
 import { BudgetCollaboratorsModal } from "@/components/budget/BudgetCollaboratorsModal";
 import { ReferralCard } from "@/components/referral/ReferralCard";
 import { PartnerActivityCard } from "@/components/budget/PartnerActivityCard";
+import { AIAdvisorTeaser } from "@/components/budget/AIAdvisorTeaser";
 import { getHistoryBasePath } from "@/lib/budget-routes";
 
 import { useState, useEffect } from "react";
@@ -253,6 +254,7 @@ function BudgetAppContent() {
                 collaborators={budget.collaborators}
               />
             )}
+            <AIAdvisorTeaser hasBudget={!!budget} />
             <ReferralCard />
 
             {accessControl.canCreateBudget && (

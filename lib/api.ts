@@ -354,3 +354,110 @@ export const monthlyBudgetApi = {
     if (!response.ok) throw new Error("Failed to delete monthly budget");
   },
 };
+
+export interface AdvisorReallocation {
+  categoryId: string;
+  newBudgeted: number;
+}
+
+export interface BudgetAdvice {
+  _id: string;
+  budgetId: string;
+  weekKey: string;
+  locale: "en" | "es";
+  teaser: string;
+  summary: string;
+  actions: string[];
+  reallocations: AdvisorReallocation[];
+  snapshotHash: string;
+  source: "auto" | "manual";
+  appliedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdvisorSnapshotCategory {
+  id: string;
+  name: string;
+  budgeted: number;
+  spent: number;
+  remaining: number;
+}
+
+export interface AdvisorResponse {
+  advice: BudgetAdvice;
+  stale: boolean;
+  generationsRemaining: number;
+  isOwner: boolean;
+  snapshot: {
+    envelopeTotal: number;
+    totalAvailable: number;
+    totalBudgeted: number;
+    daysLeftInMonth: number;
+    categories: AdvisorSnapshotCategory[];
+  };
+}
+
+export interface AdvisorApplyResponse {
+  message: string;
+  advice: BudgetAdvice;
+  result: {
+    totalBudgeted: number;
+    totalAvailable: number;
+    updates: Array<{
+      categoryId: string;
+      name: string;
+      previousBudgeted: number;
+      newBudgeted: number;
+      spent: number;
+    }>;
+  };
+}
+
+export const advisorApi = {
+  getAdvice: async (params: {
+    locale?: "en" | "es";
+    fresh?: boolean;
+  } = {}): Promise<AdvisorResponse> => {
+    const url = new URL("/api/ai/advisor", window.location.origin);
+    if (params.locale) url.searchParams.set("locale", params.locale);
+    if (params.fresh) url.searchParams.set("fresh", "1");
+
+    const response = await fetch(url.toString(), { method: "GET" });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to load AI advice");
+    }
+    return response.json();
+  },
+
+  generateAdvice: async (locale: "en" | "es" = "en"): Promise<AdvisorResponse> => {
+    const response = await fetch("/api/ai/advisor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || "Failed to generate AI advice");
+    }
+    return response.json();
+  },
+
+  applyAdvice: async (adviceId: string): Promise<AdvisorApplyResponse> => {
+    const response = await fetch("/api/ai/advisor/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adviceId }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const err = new Error(errorData.error || "Failed to apply reallocations") as Error & {
+        code?: string;
+      };
+      if (errorData.code) err.code = errorData.code;
+      throw err;
+    }
+    return response.json();
+  },
+};
