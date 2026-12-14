@@ -16,6 +16,7 @@ import {
 } from "@/lib/budget-routes";
 import { useIsAdmin } from "@/lib/hooks";
 import { useFeatureFlags as useRemoteFeatureFlags } from "@/hooks/useFeatureFlags";
+import { useFeatureFlags as usePlanFeatureFlags } from "@/lib/hooks/useFeatureFlags";
 import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 
 interface TabItem {
@@ -99,7 +100,11 @@ export default function MobileBottomTab() {
   const { t } = useTranslation();
   const isAdmin = useIsAdmin();
   const remoteFlags = useRemoteFeatureFlags();
-  const includeAdvisor = remoteFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
+  const { hasFeatureAccess } = usePlanFeatureFlags();
+  // Dual gate: Pro aiAdvisor + remote ai-advisor
+  const includeAdvisor =
+    remoteFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY) &&
+    hasFeatureAccess("aiAdvisor");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

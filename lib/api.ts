@@ -452,6 +452,28 @@ export interface AdvisorApplyResponse {
   };
 }
 
+async function throwAdvisorApiError(
+  response: Response,
+  fallbackMessage: string
+): Promise<never> {
+  const errorData = await response.json().catch(() => ({}));
+  // Force remote flag refresh when server denies access (UI/API lag)
+  if (response.status === 403) {
+    const { requestRemoteFeatureFlagsRefresh } = await import(
+      "@/lib/features/refresh-remote-flags"
+    );
+    requestRemoteFeatureFlagsRefresh();
+  }
+  const err = new Error(
+    (errorData as { error?: string }).error || fallbackMessage
+  ) as Error & { code?: string; status?: number };
+  if ((errorData as { code?: string }).code) {
+    err.code = (errorData as { code?: string }).code;
+  }
+  err.status = response.status;
+  throw err;
+}
+
 export const advisorApi = {
   getAdvice: async (params: {
     locale?: "en" | "es";
@@ -463,8 +485,7 @@ export const advisorApi = {
 
     const response = await fetch(url.toString(), { method: "GET" });
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Failed to load AI advice");
+      await throwAdvisorApiError(response, "Failed to load AI advice");
     }
     return response.json();
   },
@@ -474,8 +495,7 @@ export const advisorApi = {
     url.searchParams.set("limit", String(limit));
     const response = await fetch(url.toString(), { method: "GET" });
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Failed to load advice history");
+      await throwAdvisorApiError(response, "Failed to load advice history");
     }
     return response.json();
   },
@@ -485,8 +505,7 @@ export const advisorApi = {
       method: "GET",
     });
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Failed to load advice");
+      await throwAdvisorApiError(response, "Failed to load advice");
     }
     return response.json();
   },
@@ -498,8 +517,7 @@ export const advisorApi = {
       body: JSON.stringify({ locale }),
     });
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error || "Failed to generate AI advice");
+      await throwAdvisorApiError(response, "Failed to generate AI advice");
     }
     return response.json();
   },
@@ -511,12 +529,7 @@ export const advisorApi = {
       body: JSON.stringify({ adviceId }),
     });
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const err = new Error(errorData.error || "Failed to apply reallocations") as Error & {
-        code?: string;
-      };
-      if (errorData.code) err.code = errorData.code;
-      throw err;
+      await throwAdvisorApiError(response, "Failed to apply reallocations");
     }
     return response.json();
   },

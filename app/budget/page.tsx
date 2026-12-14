@@ -85,6 +85,11 @@ function BudgetAppContent() {
         toast.success(t("checkoutSuccess") || "Subscription updated. Welcome to Pro!");
         await queryClient.invalidateQueries({ queryKey: ["userSubscription", session.user.email] });
         await queryClient.invalidateQueries({ queryKey: ["userData", session.user.email] });
+        // Immediate grant after paid/trial change: force remote flag re-eval
+        const { requestRemoteFeatureFlagsRefresh } = await import(
+          "@/lib/features/refresh-remote-flags"
+        );
+        requestRemoteFeatureFlagsRefresh();
         router.replace(pathname || "/budget");
       } catch (err) {
         if (!cancelled) toast.error(t("checkoutVerifyError") || "Could not verify checkout.");
