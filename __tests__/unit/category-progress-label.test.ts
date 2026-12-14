@@ -1,4 +1,16 @@
-import { isSavingsGoalAchieved } from "@/lib/budget/category-progress-label";
+import {
+  isCategoryFullySpent,
+  isSavingsGoalAchieved,
+} from "@/lib/budget/category-progress-label";
+
+describe("isCategoryFullySpent", () => {
+  it("is true when spent meets or exceeds a positive budget", () => {
+    expect(isCategoryFullySpent({ spent: 100, budgeted: 100 })).toBe(true);
+    expect(isCategoryFullySpent({ spent: 120, budgeted: 100 })).toBe(true);
+    expect(isCategoryFullySpent({ spent: 99, budgeted: 100 })).toBe(false);
+    expect(isCategoryFullySpent({ spent: 0, budgeted: 0 })).toBe(false);
+  });
+});
 
 describe("isSavingsGoalAchieved", () => {
   it("is true only for filled savings categories", () => {

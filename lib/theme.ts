@@ -558,10 +558,10 @@ export function getChartColor(index: number) {
  * UI category bars use `getCategoryProgressBarClass` in
  * `lib/budget/category-progress-color.ts` (savings = rainbow; others = GYOR).
  *
- * Ladder: 0–40 green, 40–60 yellow/warning blend, 60–80 orange, 80+ red.
+ * Ladder: 0–20 green, 20–80 warning band (yellow/orange in UI), 80+ red.
  */
 export function getBudgetProgressColor(percentage: number): typeof theme.budgetProgress[keyof typeof theme.budgetProgress] {
-  if (percentage < 40) return theme.budgetProgress.success;
+  if (percentage < 20) return theme.budgetProgress.success;
   if (percentage < 80) return theme.budgetProgress.warning;
   return theme.budgetProgress.danger;
 }

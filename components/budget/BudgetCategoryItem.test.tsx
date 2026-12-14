@@ -104,8 +104,11 @@ describe('BudgetCategoryItem', () => {
       />
     );
 
-    // Should show over budget percentage
-    expect(screen.getByText('25% over')).toBeInTheDocument();
+    // Fully spent / over: same "done" label; bar stays red (danger tone)
+    const done = screen.getByText('done');
+    expect(done).toBeInTheDocument();
+    expect(done).toHaveClass('text-destructive');
+    expect(document.querySelector('.budget-progress-bar.danger')).toBeTruthy();
   });
 
   it('shows green done for a filled savings category, not 0% over', () => {
@@ -133,7 +136,7 @@ describe('BudgetCategoryItem', () => {
     expect(screen.queryByText('0% over')).not.toBeInTheDocument();
   });
 
-  it('keeps N% over for non-savings categories at exact budget', () => {
+  it('shows done in red for non-savings categories at exact budget', () => {
     const filledStandard = {
       ...mockCategory,
       type: 'standard',
@@ -151,8 +154,11 @@ describe('BudgetCategoryItem', () => {
       />
     );
 
-    expect(screen.getByText('0% over')).toBeInTheDocument();
-    expect(screen.queryByText('done')).not.toBeInTheDocument();
+    const done = screen.getByText('done');
+    expect(done).toBeInTheDocument();
+    expect(done).toHaveClass('text-destructive');
+    expect(document.querySelector('.budget-progress-bar.danger')).toBeTruthy();
+    expect(screen.queryByText('0% over')).not.toBeInTheDocument();
   });
 
   it('handles zero budget scenario', () => {

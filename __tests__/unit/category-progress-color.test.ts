@@ -10,35 +10,42 @@ describe("getCategoryProgressBarClass", () => {
       getCategoryProgressBarClass({ percentage: 0, isSavings: true })
     ).toBe("savings-rainbow");
     expect(
-      getCategoryProgressBarClass({ percentage: 50, isSavings: true })
-    ).toBe("savings-rainbow");
-    expect(
       getCategoryProgressBarClass({ percentage: 100, isSavings: true })
     ).toBe("savings-rainbow");
   });
 
-  it("uses the green → yellow → orange → red ladder for non-savings", () => {
+  it("uses green 0–20, yellow 20–40, orange 40–80, red 80–100", () => {
+    // green [0, 20)
     expect(
-      getCategoryProgressBarClass({ percentage: 10, isSavings: false })
+      getCategoryProgressBarClass({ percentage: 0, isSavings: false })
     ).toBe("success");
     expect(
-      getCategoryProgressBarClass({
-        percentage: CATEGORY_PROGRESS_THRESHOLDS.greenLowMax,
-        isSavings: false,
-      })
-    ).toBe("success-mid");
+      getCategoryProgressBarClass({ percentage: 19.9, isSavings: false })
+    ).toBe("success");
+
+    // yellow [20, 40)
     expect(
       getCategoryProgressBarClass({
-        percentage: CATEGORY_PROGRESS_THRESHOLDS.greenHighMax,
+        percentage: CATEGORY_PROGRESS_THRESHOLDS.greenMax,
         isSavings: false,
       })
     ).toBe("caution");
+    expect(
+      getCategoryProgressBarClass({ percentage: 39.9, isSavings: false })
+    ).toBe("caution");
+
+    // orange [40, 80)
     expect(
       getCategoryProgressBarClass({
         percentage: CATEGORY_PROGRESS_THRESHOLDS.yellowMax,
         isSavings: false,
       })
     ).toBe("warning");
+    expect(
+      getCategoryProgressBarClass({ percentage: 79.9, isSavings: false })
+    ).toBe("warning");
+
+    // red [80, ∞)
     expect(
       getCategoryProgressBarClass({
         percentage: CATEGORY_PROGRESS_THRESHOLDS.orangeMax,
@@ -52,19 +59,19 @@ describe("getCategoryProgressBarClass", () => {
 });
 
 describe("getCategoryProgressLabelTone", () => {
-  it("keeps savings-done and over-budget tones", () => {
+  it("marks savings done as success and exhausted expense as danger", () => {
     expect(
       getCategoryProgressLabelTone({
         percentage: 100,
+        isFullySpent: false,
         isSavingsDone: true,
-        isOverBudget: false,
       })
     ).toBe("success");
     expect(
       getCategoryProgressLabelTone({
-        percentage: 110,
+        percentage: 100,
+        isFullySpent: true,
         isSavingsDone: false,
-        isOverBudget: true,
       })
     ).toBe("danger");
   });

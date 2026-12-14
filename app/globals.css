@@ -469,10 +469,6 @@
   @apply bg-emerald-500;
 }
 
-.budget-progress-bar.success-mid {
-  @apply bg-green-500;
-}
-
 .budget-progress-bar.caution {
   @apply bg-yellow-400;
 }

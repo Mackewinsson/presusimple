@@ -33,7 +33,10 @@ import {
   AppBottomSheetTitle,
 } from "@/components/ui/app-bottom-sheet";
 import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
-import { isSavingsGoalAchieved } from "@/lib/budget/category-progress-label";
+import {
+  isCategoryFullySpent,
+  isSavingsGoalAchieved,
+} from "@/lib/budget/category-progress-label";
 import {
   getCategoryProgressBarClass,
   getCategoryProgressLabelTone,
@@ -154,6 +157,12 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     budgeted: category.budgeted,
     savingsFeatureEnabled,
   });
+  const categoryFullySpent = isCategoryFullySpent({
+    spent: category.spent,
+    budgeted: category.budgeted,
+  });
+  /** Same word as savings ("done") when the budget is exhausted. */
+  const showDoneLabel = savingsGoalDone || (!isSavings && categoryFullySpent);
 
   const progressBarClass = getCategoryProgressBarClass({
     percentage: safePercentage,
@@ -161,8 +170,8 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   });
   const progressLabelTone = getCategoryProgressLabelTone({
     percentage: safePercentage,
+    isFullySpent: categoryFullySpent && !isSavings,
     isSavingsDone: savingsGoalDone,
-    isOverBudget: category.spent > category.budgeted,
   });
   const progressLabelToneClass =
     progressLabelTone === "success"
@@ -415,15 +424,11 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
               progressLabelToneClass
             )}
           >
-            {savingsGoalDone
+            {showDoneLabel
               ? t("savingsGoalDone")
-              : category.spent >= category.budgeted
-                ? isPrivateMode
-                  ? `${formatPercent(category.spent, category.budgeted)} ${t("over")}`
-                  : `${((category.spent / Math.max(category.budgeted, 1) - 1) * 100).toFixed(0)}% ${t("over")}`
-                : isPrivateMode
-                  ? formatPercent(category.spent, category.budgeted)
-                  : `${safePercentage.toFixed(0)}%`}
+              : isPrivateMode
+                ? formatPercent(category.spent, category.budgeted)
+                : `${safePercentage.toFixed(0)}%`}
           </span>
         </div>
       </div>

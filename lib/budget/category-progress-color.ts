@@ -2,23 +2,20 @@
  * Consumption tiers for standard (expense) category progress bars.
  * Savings categories keep their separate rainbow style in the UI.
  *
- * Thresholds (spent / budgeted × 100):
- * - 0–20%   → green (level 1)
- * - 20–40%  → green (level 2)
- * - 40–60%  → yellow
- * - 60–80%  → orange
- * - 80%+    → red
+ * Exact cutoffs (spent / budgeted × 100):
+ * - [0, 20)  → green
+ * - [20, 40) → yellow
+ * - [40, 80) → orange
+ * - [80, ∞)  → red (including 100% exhausted; label "done")
  */
 export const CATEGORY_PROGRESS_THRESHOLDS = {
-  greenLowMax: 20,
-  greenHighMax: 40,
-  yellowMax: 60,
+  greenMax: 20,
+  yellowMax: 40,
   orangeMax: 80,
 } as const;
 
 export type CategoryProgressBarClass =
   | "success"
-  | "success-mid"
   | "caution"
   | "warning"
   | "danger"
@@ -38,11 +35,8 @@ export function getCategoryProgressBarClass(params: {
 
   const pct = Math.max(0, params.percentage);
 
-  if (pct < CATEGORY_PROGRESS_THRESHOLDS.greenLowMax) {
+  if (pct < CATEGORY_PROGRESS_THRESHOLDS.greenMax) {
     return "success";
-  }
-  if (pct < CATEGORY_PROGRESS_THRESHOLDS.greenHighMax) {
-    return "success-mid";
   }
   if (pct < CATEGORY_PROGRESS_THRESHOLDS.yellowMax) {
     return "caution";
@@ -54,19 +48,19 @@ export function getCategoryProgressBarClass(params: {
 }
 
 /**
- * Text emphasis next to the bar — mirrors the ladder without inventing new labels.
+ * Text emphasis next to the bar.
  */
 export function getCategoryProgressLabelTone(params: {
   percentage: number;
+  isFullySpent: boolean;
   isSavingsDone: boolean;
-  isOverBudget: boolean;
 }): "success" | "caution" | "warning" | "danger" | "muted" {
   if (params.isSavingsDone) return "success";
-  if (params.isOverBudget) return "danger";
+  if (params.isFullySpent) return "danger";
 
   const pct = Math.max(0, params.percentage);
   if (pct >= CATEGORY_PROGRESS_THRESHOLDS.orangeMax) return "danger";
   if (pct >= CATEGORY_PROGRESS_THRESHOLDS.yellowMax) return "warning";
-  if (pct >= CATEGORY_PROGRESS_THRESHOLDS.greenHighMax) return "caution";
+  if (pct >= CATEGORY_PROGRESS_THRESHOLDS.greenMax) return "caution";
   return "muted";
 }
