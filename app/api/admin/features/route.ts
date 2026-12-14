@@ -1,244 +1,109 @@
-/**
- * @swagger
- * /api/admin/features:
- *   get:
- *     summary: List all feature flags
- *     description: Get all feature flags with pagination and filtering options
- *     tags: [Admin - Feature Flags]
- *     security:
- *       - BearerAuth: []
- *       - NextAuth: []
- *     parameters:
- *       - in: query
- *         name: page
- *         schema:
- *           type: integer
- *           default: 1
- *         description: Page number for pagination
- *       - in: query
- *         name: limit
- *         schema:
- *           type: integer
- *           default: 10
- *         description: Number of items per page
- *       - in: query
- *         name: enabled
- *         schema:
- *           type: boolean
- *         description: Filter by enabled status
- *       - in: query
- *         name: platform
- *         schema:
- *           type: string
- *           enum: [web, mobile]
- *         description: Filter by platform
- *       - in: query
- *         name: userType
- *         schema:
- *           type: string
- *           enum: [free, pro, admin]
- *         description: Filter by user type
- *     responses:
- *       200:
- *         description: List of feature flags
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 features:
- *                   type: array
- *                   items:
- *                     $ref: '#/components/schemas/Feature'
- *                 pagination:
- *                   type: object
- *                   properties:
- *                     page:
- *                       type: integer
- *                     limit:
- *                       type: integer
- *                     total:
- *                       type: integer
- *                     pages:
- *                       type: integer
- *       401:
- *         description: Unauthorized - Admin access required
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *   post:
- *     summary: Create a new feature flag
- *     description: Create a new feature flag with specified configuration
- *     tags: [Admin - Feature Flags]
- *     security:
- *       - BearerAuth: []
- *       - NextAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/FeatureCreateRequest'
- *     responses:
- *       201:
- *         description: Feature flag created successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Feature'
- *       400:
- *         description: Bad request - Invalid input data
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       401:
- *         description: Unauthorized - Admin access required
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       409:
- *         description: Conflict - Feature flag with this key already exists
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
- */
+import { NextRequest, NextResponse } from "next/server";
+import { dbConnect } from "@/lib/mongoose";
+import Feature from "@/models/Feature";
+import { requireAdminApi } from "@/lib/auth/admin";
+import {
+  isFeatureAudienceMode,
+  resolveFeatureAudience,
+  userTypesFromAudience,
+} from "@/lib/features/audience";
+import { normalizeFeatureWritePayload } from "@/lib/features/admin-feature-payload";
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { dbConnect } from '@/lib/mongoose';
-import Feature from '@/models/Feature';
+function serializeFeature(feature: InstanceType<typeof Feature>) {
+  const obj = feature.toObject();
+  return {
+    ...obj,
+    _id: String(feature._id),
+    audience: resolveFeatureAudience(feature),
+  };
+}
 
-// List of authorized admin emails
-const AUTHORIZED_ADMINS = [
-  "mackewinsson@gmail.com", // Your email
-  // Add more admin emails here
-];
-
-// GET /api/admin/features - Get all feature flags
+/** GET /api/admin/features — list all remote feature flags */
 export async function GET() {
+  const auth = await requireAdminApi();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    // Check if user is admin
-    if (!AUTHORIZED_ADMINS.includes(session.user.email)) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    // Connect to database
     await dbConnect();
-
-    // Get all features
     const features = await Feature.find({}).sort({ createdAt: -1 });
-
-    return NextResponse.json(features);
+    return NextResponse.json(features.map(serializeFeature));
   } catch (error) {
-    console.error('Error getting features:', error);
+    console.error("Error getting features:", error);
     return NextResponse.json(
-      { error: 'Failed to get features' },
+      { error: "Failed to get features" },
       { status: 500 }
     );
   }
 }
 
-// POST /api/admin/features - Create a new feature flag
+/** POST /api/admin/features — create a feature flag */
 export async function POST(request: NextRequest) {
+  const auth = await requireAdminApi();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    // Check authentication
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.email) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const raw = await request.json();
+    const { data, error } = normalizeFeatureWritePayload(raw, { partial: false });
+    if (error) {
+      return NextResponse.json({ error }, { status: 400 });
     }
 
-    // Check if user is admin
-    if (!AUTHORIZED_ADMINS.includes(session.user.email)) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
+    const audience = isFeatureAudienceMode(data.audience)
+      ? data.audience
+      : "all";
+    const platforms = data.platforms ?? ["web"];
+    const userTypes = data.userTypes ?? userTypesFromAudience(audience);
 
-    // Parse request body
-    const featureData = await request.json();
-    
-    if (!featureData) {
+    if (!data.key || !data.name || !data.description) {
       return NextResponse.json(
-        { error: 'Invalid feature data' },
+        { error: "Missing required fields: key, name, description" },
+        { status: 400 }
+      );
+    }
+    if (platforms.length === 0) {
+      return NextResponse.json(
+        { error: "At least one platform is required" },
         { status: 400 }
       );
     }
 
-    // Validate required fields
-    const { key, name, description, platforms, userTypes } = featureData;
-    
-    if (!key || !name || !description || !platforms || !userTypes) {
-      return NextResponse.json(
-        { error: 'Missing required fields: key, name, description, platforms, userTypes' },
-        { status: 400 }
-      );
-    }
-
-    // Validate platforms
-    const validPlatforms = ['web', 'mobile'];
-    if (!platforms.every((platform: string) => validPlatforms.includes(platform))) {
-      return NextResponse.json(
-        { error: 'Invalid platforms. Must be web and/or mobile' },
-        { status: 400 }
-      );
-    }
-
-    // Validate user types
-    const validUserTypes = ['free', 'pro', 'admin'];
-    if (!userTypes.every((type: string) => validUserTypes.includes(type))) {
-      return NextResponse.json(
-        { error: 'Invalid user types. Must be free, pro, and/or admin' },
-        { status: 400 }
-      );
-    }
-
-    // Connect to database
     await dbConnect();
 
-    // Check if feature with this key already exists
-    const existingFeature = await Feature.findOne({ key });
-    if (existingFeature) {
+    const existing = await Feature.findOne({ key: data.key });
+    if (existing) {
       return NextResponse.json(
-        { error: 'Feature with this key already exists' },
+        { error: "Feature with this key already exists" },
         { status: 409 }
       );
     }
 
-    // Create new feature
-    const newFeature = new Feature({
-      ...featureData,
-      createdBy: session.user.email,
-      lastModifiedBy: session.user.email,
+    const adminEmail = auth.session?.user?.email || "admin";
+    const feature = new Feature({
+      key: data.key,
+      name: data.name,
+      description: data.description,
+      enabled: data.enabled ?? false,
+      audience,
+      platforms,
+      userTypes,
+      rolloutPercentage: data.rolloutPercentage ?? 100,
+      targetUsers: data.targetUsers ?? [],
+      excludeUsers: data.excludeUsers ?? [],
+      metadata: data.metadata ?? {},
+      createdBy: adminEmail,
+      lastModifiedBy: adminEmail,
     });
 
-    await newFeature.save();
-
-    return NextResponse.json(newFeature, { status: 201 });
+    await feature.save();
+    return NextResponse.json(serializeFeature(feature), { status: 201 });
   } catch (error) {
-    console.error('Error creating feature:', error);
+    console.error("Error creating feature:", error);
     return NextResponse.json(
-      { error: 'Failed to create feature' },
+      { error: "Failed to create feature" },
       { status: 500 }
     );
   }

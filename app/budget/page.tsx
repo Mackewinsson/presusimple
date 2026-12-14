@@ -48,6 +48,7 @@ import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { budgetKeys } from "@/lib/hooks/useBudgetQueries";
 import { categoryKeys } from "@/lib/hooks/useCategoryQueries";
 import { expenseKeys } from "@/lib/hooks/useExpenseQueries";
+import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 
 function BudgetAppContent() {
   const { t } = useTranslation();
@@ -70,7 +71,7 @@ function BudgetAppContent() {
   const isNewUser = searchParams.get("newUser") === "true" || session?.isNewUser;
   const planFeatureFlags = usePlanFeatureFlags();
   const remoteFeatureFlags = useRemoteFeatureFlags();
-  const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled("aa");
+  const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
 
   // Handle return from Lemon Squeezy checkout: refresh subscription data, clear URL
   const checkoutSuccess = searchParams.get("checkout");

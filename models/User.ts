@@ -22,6 +22,11 @@ export interface IUser extends Document {
    * Accrues on reset; does not roll into the next cycle's savings category.
    */
   lifetimeSavingsTotal?: number;
+  /**
+   * Per-user remote feature overrides (feature key → on/off).
+   * When set, skips audience rules; still requires the Feature global `enabled`.
+   */
+  featureOverrides?: Record<string, boolean>;
   // Notification fields
   pushSubscription?: any; // Push subscription object
   notificationEnabled?: boolean;
@@ -60,6 +65,11 @@ const UserSchema = new Schema<IUser>({
   decimalSeparator: { type: String, enum: ["dot", "comma"], default: "dot" },
   savingsCategoryEnabled: { type: Boolean, default: true },
   lifetimeSavingsTotal: { type: Number, default: 0, min: 0 },
+  featureOverrides: {
+    type: Map,
+    of: Boolean,
+    default: undefined,
+  },
   // Notification fields
   pushSubscription: { type: Schema.Types.Mixed }, // Push subscription object
   notificationEnabled: { type: Boolean, default: false },

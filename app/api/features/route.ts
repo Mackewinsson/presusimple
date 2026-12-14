@@ -68,6 +68,7 @@ import { dbConnect } from '@/lib/mongoose';
 import Feature from '@/models/Feature';
 import User from '@/models/User';
 import { getEffectiveUserTier } from '@/lib/userAccess';
+import { evaluateRemoteFeatureForUser } from '@/lib/features/audience';
 
 // GET /api/features - Get feature flags for the current user
 export async function GET(request: NextRequest) {
@@ -115,36 +116,18 @@ export async function GET(request: NextRequest) {
     const platform = url.searchParams.get('platform') || 'web';
     console.log('[Features API] Platform:', platform, 'User type:', userType);
 
-    // Get all enabled features for this user type and platform
+    // Load platform features (audience + per-user overrides applied below)
     const features = await Feature.find({
-      enabled: true,
       platforms: platform,
-      userTypes: userType,
     });
     console.log('[Features API] Found features:', features.length, features.map(f => f.key));
 
-    // Filter features based on rollout percentage and user targeting
     const userFeatures: Record<string, boolean> = {};
-    
     for (const feature of features) {
-      let shouldEnable = true;
-
-      // Check if user is explicitly excluded
-      if (feature.excludeUsers?.includes(user._id.toString())) {
-        shouldEnable = false;
-      }
-      // Check if user is explicitly targeted
-      else if (feature.targetUsers?.length > 0) {
-        shouldEnable = feature.targetUsers.includes(user._id.toString());
-      }
-      // Check rollout percentage
-      else if (feature.rolloutPercentage < 100) {
-        // Use user ID to create a consistent hash for rollout
-        const hash = hashString(user._id.toString() + feature.key);
-        shouldEnable = (hash % 100) < feature.rolloutPercentage;
-      }
-
-      userFeatures[feature.key] = shouldEnable;
+      userFeatures[feature.key] = evaluateRemoteFeatureForUser({
+        user,
+        feature,
+      });
     }
 
     console.log('[Features API] Final user features:', userFeatures);
@@ -164,13 +147,3 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// Simple hash function for consistent rollout
-function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash = hash & hash; // Convert to 32-bit integer
-  }
-  return Math.abs(hash);
-}

@@ -75,6 +75,7 @@ import {
 } from "@/components/ui/tabs";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import type { CategoryType } from "@/lib/api";
+import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 import {
   CATEGORY_TYPE_SAVINGS,
   isSavingsCategory,
@@ -119,7 +120,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   const queryClient = useQueryClient();
   const planFeatureFlags = usePlanFeatureFlags();
   const remoteFeatureFlags = useRemoteFeatureFlags();
-  const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled("aa");
+  const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
   const canAccessAIBudgeting = planFeatureFlags.hasFeatureAccess("aiBudgeting");
   const showAIBudgetCreation = isAIFeatureFlagEnabled && canAccessAIBudgeting;
   

@@ -16,12 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from "sonner";
 import { Flag, Plus, Edit, Trash2, Save, X, Users, Monitor, Smartphone, Settings } from "lucide-react";
 import Link from "next/link";
-
-// List of authorized admin emails
-const AUTHORIZED_ADMINS = [
-  "mackewinsson@gmail.com", // Your email
-  // Add more admin emails here
-];
+import { isAdminEmail } from "@/lib/auth/admin-config";
 
 interface Feature {
   _id: string;
@@ -29,6 +24,7 @@ interface Feature {
   name: string;
   description: string;
   enabled: boolean;
+  audience?: 'all' | 'free' | 'paid' | 'pro';
   platforms: ('web' | 'mobile')[];
   userTypes: ('free' | 'pro' | 'admin')[];
   rolloutPercentage: number;
@@ -57,6 +53,7 @@ export default function FeatureFlagsAdminPage() {
     name: '',
     description: '',
     enabled: false,
+    audience: 'all' as 'all' | 'free' | 'paid' | 'pro',
     platforms: [] as ('web' | 'mobile')[],
     userTypes: [] as ('free' | 'pro' | 'admin')[],
     rolloutPercentage: 100,
@@ -75,7 +72,7 @@ export default function FeatureFlagsAdminPage() {
     }
 
     const userEmail = session.user?.email;
-    if (!userEmail || !AUTHORIZED_ADMINS.includes(userEmail)) {
+    if (!userEmail || !isAdminEmail(userEmail)) {
       toast.error("Access denied. You are not authorized to view this page.");
       router.replace("/budget");
       return;
@@ -84,7 +81,7 @@ export default function FeatureFlagsAdminPage() {
 
   // Load features
   useEffect(() => {
-    if (session?.user?.email && AUTHORIZED_ADMINS.includes(session.user.email)) {
+    if (session?.user?.email && isAdminEmail(session.user.email)) {
       loadFeatures();
     }
   }, [session]);
@@ -113,6 +110,7 @@ export default function FeatureFlagsAdminPage() {
       
       const payload = {
         ...formData,
+        audience: formData.audience,
         targetUsers: formData.targetUsers ? formData.targetUsers.split(',').map(id => id.trim()) : [],
         excludeUsers: formData.excludeUsers ? formData.excludeUsers.split(',').map(id => id.trim()) : [],
         metadata: formData.metadata ? JSON.parse(formData.metadata) : {},
@@ -149,6 +147,7 @@ export default function FeatureFlagsAdminPage() {
       
       const payload = {
         ...formData,
+        audience: formData.audience,
         targetUsers: formData.targetUsers ? formData.targetUsers.split(',').map(id => id.trim()) : [],
         excludeUsers: formData.excludeUsers ? formData.excludeUsers.split(',').map(id => id.trim()) : [],
         metadata: formData.metadata ? JSON.parse(formData.metadata) : {},
@@ -234,6 +233,7 @@ export default function FeatureFlagsAdminPage() {
       name: '',
       description: '',
       enabled: false,
+      audience: 'all' as 'all' | 'free' | 'paid' | 'pro',
       platforms: [],
       userTypes: [],
       rolloutPercentage: 100,
@@ -250,6 +250,7 @@ export default function FeatureFlagsAdminPage() {
       name: feature.name,
       description: feature.description,
       enabled: feature.enabled,
+      audience: (feature.audience || 'all') as 'all' | 'free' | 'paid' | 'pro',
       platforms: feature.platforms,
       userTypes: feature.userTypes,
       rolloutPercentage: feature.rolloutPercentage,
@@ -343,6 +344,28 @@ export default function FeatureFlagsAdminPage() {
                     onCheckedChange={(checked) => setFormData({ ...formData, enabled: checked })}
                   />
                   <Label htmlFor="enabled">Enabled by default</Label>
+                </div>
+
+                <div>
+                  <Label>Audience</Label>
+                  <div className="grid grid-cols-1 gap-2 mt-2 sm:grid-cols-2">
+                    {([
+                      ['all', 'All users'],
+                      ['free', 'Free only'],
+                      ['paid', 'Paid only (no trial)'],
+                      ['pro', 'Pro (paid, trial, grants)'],
+                    ] as const).map(([value, label]) => (
+                      <label key={value} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="radio"
+                          name="audience"
+                          checked={formData.audience === value}
+                          onChange={() => setFormData({ ...formData, audience: value })}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
                 <div>
@@ -517,6 +540,28 @@ export default function FeatureFlagsAdminPage() {
                 </div>
 
                 <div>
+                  <Label>Audience</Label>
+                  <div className="grid grid-cols-1 gap-2 mt-2 sm:grid-cols-2">
+                    {([
+                      ['all', 'All users'],
+                      ['free', 'Free only'],
+                      ['paid', 'Paid only (no trial)'],
+                      ['pro', 'Pro (paid, trial, grants)'],
+                    ] as const).map(([value, label]) => (
+                      <label key={value} className="flex items-center gap-2 text-sm">
+                        <input
+                          type="radio"
+                          name="edit-audience"
+                          checked={formData.audience === value}
+                          onChange={() => setFormData({ ...formData, audience: value })}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
                   <Label>Platforms</Label>
                   <div className="flex space-x-4 mt-2">
                     <div className="flex items-center space-x-2">
@@ -682,7 +727,8 @@ export default function FeatureFlagsAdminPage() {
                       <strong>Platforms:</strong> {feature.platforms.join(', ')}
                     </div>
                     <div>
-                      <strong>User Types:</strong> {feature.userTypes.join(', ')}
+                      <strong>Audience:</strong>{" "}
+                      {feature.audience || feature.userTypes.join(", ")}
                     </div>
                     <div>
                       <strong>Rollout:</strong> {feature.rolloutPercentage}%
