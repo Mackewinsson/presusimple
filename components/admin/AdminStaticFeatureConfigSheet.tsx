@@ -170,9 +170,9 @@ export function AdminStaticFeatureConfigSheet({
     <AppBottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      contentClassName="sm:max-w-md max-h-[92dvh] overflow-y-auto"
+      contentClassName="flex max-h-[92dvh] flex-col gap-0 overflow-hidden sm:max-w-md"
     >
-      <AppBottomSheetHeader>
+      <AppBottomSheetHeader className="shrink-0 space-y-1.5 border-b border-border/60 pb-3 text-left">
         <AppBottomSheetTitle>
           {feature?.label ?? "Feature"}
         </AppBottomSheetTitle>
@@ -182,121 +182,134 @@ export function AdminStaticFeatureConfigSheet({
         </AppBottomSheetDescription>
       </AppBottomSheetHeader>
 
-      {feature && featureKey && (
-        <div className="space-y-5 px-4 pb-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">{featureKey}</Badge>
-            <Badge variant="secondary">
-              remote: <code className="ml-1">{remoteKey}</code>
-            </Badge>
-          </div>
+      {/* Inner scroller — keep overflow off the Vaul shell; no-drag so touch scrolls */}
+      <div
+        data-vaul-no-drag=""
+        className="min-h-0 flex-1 touch-pan-y space-y-5 overflow-y-auto overscroll-contain px-4 py-4"
+      >
+        {feature && featureKey ? (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline">{featureKey}</Badge>
+              <Badge variant="secondary">
+                remote: <code className="ml-1">{remoteKey}</code>
+              </Badge>
+            </div>
 
-          <p className="text-sm text-muted-foreground">{feature.description}</p>
+            <p className="text-sm text-muted-foreground">
+              {feature.description}
+            </p>
 
-          <div>
-            <Label className="text-xs text-muted-foreground">
-              Plan availability (static)
-            </Label>
-            <div className="mt-2 flex items-center gap-4">
-              {(["free", "pro"] as const).map((plan) => {
-                const hasAccess = (feature.plans as readonly string[]).includes(
-                  plan
-                );
-                return (
-                  <div key={plan} className="flex items-center gap-1.5 text-sm">
-                    {hasAccess ? (
-                      <CheckCircle className="h-4 w-4 text-success" />
-                    ) : (
-                      <XCircle className="h-4 w-4 text-destructive" />
-                    )}
-                    {plan === "pro" ? (
-                      <span className="flex items-center gap-1">
-                        <Crown className="h-3 w-3" />
-                        Pro
-                      </span>
-                    ) : (
-                      "Free"
-                    )}
+            <div>
+              <Label className="text-xs text-muted-foreground">
+                Plan availability (static)
+              </Label>
+              <div className="mt-2 flex items-center gap-4">
+                {(["free", "pro"] as const).map((plan) => {
+                  const hasAccess = (
+                    feature.plans as readonly string[]
+                  ).includes(plan);
+                  return (
+                    <div
+                      key={plan}
+                      className="flex items-center gap-1.5 text-sm"
+                    >
+                      {hasAccess ? (
+                        <CheckCircle className="h-4 w-4 text-success" />
+                      ) : (
+                        <XCircle className="h-4 w-4 text-destructive" />
+                      )}
+                      {plan === "pro" ? (
+                        <span className="flex items-center gap-1">
+                          <Crown className="h-3 w-3" />
+                          Pro
+                        </span>
+                      ) : (
+                        "Free"
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Loading remote flag…
+              </div>
+            ) : (
+              <div className="space-y-4 rounded-lg border border-border p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <Label htmlFor="feature-remote-enabled">
+                      Remote flag on
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Global switch for <code>{remoteKey}</code>
+                    </p>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                  <Switch
+                    id="feature-remote-enabled"
+                    checked={enabled}
+                    onCheckedChange={setEnabled}
+                  />
+                </div>
 
-          {loading ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground py-6">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading remote flag…
-            </div>
-          ) : (
-            <div className="space-y-4 rounded-lg border border-border p-3">
-              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <Label htmlFor="feature-remote-enabled">Remote flag on</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Global switch for <code>{remoteKey}</code>
+                  <Label>Audience</Label>
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    paid = paying only; pro = paid + trial + grants. Per-user
+                    overrides are on Users.
                   </p>
+                  <div className="grid grid-cols-1 gap-2">
+                    {FEATURE_AUDIENCE_MODES.map((mode) => (
+                      <label
+                        key={mode}
+                        className="flex items-center gap-2 text-sm"
+                      >
+                        <input
+                          type="radio"
+                          name="static-feature-audience"
+                          checked={audience === mode}
+                          onChange={() => setAudience(mode)}
+                        />
+                        {FEATURE_AUDIENCE_LABELS[mode]}
+                      </label>
+                    ))}
+                  </div>
                 </div>
-                <Switch
-                  id="feature-remote-enabled"
-                  checked={enabled}
-                  onCheckedChange={setEnabled}
-                />
-              </div>
 
-              <div>
-                <Label>Audience</Label>
-                <p className="text-xs text-muted-foreground mb-2">
-                  paid = paying only; pro = paid + trial + grants. Per-user
-                  overrides are on Users.
-                </p>
-                <div className="grid grid-cols-1 gap-2">
-                  {FEATURE_AUDIENCE_MODES.map((mode) => (
-                    <label
-                      key={mode}
-                      className="flex items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="static-feature-audience"
-                        checked={audience === mode}
-                        onChange={() => setAudience(mode)}
-                      />
-                      {FEATURE_AUDIENCE_LABELS[mode]}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Label>Platforms</Label>
-                <div className="mt-2 flex gap-4">
-                  {(["web", "mobile"] as const).map((platform) => (
-                    <label
-                      key={platform}
-                      className="flex items-center gap-2 text-sm capitalize"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={platforms.includes(platform)}
-                        onChange={() => togglePlatform(platform)}
-                      />
-                      {platform}
-                    </label>
-                  ))}
+                <div>
+                  <Label>Platforms</Label>
+                  <div className="mt-2 flex gap-4">
+                    {(["web", "mobile"] as const).map((platform) => (
+                      <label
+                        key={platform}
+                        className="flex items-center gap-2 text-sm capitalize"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={platforms.includes(platform)}
+                          onChange={() => togglePlatform(platform)}
+                        />
+                        {platform}
+                      </label>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <p className="text-xs text-muted-foreground">
-            Force a single user on/off from Admin → Users → open that user →
-            feature overrides.
-          </p>
-        </div>
-      )}
+            <p className="text-xs text-muted-foreground">
+              Force a single user on/off from Admin → Users → open that user →
+              feature overrides.
+            </p>
+          </>
+        ) : null}
+      </div>
 
-      <AppBottomSheetFooter className="gap-2">
+      <AppBottomSheetFooter className="shrink-0 gap-2 border-t border-border/60 pt-3">
         <Button variant="outline" onClick={() => onOpenChange(false)}>
           Close
         </Button>
