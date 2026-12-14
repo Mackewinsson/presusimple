@@ -32,6 +32,7 @@ Unused shadcn `Sheet` / `Popover` scaffolds were removed; prefer `AppBottomSheet
 
 ## Related native polish (mobile chrome only)
 
+- **Splash**: cold-open logo splash in standalone PWA (`PWASplashScreen` + early-paint script in `app/layout.tsx`). Once per session; desktop/browser tabs skip it. iOS also has static `startupImage` splash assets under `public/splash/`.
 - **Toasts**: `MobileAwareToaster` — bottom-center + tab offset below `md`; desktop keeps default Sonner placement.
 - **Keyboard**: `KeyboardAwareSticky` (+ optional `stickyOnMobile`) only lifts / pins when `useIsMobileChrome()`.
 - **Lists**: swipe-to-reveal delete on mobile only (`ExpenseItem`); desktop keeps icon delete.

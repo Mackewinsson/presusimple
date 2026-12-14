@@ -9,7 +9,12 @@ import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import NotificationPrompt from "@/components/NotificationPrompt";
 import NotificationResync from "@/components/NotificationResync";
 import ViewportOptimizer from "@/components/ViewportOptimizer";
+import PWASplashScreen from "@/components/PWASplashScreen";
 import MobileBottomTab from "@/components/MobileBottomTab";
+import {
+  PWA_SPLASH_ELEMENT_ID,
+  PWA_SPLASH_SESSION_KEY,
+} from "@/lib/constants/pwa-splash";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
 import { CONSENT_MODE_DEFAULTS } from "@/lib/analytics/consent";
@@ -214,9 +219,15 @@ export default function RootLayout({
         ) : null}
       </head>
       <body className={inter.className}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;if(!s)return;if(sessionStorage.getItem('${PWA_SPLASH_SESSION_KEY}'))return;var d=document.createElement('div');d.id='${PWA_SPLASH_ELEMENT_ID}';d.setAttribute('aria-hidden','true');d.innerHTML='<img src="/brand/sinfuga-app-icon.svg" alt="" width="96" height="96"/>';document.body.appendChild(d);}catch(e){}})();`,
+          }}
+        />
         <HtmlLangSetter />
         <GoogleAnalytics />
         <ViewportOptimizer />
+        <PWASplashScreen />
         <ThemeProvider>
           <PrivateModeProvider>
           <LocaleProvider initialLocale="es">

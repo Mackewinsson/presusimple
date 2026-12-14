@@ -305,6 +305,42 @@
     touch-action: manipulation;
   }
 
+  /* PWA cold-start splash (standalone only; injected before hydrate) */
+  #pwa-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    transition: opacity 320ms ease-out, visibility 320ms ease-out;
+  }
+
+  #pwa-splash.pwa-splash--hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  #pwa-splash img {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    animation: pwa-splash-pop 520ms ease-out;
+  }
+
+  @keyframes pwa-splash-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   /* Safe area handling for notched devices */
   .safe-area-inset {
     padding-left: env(safe-area-inset-left);
