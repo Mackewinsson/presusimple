@@ -37,6 +37,7 @@ import {
 import { toast } from "sonner";
 import { useUpdateExpense, useDeleteExpense } from "@/lib/hooks";
 import { triggerHaptic } from "@/lib/haptics";
+import { useIsMobileChrome } from "@/hooks/useMediaQuery";
 
 interface Category {
   _id?: string;
@@ -73,6 +74,7 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   const { formatAmount, isPrivateMode } = useFormatMoney();
   const updateExpenseMutation = useUpdateExpense();
   const deleteExpenseMutation = useDeleteExpense();
+  const isMobileChrome = useIsMobileChrome();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedAmount, setEditedAmount] = useState(expense.amount.toString());
@@ -144,6 +146,7 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   };
 
   const handleTouchStart = (event: React.TouchEvent) => {
+    if (!isMobileChrome) return;
     startXRef.current = event.touches[0].clientX;
     startYRef.current = event.touches[0].clientY;
     offsetRef.current = swipeOffset;
@@ -151,6 +154,7 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   };
 
   const handleTouchMove = (event: React.TouchEvent) => {
+    if (!isMobileChrome) return;
     const dx = event.touches[0].clientX - startXRef.current;
     const dy = event.touches[0].clientY - startYRef.current;
 
@@ -166,6 +170,7 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
   };
 
   const handleTouchEnd = () => {
+    if (!isMobileChrome) return;
     if (lockingRef.current !== "h") {
       lockingRef.current = "none";
       return;
@@ -291,11 +296,16 @@ const ExpenseItem: React.FC<ExpenseItemProps> = ({ expense, categories }) => {
 
       <div
         className="relative bg-card transition-transform duration-150 ease-out touch-pan-y md:transform-none"
-        style={{ transform: `translateX(${swipeOffset}px)` }}
+        style={
+          isMobileChrome
+            ? { transform: `translateX(${swipeOffset}px)` }
+            : undefined
+        }
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => {
+          if (!isMobileChrome) return;
           lockingRef.current = "none";
           setSwipeOffset(0);
         }}

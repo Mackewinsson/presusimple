@@ -30,3 +30,11 @@ export function useMediaQuery(query: string): boolean | null {
 export function useIsDesktopOverlay(): boolean | null {
   return useMediaQuery('(min-width: 640px)');
 }
+
+/**
+ * Matches mobile chrome (`MobileBottomTab` / `MobileHeader`): below `md` (768px).
+ * Use this to gate PWA-only UX so desktop layouts stay unchanged.
+ */
+export function useIsMobileChrome(): boolean | null {
+  return useMediaQuery('(max-width: 767px)');
+}

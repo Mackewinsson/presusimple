@@ -2,6 +2,8 @@
 
 Conventions for keeping the SinFuga PWA feeling like a native mobile app.
 
+**Desktop must stay unchanged.** Gate mobile-only behavior with `useIsMobileChrome()` (`max-width: 767px`, same as `MobileBottomTab` / `MobileHeader`). Overlays use `AppBottomSheet` (Drawer below `sm`, centered Dialog at `sm+`). Do not apply tab-bar toast offsets, pull-to-refresh, swipe transforms, or keyboard lift padding on desktop.
+
 ## Overlay primitives
 
 | Use case | Component | Notes |
@@ -18,13 +20,13 @@ Do **not** force centered mobile modals with `top-[50%] translate-y-[-50%]` over
 - Safe-area bottom padding via `pb-[max(1rem,env(safe-area-inset-bottom))]`.
 - Max height `max-h-[92dvh]` with internal scroll for tall content.
 
-## Related native polish
+## Related native polish (mobile chrome only)
 
-- **Toasts**: Sonner `position="bottom-center"` with offset above the tab bar (`Providers.tsx`).
-- **Keyboard**: sticky CTAs use `KeyboardAwareSticky` + `useViewportHeight`.
-- **Lists**: expense rows support swipe-to-reveal delete on mobile (`ExpenseItem`).
-- **Refresh**: `PullToRefresh` on budget and history mains.
-- **Haptics**: `lib/haptics.ts` (`triggerHaptic`) — no-op when Vibration API is unavailable.
+- **Toasts**: `MobileAwareToaster` — bottom-center + tab offset below `md`; desktop keeps default Sonner placement.
+- **Keyboard**: `KeyboardAwareSticky` only lifts padding when `useIsMobileChrome()`.
+- **Lists**: swipe-to-reveal delete on mobile only (`ExpenseItem`); desktop keeps icon delete.
+- **Refresh**: `PullToRefresh` is a no-op wrapper on desktop (children only).
+- **Haptics**: `lib/haptics.ts` — no-op when Vibration API is unavailable (typical on desktop).
 
 ## Adding a new sheet
 

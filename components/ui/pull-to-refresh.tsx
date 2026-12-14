@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { triggerHaptic } from '@/lib/haptics';
+import { useIsMobileChrome } from '@/hooks/useMediaQuery';
 
 const PULL_THRESHOLD_PX = 72;
 
@@ -16,7 +17,7 @@ interface PullToRefreshProps {
 }
 
 /**
- * Simple touch pull-to-refresh for scrollable mobile lists.
+ * Touch pull-to-refresh for mobile/PWA only. Desktop renders children unchanged.
  */
 export function PullToRefresh({
   onRefresh,
@@ -24,6 +25,7 @@ export function PullToRefresh({
   className,
   disabled = false,
 }: PullToRefreshProps) {
+  const isMobileChrome = useIsMobileChrome();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const startYRef = React.useRef(0);
   const pullingRef = React.useRef(false);
@@ -61,7 +63,6 @@ export function PullToRefresh({
       return;
     }
 
-    // Resistive pull
     setPullDistance(Math.min(delta * 0.45, PULL_THRESHOLD_PX * 1.4));
   };
 
@@ -88,6 +89,11 @@ export function PullToRefresh({
     reset();
   };
 
+  // Desktop / pre-mount: no gesture layer — pass children through.
+  if (!isMobileChrome) {
+    return <>{children}</>;
+  }
+
   const showIndicator = pullDistance > 8 || isRefreshing;
 
   return (
@@ -104,7 +110,11 @@ export function PullToRefresh({
           'pointer-events-none flex items-center justify-center overflow-hidden text-muted-foreground transition-[height] duration-150',
           showIndicator ? 'opacity-100' : 'opacity-0'
         )}
-        style={{ height: showIndicator ? Math.max(pullDistance, isRefreshing ? 40 : 0) : 0 }}
+        style={{
+          height: showIndicator
+            ? Math.max(pullDistance, isRefreshing ? 40 : 0)
+            : 0,
+        }}
         aria-hidden={!showIndicator}
       >
         <Loader2
