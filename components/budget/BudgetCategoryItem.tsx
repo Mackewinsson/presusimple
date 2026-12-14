@@ -34,6 +34,10 @@ import {
 } from "@/components/ui/app-bottom-sheet";
 import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
 import { isSavingsGoalAchieved } from "@/lib/budget/category-progress-label";
+import {
+  getCategoryProgressBarClass,
+  getCategoryProgressLabelTone,
+} from "@/lib/budget/category-progress-color";
 
 interface BudgetCategoryItemProps {
   category: any;
@@ -151,12 +155,25 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     savingsFeatureEnabled,
   });
 
-  const getProgressColor = () => {
-    if (isSavings) return "savings-rainbow";
-    if (safePercentage >= 100) return "danger";
-    if (safePercentage >= 80) return "warning";
-    return "success";
-  };
+  const progressBarClass = getCategoryProgressBarClass({
+    percentage: safePercentage,
+    isSavings,
+  });
+  const progressLabelTone = getCategoryProgressLabelTone({
+    percentage: safePercentage,
+    isSavingsDone: savingsGoalDone,
+    isOverBudget: category.spent > category.budgeted,
+  });
+  const progressLabelToneClass =
+    progressLabelTone === "success"
+      ? "text-success"
+      : progressLabelTone === "danger"
+        ? "text-destructive"
+        : progressLabelTone === "warning"
+          ? "text-orange-500"
+          : progressLabelTone === "caution"
+            ? "text-yellow-500"
+            : "text-muted-foreground";
 
   const editFields = (
     <div className="space-y-3">
@@ -386,7 +403,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
         <div className="flex items-center gap-2.5">
           <div className="budget-progress flex-1">
             <div
-              className={`budget-progress-bar ${getProgressColor()}`}
+              className={`budget-progress-bar ${progressBarClass}`}
               style={{
                 width: `${Math.min(100, Math.max(0, safePercentage))}%`,
               }}
@@ -395,13 +412,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           <span
             className={cn(
               "shrink-0 text-[11px] font-medium tabular-nums sm:text-xs",
-              savingsGoalDone
-                ? "text-success"
-                : category.spent > category.budgeted
-                  ? "text-destructive"
-                  : safePercentage > 80
-                    ? "text-amber-500"
-                    : "text-muted-foreground"
+              progressLabelToneClass
             )}
           >
             {savingsGoalDone
