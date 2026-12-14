@@ -5,7 +5,15 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { ArrowLeft, User, Settings } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useUserSubscription, useUserData, useDecimalSeparator, useSetDecimalSeparator, useIsAdmin } from '@/lib/hooks';
+import {
+  useUserSubscription,
+  useUserData,
+  useDecimalSeparator,
+  useSetDecimalSeparator,
+  useSavingsCategorySetting,
+  useSetSavingsCategorySetting,
+  useIsAdmin,
+} from '@/lib/hooks';
 import { useCheckout } from '@/hooks/useCheckout';
 import { getSubscriptionStatus, calculateTrialDaysLeft } from '@/lib/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -112,6 +120,36 @@ function DecimalSeparatorSetting() {
         <SelectItem value="comma">{t('decimalSeparatorComma')}</SelectItem>
       </SelectContent>
     </Select>
+  );
+}
+
+function SavingsCategorySetting() {
+  const { data: enabled, isLoading } = useSavingsCategorySetting();
+  const setEnabled = useSetSavingsCategorySetting();
+  const { t } = useTranslation();
+  const checked = enabled !== false;
+
+  if (isLoading) {
+    return <div className="h-10 bg-muted animate-pulse rounded-md w-full" />;
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="space-y-1">
+        <Label className="text-base font-medium">
+          {t("savingsFeatureSettingLabel")}
+        </Label>
+        <p className="text-sm text-muted-foreground">
+          {t("savingsFeatureSettingDescription")}
+        </p>
+      </div>
+      <Switch
+        checked={checked}
+        onCheckedChange={(next) => setEnabled.mutate(next)}
+        disabled={setEnabled.isPending}
+        aria-label={t("savingsFeatureSettingLabel")}
+      />
+    </div>
   );
 }
 
@@ -560,6 +598,10 @@ export default function SettingsPage() {
                   </div>
 
                   <PrivateModeSetting />
+
+                  <div className="space-y-4 pt-2 border-t border-border">
+                    <SavingsCategorySetting />
+                  </div>
 
                   <div className="space-y-4 pt-2 border-t border-border">
                     <Label className="text-base font-medium">

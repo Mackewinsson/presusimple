@@ -7,7 +7,7 @@ import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useCurrentCurrency, useCurrentDecimalSeparator } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import { Edit2, Trash2, Check, X, GripVertical } from "lucide-react";
+import { Edit2, Trash2, Check, X, GripVertical, Lock } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n";
@@ -33,6 +33,8 @@ interface BudgetCategoryItemProps {
   totalAvailable: number;
   existingCategoryNames: string[];
   isEditMode?: boolean;
+  /** When false, treat savings like a normal category (no lock/rainbow/badge). */
+  savingsFeatureEnabled?: boolean;
   dragHandleProps?: any; // DraggableProvidedDragHandleProps from @hello-pangea/dnd
   draggableProps?: any; // DraggableProvidedDraggableProps from @hello-pangea/dnd
   innerRef?: (element: HTMLElement | null) => void;
@@ -45,6 +47,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   totalAvailable,
   existingCategoryNames,
   isEditMode = true,
+  savingsFeatureEnabled = true,
   dragHandleProps,
   draggableProps,
   innerRef,
@@ -64,10 +67,16 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     toast.success(t("categoryRemoved"));
   };
 
-  const handleStartEdit = () => {
+  const beginEditing = () => {
     setEditName(category.name);
     setEditBudgeted(category.budgeted.toString());
     setIsEditing(true);
+  };
+
+  const handleStartEdit = () => {
+    // Savings categories require an unlock confirmation first (when feature on)
+    if (savingsFeatureEnabled && category.type === "savings") return;
+    beginEditing();
   };
 
   const handleSave = () => {
@@ -126,7 +135,11 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   const safePercentage =
     category.budgeted > 0 ? (category.spent / category.budgeted) * 100 : 0;
 
+  const isSavings =
+    savingsFeatureEnabled && category.type === "savings";
+
   const getProgressColor = () => {
+    if (isSavings) return "savings-rainbow";
     if (safePercentage >= 100) return "danger";
     if (safePercentage >= 80) return "warning";
     return "success";
@@ -205,6 +218,11 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                 <span className="truncate text-sm font-medium text-foreground sm:text-base">
                   {category.name}
                 </span>
+                {isSavings && (
+                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                    {t("categoryTypeSavingsBilingual")}
+                  </span>
+                )}
                 <div
                   className={cn(
                     "items-center gap-0.5 shrink-0",
@@ -216,16 +234,48 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                     categoryName={category.name}
                     collaboratorsCount={category.collaborators?.length || 0}
                   />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleStartEdit}
-                    title="Edit category"
-                    aria-label="Edit category"
-                    className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground sm:h-8 sm:w-8"
-                  >
-                    <Edit2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </Button>
+                  {isSavings ? (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          title={t("savingsUnlockEdit")}
+                          aria-label={t("savingsUnlockEdit")}
+                          className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground sm:h-8 sm:w-8"
+                        >
+                          <Lock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="sm:max-w-md">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            {t("savingsModifyConfirmTitle")}
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {t("savingsModifyConfirmDesc")}
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+                          <AlertDialogAction onClick={beginEditing}>
+                            {t("savingsModifyConfirmYes")}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleStartEdit}
+                      title="Edit category"
+                      aria-label="Edit category"
+                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground sm:h-8 sm:w-8"
+                    >
+                      <Edit2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    </Button>
+                  )}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button

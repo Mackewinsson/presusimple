@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     const userId = user._id;
 
     // Get the current budget for the user
-    const budget = await Budget.findOne({ user: userId });
+    const budget = await Budget.findOne({ user: userId }).sort({ createdAt: -1 });
     if (!budget) {
       return NextResponse.json({ error: "Budget not found" }, { status: 404 });
     }

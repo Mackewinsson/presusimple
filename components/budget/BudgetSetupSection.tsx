@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -36,6 +36,7 @@ import {
   useDeleteCategory,
   useUpdateBudget,
   useDeleteBudget,
+  useSavingsCategoryFeatureEnabled,
 } from "@/lib/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAIBudgetCreation } from "@/lib/hooks/useAIBudgetCreation";
@@ -48,6 +49,7 @@ import { categoryKeys } from "@/lib/hooks/useCategoryQueries";
 import BudgetCategoryItem from "./BudgetCategoryItem";
 import { MonthlyBudgetSliderCard } from "./MonthlyBudgetSliderCard";
 import NewCategoryForm from "./NewCategoryForm";
+import { SavingsCategoryPrompt } from "./SavingsCategoryPrompt";
 import { StarterBudgetTemplates } from "@/components/onboarding/StarterBudgetTemplates";
 import { hasDuplicateName } from "@/lib/utils/normalizeName";
 import { AILoading } from "@/components/ui/ai-loading";
@@ -72,6 +74,12 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import type { CategoryType } from "@/lib/api";
+import {
+  CATEGORY_TYPE_SAVINGS,
+  isSavingsCategory,
+  sortCategoriesWithSavingsFirst,
+} from "@/lib/constants/category-types";
 
 interface Category {
   _id?: string;
@@ -80,6 +88,8 @@ interface Category {
   budgeted: number;
   spent: number;
   budgetId: string;
+  type?: CategoryType;
+  order?: number;
 }
 
 
@@ -177,8 +187,12 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     return months.indexOf(monthName) + 1;
   };
 
-  // Calculate spent for each category
-  const categoriesWithSpent = categories.map((category) => {
+  const [showSavingsPrompt, setShowSavingsPrompt] = useState(false);
+  const [creatingSavings, setCreatingSavings] = useState(false);
+  const savingsFeatureEnabled = useSavingsCategoryFeatureEnabled();
+
+  // Calculate spent for each category; pin savings first when feature is on
+  const categoriesWithSpentBase = categories.map((category) => {
     const spent = expenses
       .filter((exp) => exp.categoryId === (category._id || category.id))
       .reduce((sum, exp) => {
@@ -188,6 +202,22 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
       }, 0);
     return { ...category, spent };
   });
+  const categoriesWithSpent = savingsFeatureEnabled
+    ? sortCategoriesWithSavingsFirst(categoriesWithSpentBase)
+    : categoriesWithSpentBase;
+  const hasSavingsCategory = categoriesWithSpent.some((c) =>
+    isSavingsCategory(c.type)
+  );
+
+  // Prompt whenever savings is missing (create, reset, or deleted) — single active budget.
+  useEffect(() => {
+    if (savingsFeatureEnabled && budget && !hasSavingsCategory) {
+      setShowSavingsPrompt(true);
+    }
+    if (hasSavingsCategory) {
+      setShowSavingsPrompt(false);
+    }
+  }, [savingsFeatureEnabled, budget?._id, hasSavingsCategory]);
 
   // Calculate total budgeted from categories (this should match database totalBudgeted)
   const calculatedTotalBudgeted = categories.reduce(
@@ -200,7 +230,9 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   // Category CRUD handlers
   const handleAddCategory = async (
     name: string,
-    budgeted: number
+    budgeted: number,
+    type: CategoryType = "standard",
+    savingsPercent?: number | null
   ) => {
     if (!userId || !budget) return;
 
@@ -212,9 +244,13 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     try {
       await createCategoryMutation.mutateAsync({
         name,
-        budgeted,
+        budgeted:
+          type === CATEGORY_TYPE_SAVINGS ? Math.floor(budgeted) : budgeted,
         budgetId: budget._id,
         userId,
+        type,
+        savingsPercent:
+          type === CATEGORY_TYPE_SAVINGS ? savingsPercent ?? null : null,
       });
       // Budget totals are automatically updated by the API
     } catch (error) {
@@ -224,6 +260,32 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
           ? error.message
           : t("categoryNameAlreadyExists")
       );
+    }
+  };
+
+  const handleCreateSavingsFromPrompt = async (payload: {
+    budgeted: number;
+    savingsPercent: number;
+  }) => {
+    if (!userId || !budget) return;
+    setCreatingSavings(true);
+    try {
+      await createCategoryMutation.mutateAsync({
+        name: t("savingsCategoryDefaultName"),
+        budgeted: payload.budgeted,
+        budgetId: budget._id,
+        userId,
+        type: CATEGORY_TYPE_SAVINGS,
+        savingsPercent: payload.savingsPercent,
+      });
+      setShowSavingsPrompt(false);
+    } catch (error) {
+      console.error("Error creating savings category:", error);
+      toast.error(
+        error instanceof Error ? error.message : t("savingsAlreadyExists")
+      );
+    } finally {
+      setCreatingSavings(false);
     }
   };
 
@@ -246,11 +308,18 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     const { source, destination } = result;
     if (source.index === destination.index) return;
 
+    // Savings categories are drag-disabled when the feature is on
+    const moved = categoriesWithSpent[source.index];
+    if (savingsFeatureEnabled && isSavingsCategory(moved?.type)) return;
+
     const reordered = [...categoriesWithSpent];
     const [removed] = reordered.splice(source.index, 1);
     reordered.splice(destination.index, 0, removed);
+    const pinned = savingsFeatureEnabled
+      ? sortCategoriesWithSavingsFirst(reordered)
+      : reordered;
 
-    const categoryIds = reordered.map((c) => c._id || c.id).filter(Boolean) as string[];
+    const categoryIds = pinned.map((c) => c._id || c.id).filter(Boolean) as string[];
     const queryKey = categoryKeys.list(userId);
 
     const previousCategories =
@@ -389,6 +458,9 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
       // Force refetch budget data to show the new budget
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      if (savingsFeatureEnabled) {
+        setShowSavingsPrompt(true);
+      }
     } catch (error) {
       console.error("Failed to create budget:", error);
       toast.error(t("failedToCreateBudget"));
@@ -435,6 +507,9 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
       // Force refetch budget data to show the new budget
       queryClient.invalidateQueries({ queryKey: ["budgets"] });
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      if (savingsFeatureEnabled) {
+        setShowSavingsPrompt(true);
+      }
     } catch (error) {
       console.error("Failed to create budget with AI:", error);
       
@@ -815,6 +890,10 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                           key={category._id || category.id}
                           draggableId={category._id || category.id || `cat-${index}`}
                           index={index}
+                          isDragDisabled={
+                            savingsFeatureEnabled &&
+                            isSavingsCategory(category.type)
+                          }
                         >
                           {(draggableProvided) => (
                             <BudgetCategoryItem
@@ -824,7 +903,13 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                               totalAvailable={budget.totalAvailable}
                               existingCategoryNames={existingCategoryNames}
                               isEditMode={isEditingCategories}
-                              dragHandleProps={draggableProvided.dragHandleProps}
+                              savingsFeatureEnabled={savingsFeatureEnabled}
+                              dragHandleProps={
+                                savingsFeatureEnabled &&
+                                isSavingsCategory(category.type)
+                                  ? undefined
+                                  : draggableProvided.dragHandleProps
+                              }
                               draggableProps={draggableProvided.draggableProps}
                               innerRef={draggableProvided.innerRef}
                             />
@@ -850,17 +935,32 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
 
           {showCategoryForm ? (
             <NewCategoryForm
-              onComplete={(name: string, budgeted: number) => {
-                handleAddCategory(name, budgeted);
-                setShowCategoryForm(false); // Hide form after adding category
+              onComplete={(name, budgeted, type, savingsPercent) => {
+                handleAddCategory(name, budgeted, type, savingsPercent);
+                setShowCategoryForm(false);
               }}
               onCancel={() => setShowCategoryForm(false)}
               totalAvailable={budget?.totalAvailable || 0}
+              totalBudget={
+                (budget?.totalBudgeted || 0) + (budget?.totalAvailable || 0)
+              }
               existingCategoryNames={existingCategoryNames}
+              hasSavingsCategory={hasSavingsCategory}
+              savingsFeatureEnabled={savingsFeatureEnabled}
             />
           ) : (
             <Button
-              onClick={() => setShowCategoryForm(true)}
+              onClick={() => {
+                if (
+                  savingsFeatureEnabled &&
+                  budget &&
+                  !hasSavingsCategory
+                ) {
+                  setShowSavingsPrompt(true);
+                  return;
+                }
+                setShowCategoryForm(true);
+              }}
               className="w-full mt-4"
               variant="outline"
             >
@@ -871,6 +971,25 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
         </div>
       </CardContent>
     </Card>
+
+    <SavingsCategoryPrompt
+      open={
+        savingsFeatureEnabled &&
+        showSavingsPrompt &&
+        !!budget &&
+        !hasSavingsCategory
+      }
+      totalAvailable={budget?.totalAvailable || 0}
+      totalBudget={
+        (budget?.totalBudgeted || 0) + (budget?.totalAvailable || 0)
+      }
+      isCreating={creatingSavings}
+      onDismiss={() => {
+        setShowSavingsPrompt(false);
+        if (budget) setShowCategoryForm(true);
+      }}
+      onConfirmCreate={handleCreateSavingsFromPrompt}
+    />
     </>
   );
 };

@@ -37,6 +37,7 @@ import { BudgetCollaboratorsModal } from "@/components/budget/BudgetCollaborator
 import { ReferralCard } from "@/components/referral/ReferralCard";
 import { PartnerActivityCard } from "@/components/budget/PartnerActivityCard";
 import { AIAdvisorTeaser } from "@/components/budget/AIAdvisorTeaser";
+import { LifetimeSavingsCard } from "@/components/budget/LifetimeSavingsCard";
 import { getHistoryBasePath } from "@/lib/budget-routes";
 
 import { useState, useEffect } from "react";
@@ -273,6 +274,14 @@ function BudgetAppContent() {
             )}
           </div>
         </div>
+
+        {budget && accessControl.canAccessBudget && (
+          <div className="mt-5 sm:mt-6 md:mt-8">
+            <LifetimeSavingsCard
+              total={(user as { lifetimeSavingsTotal?: number } | null)?.lifetimeSavingsTotal ?? 0}
+            />
+          </div>
+        )}
         </PullToRefresh>
       </main>
 

@@ -7,12 +7,17 @@ export interface ICategoryCollaborator {
   status: "pending" | "accepted";
 }
 
+export type CategoryType = "standard" | "savings";
+
 export interface ICategory extends Document {
   name: string;
   budgeted: number;
   spent: number;
   budgetId: string;
   order: number;
+  type: CategoryType;
+  /** Chosen % of total budget envelope; used to recalculate when envelope changes. */
+  savingsPercent?: number | null;
   collaborators?: ICategoryCollaborator[];
   createdAt: Date;
   updatedAt: Date;
@@ -42,6 +47,17 @@ const CategorySchema: Schema = new Schema(
     order: {
       type: Number,
       default: 0,
+    },
+    type: {
+      type: String,
+      enum: ["standard", "savings"],
+      default: "standard",
+    },
+    savingsPercent: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: null,
     },
     collaborators: [
       {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongoose";
 import Category from "@/models/Category";
+import { CATEGORY_TYPE_SAVINGS } from "@/lib/constants/category-types";
 
 /**
  * POST /api/categories/reorder
@@ -44,7 +45,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const bulkOps = categoryIds.map((id: string, index: number) => ({
+    // Keep savings categories pinned first regardless of client drag order
+    const savingsIds = new Set(
+      categories
+        .filter((c) => c.type === CATEGORY_TYPE_SAVINGS)
+        .map((c) => c._id.toString())
+    );
+    const pinnedFirst = [
+      ...categoryIds.filter((id: string) => savingsIds.has(id)),
+      ...categoryIds.filter((id: string) => !savingsIds.has(id)),
+    ];
+
+    const bulkOps = pinnedFirst.map((id: string, index: number) => ({
       updateOne: {
         filter: { _id: id },
         update: { $set: { order: index } },
