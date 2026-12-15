@@ -399,7 +399,8 @@ export interface BudgetAdvice {
   actions: string[];
   reallocations: AdvisorReallocation[];
   snapshotHash: string;
-  source: "auto" | "manual";
+  source: "auto" | "manual" | "on_demand";
+  subject: string | null;
   appliedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -425,6 +426,7 @@ export interface AdvisorResponse {
   advice: BudgetAdvice;
   stale: boolean;
   generationsRemaining: number;
+  onDemandRemaining?: number;
   isOwner: boolean;
   snapshot: AdvisorSnapshot | null;
 }
@@ -432,6 +434,8 @@ export interface AdvisorResponse {
 export interface AdvisorHistoryResponse {
   items: BudgetAdvice[];
   generationsRemaining: number;
+  onDemandRemaining: number;
+  subjectCounts?: Record<string, number>;
   isOwner: boolean;
   hasBudget: boolean;
 }
@@ -510,11 +514,18 @@ export const advisorApi = {
     return response.json();
   },
 
-  generateAdvice: async (locale: "en" | "es" = "en"): Promise<AdvisorResponse> => {
+  generateAdvice: async (params: {
+    locale?: "en" | "es";
+    /** When set, creates on-demand subject advice (separate weekly allowance). */
+    subject?: string;
+  } = {}): Promise<AdvisorResponse> => {
     const response = await fetch("/api/ai/advisor", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ locale }),
+      body: JSON.stringify({
+        locale: params.locale ?? "en",
+        ...(params.subject ? { subject: params.subject } : {}),
+      }),
     });
     if (!response.ok) {
       await throwAdvisorApiError(response, "Failed to generate AI advice");
