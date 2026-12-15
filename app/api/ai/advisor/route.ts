@@ -7,6 +7,7 @@ import { requireAdvisorUser } from "@/lib/ai/advisor-access";
 import {
   AdvisorServiceError,
   countGenerationsThisWeek,
+  countOnDemandGenerationsThisWeek,
   generateAndStoreAdvice,
   getLatestAdviceForWeek,
   loadLiveBudgetContext,
@@ -17,7 +18,11 @@ import {
   getIsoWeekKey,
   hashAdviceSnapshot,
 } from "@/lib/budget/advice-snapshot";
-import { AI_ADVISOR_MAX_GENERATIONS_PER_WEEK } from "@/lib/constants/ai-advisor";
+import {
+  AI_ADVISOR_MAX_GENERATIONS_PER_WEEK,
+  AI_ADVISOR_MAX_ON_DEMAND_PER_WEEK,
+} from "@/lib/constants/ai-advisor";
+import { isAiAdvisorSubject } from "@/lib/constants/ai-advisor-subjects";
 
 function parseLocale(value: string | null): "en" | "es" {
   return value === "es" ? "es" : "en";
@@ -136,11 +141,25 @@ export async function POST(request: NextRequest) {
     }
 
     let locale: "en" | "es" = "en";
+    let subject: string | null = null;
     try {
       const body = await request.json();
       locale = parseLocale(body?.locale ?? null);
+      subject =
+        typeof body?.subject === "string" && body.subject.trim()
+          ? body.subject.trim()
+          : null;
     } catch {
       locale = "en";
+      subject = null;
+    }
+
+    const onDemand = Boolean(subject);
+    if (onDemand && !isAiAdvisorSubject(subject)) {
+      return NextResponse.json(
+        { error: "Invalid advice subject" },
+        { status: 400 }
+      );
     }
 
     const ctx = await loadLiveBudgetContext(auth.userId);
@@ -154,6 +173,14 @@ export async function POST(request: NextRequest) {
       0,
       AI_ADVISOR_MAX_GENERATIONS_PER_WEEK - generationsUsed
     );
+    const onDemandUsed = await countOnDemandGenerationsThisWeek(
+      auth.userId,
+      weekKey
+    );
+    const onDemandRemaining = Math.max(
+      0,
+      AI_ADVISOR_MAX_ON_DEMAND_PER_WEEK - onDemandUsed
+    );
 
     try {
       const snapshot = buildAdviceSnapshot(
@@ -164,13 +191,19 @@ export async function POST(request: NextRequest) {
       const { advice } = await generateAndStoreAdvice({
         userId: auth.userId,
         locale,
-        source: "manual",
+        source: onDemand ? "on_demand" : "manual",
+        subject: onDemand && isAiAdvisorSubject(subject) ? subject : null,
       });
 
       return NextResponse.json({
         advice: serializeAdvice(advice),
         stale: false,
-        generationsRemaining: Math.max(0, generationsRemaining - 1),
+        generationsRemaining: onDemand
+          ? generationsRemaining
+          : Math.max(0, generationsRemaining - 1),
+        onDemandRemaining: onDemand
+          ? Math.max(0, onDemandRemaining - 1)
+          : onDemandRemaining,
         isOwner: ctx.budget.user.toString() === auth.userId,
         snapshot: {
           envelopeTotal: snapshot.envelopeTotal,
@@ -195,12 +228,17 @@ export async function POST(request: NextRequest) {
 function mapGenerationError(error: unknown): NextResponse {
   if (error instanceof AdvisorServiceError) {
     const status =
-      error.code === "week_limit"
+      error.code === "week_limit" || error.code === "on_demand_limit"
         ? 429
-        : error.code === "no_budget" || error.code === "no_categories"
+        : error.code === "no_budget" ||
+            error.code === "no_categories" ||
+            error.code === "subject_required"
           ? 400
           : 500;
-    return NextResponse.json({ error: error.message }, { status });
+    return NextResponse.json(
+      { error: error.message, code: error.code },
+      { status }
+    );
   }
   if (error instanceof AIServiceError) {
     return aiServiceErrorResponse(error);

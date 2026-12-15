@@ -57,9 +57,10 @@ export function useGenerateAIAdvice() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (locale: "en" | "es") => advisorApi.generateAdvice(locale),
-    onSuccess: (data, locale) => {
-      queryClient.setQueryData(advisorKeys.current(locale), data);
+    mutationFn: (params: { locale: "en" | "es"; subject?: string }) =>
+      advisorApi.generateAdvice(params),
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(advisorKeys.current(variables.locale), data);
       queryClient.setQueryData(advisorKeys.detail(data.advice._id), data);
       queryClient.invalidateQueries({ queryKey: advisorKeys.history() });
       toast.success("Fresh advice ready");

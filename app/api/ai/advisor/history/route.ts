@@ -2,13 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/mongoose";
 import { requireAdvisorUser } from "@/lib/ai/advisor-access";
 import {
+  countAdviceBySubject,
   countGenerationsThisWeek,
+  countOnDemandGenerationsThisWeek,
   listAdviceForUser,
   loadLiveBudgetContext,
   serializeAdvice,
 } from "@/lib/ai/advisor-service";
 import { getIsoWeekKey } from "@/lib/budget/advice-snapshot";
-import { AI_ADVISOR_MAX_GENERATIONS_PER_WEEK } from "@/lib/constants/ai-advisor";
+import {
+  AI_ADVISOR_MAX_GENERATIONS_PER_WEEK,
+  AI_ADVISOR_MAX_ON_DEMAND_PER_WEEK,
+} from "@/lib/constants/ai-advisor";
 
 /**
  * @swagger
@@ -32,7 +37,12 @@ export async function GET(request: NextRequest) {
 
     const weekKey = getIsoWeekKey();
     const generationsUsed = await countGenerationsThisWeek(auth.userId, weekKey);
+    const onDemandUsed = await countOnDemandGenerationsThisWeek(
+      auth.userId,
+      weekKey
+    );
     const ctx = await loadLiveBudgetContext(auth.userId);
+    const subjectCounts = await countAdviceBySubject(auth.userId);
 
     return NextResponse.json({
       items: items.map(serializeAdvice),
@@ -40,6 +50,11 @@ export async function GET(request: NextRequest) {
         0,
         AI_ADVISOR_MAX_GENERATIONS_PER_WEEK - generationsUsed
       ),
+      onDemandRemaining: Math.max(
+        0,
+        AI_ADVISOR_MAX_ON_DEMAND_PER_WEEK - onDemandUsed
+      ),
+      subjectCounts,
       isOwner: ctx ? ctx.budget.user.toString() === auth.userId : false,
       hasBudget: Boolean(ctx),
     });

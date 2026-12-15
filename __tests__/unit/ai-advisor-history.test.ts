@@ -4,6 +4,8 @@ const mockGetServerSession = jest.fn();
 const mockListAdviceForUser = jest.fn();
 const mockLoadLiveBudgetContext = jest.fn();
 const mockCountGenerationsThisWeek = jest.fn();
+const mockCountOnDemandGenerationsThisWeek = jest.fn();
+const mockCountAdviceBySubject = jest.fn();
 
 jest.mock("@/lib/mongoose", () => ({
   dbConnect: jest.fn(),
@@ -39,9 +41,14 @@ jest.mock("@/lib/ai/advisor-service", () => ({
     mockLoadLiveBudgetContext(...args),
   countGenerationsThisWeek: (...args: unknown[]) =>
     mockCountGenerationsThisWeek(...args),
+  countOnDemandGenerationsThisWeek: (...args: unknown[]) =>
+    mockCountOnDemandGenerationsThisWeek(...args),
+  countAdviceBySubject: (...args: unknown[]) =>
+    mockCountAdviceBySubject(...args),
   serializeAdvice: (advice: any) => ({
     _id: String(advice._id),
     teaser: advice.teaser,
+    subject: advice.subject ?? null,
   }),
 }));
 
@@ -70,6 +77,8 @@ describe("GET /api/ai/advisor/history", () => {
     });
     mockIsRemoteFeatureEnabled.mockResolvedValue(true);
     mockCountGenerationsThisWeek.mockResolvedValue(1);
+    mockCountOnDemandGenerationsThisWeek.mockResolvedValue(2);
+    mockCountAdviceBySubject.mockResolvedValue({ cut_expenses: 1 });
     mockLoadLiveBudgetContext.mockResolvedValue({
       budget: { user: { toString: () => "user1" } },
     });
@@ -77,7 +86,7 @@ describe("GET /api/ai/advisor/history", () => {
 
   it("returns advice items for an authorized user", async () => {
     mockListAdviceForUser.mockResolvedValue([
-      { _id: "a1", teaser: "Cut dining this week" },
+      { _id: "a1", teaser: "Cut dining this week", subject: "cut_expenses" },
     ]);
 
     const response = await GET(createRequest());
@@ -86,7 +95,10 @@ describe("GET /api/ai/advisor/history", () => {
     expect(response.status).toBe(200);
     expect(data.items).toHaveLength(1);
     expect(data.items[0].teaser).toContain("dining");
+    expect(data.items[0].subject).toBe("cut_expenses");
     expect(data.generationsRemaining).toBe(2);
+    expect(data.onDemandRemaining).toBe(3);
+    expect(data.subjectCounts).toEqual({ cut_expenses: 1 });
   });
 
   it("returns 403 when remote flag is off", async () => {
