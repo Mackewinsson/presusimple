@@ -82,7 +82,10 @@ const translations = {
     aiQuickInput: "AI Quick Input",
     selectACategory: "Select a category",
     missingAmount: "Missing amount",
-    missingAmountDesc: "💡 Please include a number for the amount (e.g., 'coffee 5', 'lunch 15')",
+    missingAmountDesc: "Please include a number for the amount (e.g., 'coffee 5', 'lunch 15')",
+    aiInputFormatHint:
+      "Tip: include amounts and separate multiple items with commas — e.g. coffee 5, lunch 15, gas 40.",
+    aiInputFixAndRetry: "Fix & retry",
     pressEnterMagic: "Press Enter to add magic",
     categoriesSetupRequired: "Categories setup required first!",
     yourFreeTrialEnds: "Your free trial ends in",
@@ -773,7 +776,10 @@ const translations = {
     aiQuickInput: "Entrada Rápida IA",
     selectACategory: "Seleccionar una categoría",
     missingAmount: "Falta la cantidad",
-    missingAmountDesc: "💡 Por favor incluye un número para la cantidad (ej. 'café 5', 'almuerzo 15')",
+    missingAmountDesc: "Incluye un número para la cantidad (ej. 'café 5', 'almuerzo 15')",
+    aiInputFormatHint:
+      "Consejo: incluye cantidades y separa varios gastos con comas — ej. café 5, almuerzo 15, gasolina 40.",
+    aiInputFixAndRetry: "Corregir e intentar",
     pressEnterMagic: "Presiona Enter para agregar magia",
     categoriesSetupRequired: "¡Se requiere configurar categorías primero!",
     yourFreeTrialEnds: "Tu prueba gratuita termina en",

@@ -86,9 +86,15 @@ jest.mock("@/hooks/useCheckout", () => ({
   }),
 }));
 
-const mockToast = jest.fn();
-jest.mock("@/hooks/use-toast", () => ({
-  useToast: () => ({ toast: mockToast }),
+const mockToastError = jest.fn();
+const mockToastSuccess = jest.fn();
+const mockToastMessage = jest.fn();
+jest.mock("sonner", () => ({
+  toast: Object.assign(jest.fn(), {
+    error: (...args: unknown[]) => mockToastError(...args),
+    success: (...args: unknown[]) => mockToastSuccess(...args),
+    message: (...args: unknown[]) => mockToastMessage(...args),
+  }),
 }));
 
 import { POST as aiParsePost } from "@/app/api/transactions/ai-parse/route";

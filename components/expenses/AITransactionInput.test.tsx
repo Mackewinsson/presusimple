@@ -71,9 +71,15 @@ jest.mock("@/lib/hooks/useFormatMoney", () => ({
   }),
 }));
 
-const mockToast = jest.fn();
-jest.mock("@/hooks/use-toast", () => ({
-  useToast: () => ({ toast: mockToast }),
+const mockToastError = jest.fn();
+const mockToastSuccess = jest.fn();
+const mockToastMessage = jest.fn();
+jest.mock("sonner", () => ({
+  toast: Object.assign(jest.fn(), {
+    error: (...args: unknown[]) => mockToastError(...args),
+    success: (...args: unknown[]) => mockToastSuccess(...args),
+    message: (...args: unknown[]) => mockToastMessage(...args),
+  }),
 }));
 
 import { AITransactionInput } from "./AITransactionInput";
@@ -210,6 +216,89 @@ describe("AITransactionInput voice support", () => {
         expect.objectContaining({
           method: "POST",
           body: expect.stringContaining('"audioBase64":"data:audio/webm;base64,ZmFrZWF1ZGlv"'),
+        })
+      );
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
+
+  it("shows an error sheet when text is missing an amount", async () => {
+    renderWithQueryClient(<AITransactionInput budgetId="budget123" />);
+
+    const textarea = screen.getByPlaceholderText(/Example: coffee 5/i);
+    fireEvent.change(textarea, { target: { value: "coffee without amount" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Transform with AI/i }));
+    });
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/Missing amount/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/include a number for the amount/i)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/Missing amount/i);
+    expect(mockToastError).toHaveBeenCalledWith(
+      "Missing amount",
+      expect.objectContaining({
+        description: expect.stringMatching(/include a number for the amount/i),
+      })
+    );
+  });
+
+  it("shows an error sheet when AI returns no transactions", async () => {
+    const originalFetch = global.fetch;
+    const mockFetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ transactions: [] }),
+    });
+    global.fetch = mockFetch as unknown as typeof fetch;
+
+    try {
+      renderWithQueryClient(<AITransactionInput budgetId="budget123" />);
+
+      const textarea = screen.getByPlaceholderText(/Example: coffee 5/i);
+      fireEvent.change(textarea, { target: { value: "coffee 5" } });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: /Transform with AI/i }));
+      });
+
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(/No transactions found/i)).toBeInTheDocument();
+      expect(within(dialog).getByText(/Try describing your transactions more clearly/i)).toBeInTheDocument();
+      expect(within(dialog).getByText(/separate multiple items with commas/i)).toBeInTheDocument();
+      expect(mockToastError).toHaveBeenCalled();
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
+
+  it("shows an error sheet when the AI parse API fails", async () => {
+    const originalFetch = global.fetch;
+    const mockFetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({ error: "AI service is busy. Please try again." }),
+    });
+    global.fetch = mockFetch as unknown as typeof fetch;
+
+    try {
+      renderWithQueryClient(<AITransactionInput budgetId="budget123" />);
+
+      const textarea = screen.getByPlaceholderText(/Example: coffee 5/i);
+      fireEvent.change(textarea, { target: { value: "coffee 5" } });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: /Transform with AI/i }));
+      });
+
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(/^Error$/i)).toBeInTheDocument();
+      expect(within(dialog).getByText(/Server error/i)).toBeInTheDocument();
+      expect(mockToastError).toHaveBeenCalledWith(
+        "Error",
+        expect.objectContaining({
+          description: expect.stringMatching(/Server error/i),
         })
       );
     } finally {
