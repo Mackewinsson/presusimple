@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   AppBottomSheet,
   AppBottomSheetDescription,
+  AppBottomSheetFooter,
   AppBottomSheetHeader,
   AppBottomSheetTitle,
 } from "@/components/ui/app-bottom-sheet";
@@ -19,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { Sparkles, Zap, XCircle, CheckCircle, AlertCircle, Plus, Minus, AlertTriangle, X, Camera, ImageIcon, Mic, Square, Volume2, Crown } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { parseDecimalInput } from "@/lib/utils/formatMoney";
@@ -44,6 +45,21 @@ interface ParsedTransaction {
   type: "expense" | "income";
   category: string;
   suggestedCategories?: string[]; // New: AI suggestions for better categorization
+}
+
+interface AiInputError {
+  title: string;
+  description: string;
+}
+
+class AiParseRequestError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "AiParseRequestError";
+    this.status = status;
+  }
 }
 
 interface MissingCategory {
@@ -458,6 +474,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
   const { formatAmount } = useFormatMoney();
   const [isOpen, setIsOpen] = useState(false);
   const [showVoiceUpgradeDialog, setShowVoiceUpgradeDialog] = useState(false);
+  const [showParseErrorSheet, setShowParseErrorSheet] = useState(false);
+  const [inputError, setInputError] = useState<AiInputError | null>(null);
   const [description, setDescription] = useState("");
   const [parsedTransactions, setParsedTransactions] = useState<ParsedTransaction[]>([]);
   const [transcript, setTranscript] = useState<string | null>(null);
@@ -482,12 +500,28 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
     cancelRecording,
     clearAudio,
   } = useVoiceRecorder();
-  
-  const { toast } = useToast();
+
   const userId = useUserId();
   const queryClient = useQueryClient();
   const { hasFeatureAccess } = useFeatureFlags();
   const canUseVoiceInput = hasFeatureAccess("transactionVoiceInput");
+
+  const clearInputError = () => {
+    setInputError(null);
+    setShowParseErrorSheet(false);
+  };
+
+  const reportInputError = (
+    title: string,
+    description: string,
+    { openSheet = false }: { openSheet?: boolean } = {}
+  ) => {
+    const nextError = { title, description };
+    setInputError(nextError);
+    setShowParseErrorSheet(openSheet);
+    toast.error(title, { description });
+    triggerHaptic("error");
+  };
 
   // Fetch categories for this budget
   const { data: categories, isLoading: isLoadingCategories, refetch: refetchCategories } = useCategoriesByBudget(budgetId);
@@ -521,12 +555,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       recording_failed: t("voiceRecordingFailed"),
     };
 
-    toast({
-      title: t("error"),
-      description: messageByCode[voiceErrorCode],
-      variant: "destructive",
-    });
-  }, [voiceErrorCode, t, toast]);
+    reportInputError(t("error"), messageByCode[voiceErrorCode], { openSheet: true });
+  }, [voiceErrorCode, t]);
 
   const parseTransactions = useMutation({
     mutationFn: async (payload: {
@@ -550,8 +580,16 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to parse transactions');
+        let message = t("failedToParseTransactions");
+        try {
+          const error = await response.json();
+          if (typeof error?.error === "string" && error.error.trim()) {
+            message = error.error;
+          }
+        } catch {
+          // Keep the localized fallback when the body is not JSON.
+        }
+        throw new AiParseRequestError(message, response.status);
       }
 
       const result = await response.json();
@@ -618,10 +656,11 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
 
   const processImageFile = (file: File) => {
     if (file.size > 10 * 1024 * 1024) {
-      toast({ title: t("error"), description: t("imageTooLarge"), variant: "destructive" });
+      reportInputError(t("error"), t("imageTooLarge"), { openSheet: true });
       return;
     }
 
+    clearInputError();
     setImageFile(file);
     
     // Compress and convert to base64
@@ -686,43 +725,28 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
   const removeImage = () => {
     setImageFile(null);
     setImageBase64(null);
+    clearInputError();
   };
 
   const handleParse = async () => {
     if (description.length > 500) {
-      toast({
-        title: t("error"),
-        description: t("descriptionTooLong"),
-        variant: "destructive",
-      });
+      reportInputError(t("error"), t("descriptionTooLong"), { openSheet: true });
       return;
     }
 
     // Check if categories are loaded
     if (categories?.length === 0) {
-      toast({
-        title: t("error"),
-        description: t("noCategoriesSetup"),
-        variant: "destructive",
-      });
+      reportInputError(t("error"), t("noCategoriesSetup"), { openSheet: true });
       return;
     }
 
     if (!userId?.data) {
-      toast({
-        title: t("error"),
-        description: t("mustBeSignedIn"),
-        variant: "destructive",
-      });
+      reportInputError(t("error"), t("mustBeSignedIn"), { openSheet: true });
       return;
     }
 
     if (!budgetId) {
-      toast({
-        title: t("error"),
-        description: t("noBudgetSelected"),
-        variant: "destructive",
-      });
+      reportInputError(t("error"), t("noBudgetSelected"), { openSheet: true });
       return;
     }
 
@@ -745,22 +769,16 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
 
     // Input validation
     if (!description.trim() && !imageBase64 && !effectiveAudioBase64) {
-      toast({
-        title: t("error"),
-        description: t("enterDescriptionImageOrVoice"),
-        variant: "destructive",
-      });
+      reportInputError(t("error"), t("enterDescriptionImageOrVoice"), { openSheet: true });
       return;
     }
 
     if (!imageBase64 && !effectiveAudioBase64 && !/\d/.test(description)) {
-      toast({
-        title: (t as any)('missingAmount'),
-        description: (t as any)('missingAmountDesc'),
-      });
+      reportInputError(t("missingAmount"), t("missingAmountDesc"), { openSheet: true });
       return;
     }
 
+    clearInputError();
     setParsingMode(effectiveAudioBase64 ? "voice" : imageBase64 ? "image" : "text");
     setIsParsing(true);
     setCurrentStep("analyzing");
@@ -776,10 +794,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       });
 
       if (!result.transactions || result.transactions.length === 0) {
-        toast({
-          title: t("aiNoTransactionsFound"),
-          description: t("tryDescribingClearly"),
-          variant: "destructive",
+        reportInputError(t("aiNoTransactionsFound"), t("tryDescribingClearly"), {
+          openSheet: true,
         });
         return;
       }
@@ -799,10 +815,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       });
 
       if (validTransactions.length === 0) {
-        toast({
-          title: t("invalidTransactions"),
-          description: t("couldNotParseValid"),
-          variant: "destructive",
+        reportInputError(t("invalidTransactions"), t("couldNotParseValid"), {
+          openSheet: true,
         });
         return;
       }
@@ -810,25 +824,32 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       setCurrentStep("complete");
       setTranscript(typeof result.transcript === "string" && result.transcript.trim() ? result.transcript.trim() : null);
       setParsedTransactions(validTransactions);
+      clearInputError();
       setIsOpen(true);
       
     } catch (error) {
       console.error("Failed to parse transactions:", error);
       let errorMessage = t("failedToParseTransactions");
-      if (error instanceof Error) {
-        if (error.message.includes("rate limit")) {
-          errorMessage = t("tooManyRequests");
-        } else if (error.message.includes("network")) {
-          errorMessage = t("networkError");
-        } else if (error.message.includes("401")) {
-          errorMessage = t("authError");
-        } else if (error.message.includes("500")) {
-          errorMessage = t("serverError");
-        } else {
-          errorMessage = error.message;
-        }
+      const status = error instanceof AiParseRequestError ? error.status : undefined;
+      const rawMessage = error instanceof Error ? error.message.toLowerCase() : "";
+
+      if (status === 429 || rawMessage.includes("rate limit") || rawMessage.includes("too many")) {
+        errorMessage = t("tooManyRequests");
+      } else if (status === 401 || status === 403 || rawMessage.includes("401") || rawMessage.includes("auth")) {
+        errorMessage = t("authError");
+      } else if (
+        (status !== undefined && status >= 500) ||
+        rawMessage.includes("500") ||
+        rawMessage.includes("server")
+      ) {
+        errorMessage = t("serverError");
+      } else if (rawMessage.includes("network") || rawMessage.includes("fetch")) {
+        errorMessage = t("networkError");
+      } else if (error instanceof Error && error.message.trim()) {
+        errorMessage = error.message;
       }
-      toast({ title: t("error"), description: errorMessage, variant: "destructive", });
+
+      reportInputError(t("error"), errorMessage, { openSheet: true });
     } finally {
       clearTimeout(parsingTimer);
       clearTimeout(matchingTimer);
@@ -838,21 +859,15 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
 
   const handleConfirm = async (transactions: ParsedTransaction[], newCategoriesToCreate: CategoryBudget[]) => {
     if (transactions.length === 0) {
-      toast({
-        title: t("error"),
-        description: t("noTransactionsToSave"),
-        variant: "destructive",
-      });
+      toast.error(t("error"), { description: t("noTransactionsToSave") });
       return;
     }
 
     // Check if we have sufficient budget
     const totalBudgetNeeded = newCategoriesToCreate.reduce((sum, cat) => sum + cat.budgeted, 0);
     if (totalBudgetNeeded > availableBudget) {
-      toast({
-        title: t("insufficientBudgetTitle"),
+      toast.error(t("insufficientBudgetTitle"), {
         description: `${t("insufficientBudgetDesc")} (${formatAmount(totalBudgetNeeded)} > ${formatAmount(availableBudget)})`,
-        variant: "destructive",
       });
       return;
     }
@@ -863,8 +878,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       const createdCategories = new Map<string, any>();
       
       if (newCategoriesToCreate.length > 0) {
-        toast({
-          title: t("creatingCategories"),
+        toast.message(t("creatingCategories"), {
           description: t("creatingCategoriesDesc"),
         });
 
@@ -874,10 +888,8 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             createdCategories.set(categoryData.name.toLowerCase(), newCategory);
           } catch (error) {
             console.error(`Failed to create category ${categoryData.name}:`, error);
-            toast({
-              title: t("error"),
+            toast.error(t("error"), {
               description: `${t("failedToCreateCategory")}: "${categoryData.name}"`,
-              variant: "destructive",
             });
             return;
           }
@@ -935,17 +947,12 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       
       if (successful > 0) {
         triggerHaptic("success");
-        toast({
-          title: t("success"),
+        toast.success(t("success"), {
           description: `${successful} ${t("transactionsSaved")}${failed > 0 ? `, ${failed} ${t("transactionsFailed")}` : ''}${newCategoriesToCreate.length > 0 ? `, ${newCategoriesToCreate.length} ${t("categoriesCreated")}` : ''}`,
         });
       } else {
         triggerHaptic("error");
-        toast({
-          title: t("error"),
-          description: t("failedToSaveAny"),
-          variant: "destructive",
-        });
+        toast.error(t("error"), { description: t("failedToSaveAny") });
         return;
       }
       
@@ -956,6 +963,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       clearAudio();
       setTranscript(null);
       setParsedTransactions([]);
+      clearInputError();
       setIsOpen(false);
       
       // Refresh data
@@ -983,11 +991,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
       }
       
       triggerHaptic("error");
-      toast({
-        title: t("error"),
-        description: errorMessage,
-        variant: "destructive",
-      });
+      toast.error(t("error"), { description: errorMessage });
     } finally {
       setIsSaving(false);
     }
@@ -1001,6 +1005,7 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
     clearAudio();
     setTranscript(null);
     setParsedTransactions([]);
+    clearInputError();
     setIsOpen(false);
   };
 
@@ -1185,7 +1190,10 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
             />
             <Textarea
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (inputError) clearInputError();
+              }}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
               disabled={
@@ -1194,7 +1202,12 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               placeholder={
                 imageBase64 || audioBase64 ? t("addOptionalDescription") : t("aiExample")
               }
-              className="min-h-[104px] sm:min-h-[44px] max-h-[180px] w-full flex-1 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0"
+              aria-invalid={Boolean(inputError)}
+              aria-describedby={inputError ? "ai-transaction-input-error" : undefined}
+              className={cn(
+                "min-h-[104px] sm:min-h-[44px] max-h-[180px] w-full flex-1 resize-none border-0 bg-transparent px-0 py-1.5 text-base shadow-none placeholder:text-sm placeholder:text-muted-foreground/60 focus-visible:ring-0 focus-visible:ring-offset-0",
+                inputError && "text-destructive"
+              )}
               rows={3}
               style={{ fieldSizing: "content" } as React.CSSProperties}
             />
@@ -1203,7 +1216,10 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
                 type="button"
                 variant="ghost"
                 size="icon"
-                onClick={() => setDescription("")}
+                onClick={() => {
+                  setDescription("");
+                  clearInputError();
+                }}
                 className="btn-compact mt-1 sm:mt-0 min-h-[36px] min-w-[36px] shrink-0 touch-manipulation rounded-full text-muted-foreground hover:text-foreground sm:min-h-[34px] sm:min-w-[34px]"
                 aria-label="Clear description"
               >
@@ -1211,6 +1227,30 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
               </Button>
             )}
           </div>
+
+          {inputError && (
+            <div
+              id="ai-transaction-input-error"
+              role="alert"
+              className="flex items-start gap-2 border-t border-destructive/30 bg-destructive/10 px-3.5 py-2.5 sm:px-4"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-destructive">{inputError.title}</p>
+                <p className="text-xs text-destructive/90">{inputError.description}</p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={clearInputError}
+                className="min-h-[32px] min-w-[32px] shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                aria-label={t("gotIt")}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
 
           {!isRecording && (
             <KeyboardAwareSticky
@@ -1359,6 +1399,46 @@ export const AITransactionInput = ({ budgetId }: { budgetId: string }) => {
         <div className="pb-2 pt-1">
           <UpgradeToProCTA feature="transactionVoiceInput" className="border-0 shadow-none" />
         </div>
+      </AppBottomSheet>
+
+      <AppBottomSheet
+        open={showParseErrorSheet && Boolean(inputError)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setShowParseErrorSheet(false);
+          }
+        }}
+        contentClassName="sm:max-w-md"
+      >
+        <AppBottomSheetHeader className="space-y-2 text-left">
+          <AppBottomSheetTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <AlertCircle className="h-5 w-5 shrink-0 text-destructive" />
+            {inputError?.title || t("error")}
+          </AppBottomSheetTitle>
+          <AppBottomSheetDescription className="text-left text-sm text-muted-foreground">
+            {inputError?.description}
+          </AppBottomSheetDescription>
+        </AppBottomSheetHeader>
+        <div className="rounded-lg border border-border/60 bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+          {t("aiInputFormatHint")}
+        </div>
+        <AppBottomSheetFooter className="gap-2 sm:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-[44px] w-full touch-manipulation sm:w-auto"
+            onClick={() => setShowParseErrorSheet(false)}
+          >
+            {t("gotIt")}
+          </Button>
+          <Button
+            type="button"
+            className="accent-fill min-h-[44px] w-full touch-manipulation font-semibold sm:w-auto"
+            onClick={() => setShowParseErrorSheet(false)}
+          >
+            {t("aiInputFixAndRetry")}
+          </Button>
+        </AppBottomSheetFooter>
       </AppBottomSheet>
     </>
   );
