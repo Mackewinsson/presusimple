@@ -291,13 +291,19 @@
     line-height: 1.125rem;
   }
 
-  /* Touch-friendly interactive elements */
-  button:not(.btn-compact),
-  [role="button"]:not(.btn-compact),
+  /* Touch-friendly interactive elements.
+     Exclude native-looking toggles — min 44×44 turns a pill Switch into a circle. */
+  button:not(.btn-compact):not([role="switch"]),
+  [role="button"]:not(.btn-compact):not([role="switch"]),
   input[type="submit"]:not(.btn-compact),
   input[type="button"]:not(.btn-compact) {
     min-height: 44px;
     min-width: 44px;
+    touch-action: manipulation;
+  }
+
+  button[role="switch"],
+  [role="switch"] {
     touch-action: manipulation;
   }
 
