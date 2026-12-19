@@ -12,7 +12,7 @@ import PrivateModeToggle from "@/components/PrivateModeToggle";
 import SubscriptionButton from "@/components/SubscriptionButton";
 import AccessRestricted from "@/components/AccessRestricted";
 import { TrialStatus } from "@/components/TrialStatus";
-import { History, AlertTriangle } from "lucide-react";
+import { History, AlertTriangle, CreditCard } from "lucide-react";
 import { AdminNavLink } from "@/components/admin/AdminNavLink";
 import { AppIcon } from "@/components/ui/app-icon";
 import SignOutButton from "@/components/SignOutButton";
@@ -38,7 +38,13 @@ import { ReferralCard } from "@/components/referral/ReferralCard";
 import { PartnerActivityCard } from "@/components/budget/PartnerActivityCard";
 import { AIAdvisorTeaser } from "@/components/budget/AIAdvisorTeaser";
 import { LifetimeSavingsCard } from "@/components/budget/LifetimeSavingsCard";
-import { getHistoryBasePath } from "@/lib/budget-routes";
+import { LifetimeDebtCard } from "@/components/budget/LifetimeDebtCard";
+import { DebtInvitePrompt } from "@/components/debt/DebtInvitePrompt";
+import { ReceivableBudgetList } from "@/components/debt/ReceivableBudgetList";
+import { getBudgetDebtPath, getHistoryBasePath } from "@/lib/budget-routes";
+import { useDebtFeatureEnabled } from "@/lib/hooks/useDebtFeatureEnabled";
+import { useDebts } from "@/lib/hooks/useDebtQueries";
+import { sumViewerDebtRemaining } from "@/lib/debt/progress";
 
 import { useState, useEffect } from "react";
 import { useSilentSync } from "@/hooks/useSilentSync";
@@ -72,6 +78,16 @@ function BudgetAppContent() {
   const planFeatureFlags = usePlanFeatureFlags();
   const remoteFeatureFlags = useRemoteFeatureFlags();
   const isAIFeatureFlagEnabled = remoteFeatureFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY);
+  const debtEnabled = useDebtFeatureEnabled();
+  const { data: debts = [] } = useDebts(debtEnabled && !!userId);
+  const debtRemainingTotal = sumViewerDebtRemaining(
+    debts.map((debt) => ({
+      remainingAmount: debt.remainingAmount,
+      direction: debt.direction,
+      viewerRole: debt.viewerRole,
+      collaboratorStatus: debt.collaborator?.status,
+    }))
+  );
 
   // Handle return from Lemon Squeezy checkout: refresh subscription data, clear URL
   const checkoutSuccess = searchParams.get("checkout");
@@ -158,6 +174,7 @@ function BudgetAppContent() {
 
   return (
     <ErrorBoundary>
+      <DebtInvitePrompt />
       <StreakEncouragementTrigger />
       <ZbbTutorialTrigger />
       <MobileAppShell>
@@ -192,6 +209,17 @@ function BudgetAppContent() {
                   showText={true}
                   className="flex items-center gap-1.5 sm:gap-2 text-muted-foreground hover:text-foreground border-border bg-card/50 backdrop-blur-sm"
                 />
+                {debtEnabled && (
+                  <Link
+                    href={getBudgetDebtPath(pathname || "/budget")}
+                    className="flex items-center gap-1.5 sm:gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <span className="hidden sm:inline text-sm sm:text-base">
+                      {t("debtTab")}
+                    </span>
+                  </Link>
+                )}
                 <Link
                   href={getHistoryBasePath(pathname || "/budget")}
                   className="flex items-center gap-1.5 sm:gap-2 text-muted-foreground hover:text-foreground transition-colors"
@@ -262,6 +290,7 @@ function BudgetAppContent() {
               />
             )}
             <AIAdvisorTeaser hasBudget={!!budget} />
+            {debtEnabled && budget && <ReceivableBudgetList />}
             <ReferralCard />
 
             {accessControl.canCreateBudget && (
@@ -286,6 +315,14 @@ function BudgetAppContent() {
             <LifetimeSavingsCard
               total={(user as { lifetimeSavingsTotal?: number } | null)?.lifetimeSavingsTotal ?? 0}
             />
+            {debtEnabled && (
+              <div className="mt-5 sm:mt-6 md:mt-8">
+                <LifetimeDebtCard
+                  total={debtRemainingTotal}
+                  onOpen={() => router.push(getBudgetDebtPath(pathname || "/budget"))}
+                />
+              </div>
+            )}
           </div>
         )}
         </PullToRefresh>

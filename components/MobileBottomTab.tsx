@@ -6,14 +6,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useViewport, useViewportHeight } from "@/hooks/useViewport";
 import { useTranslation } from "@/lib/i18n";
-import { Wallet, History, Settings, Shield, Sparkles } from "lucide-react";
+import { Wallet, History, Settings, Shield, Sparkles, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   getBudgetBasePath,
   getBudgetAiAdvisorPath,
+  getBudgetDebtPath,
   getHistoryBasePath,
   isBudgetAiAdvisorPath,
+  isBudgetDebtPath,
 } from "@/lib/budget-routes";
+import { useDebtFeatureEnabled } from "@/lib/hooks/useDebtFeatureEnabled";
 import { useIsAdmin } from "@/lib/hooks";
 import { useFeatureFlags as useRemoteFeatureFlags } from "@/hooks/useFeatureFlags";
 import { useFeatureFlags as usePlanFeatureFlags } from "@/lib/hooks/useFeatureFlags";
@@ -34,11 +37,13 @@ interface TabItem {
 function buildTabItems(
   pathname: string,
   includeAdmin: boolean,
-  includeAdvisor: boolean
+  includeAdvisor: boolean,
+  includeDebt: boolean
 ): TabItem[] {
   const budgetBase = getBudgetBasePath(pathname);
   const historyBase = getHistoryBasePath(pathname);
   const advisorBase = getBudgetAiAdvisorPath(pathname);
+  const debtBase = getBudgetDebtPath(pathname);
   const items: TabItem[] = [
     {
       href: budgetBase,
@@ -50,9 +55,20 @@ function buildTabItems(
         (p.startsWith(budgetBase + "/") &&
           p !== budgetBase + "/settings" &&
           p !== budgetBase + "/add" &&
-          !isBudgetAiAdvisorPath(p)),
+          !isBudgetAiAdvisorPath(p) &&
+          !isBudgetDebtPath(p)),
     },
   ];
+
+  if (includeDebt) {
+    items.push({
+      href: debtBase,
+      icon: CreditCard,
+      label: "Debt",
+      translationKey: "debtTab",
+      isActive: isBudgetDebtPath,
+    });
+  }
 
   if (includeAdvisor) {
     items.push({
@@ -106,6 +122,7 @@ export default function MobileBottomTab() {
   const includeAdvisor =
     remoteFlags.isFeatureEnabled(AI_ADVISOR_REMOTE_FLAG_KEY) &&
     hasFeatureAccess("aiAdvisor");
+  const includeDebt = useDebtFeatureEnabled();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -138,7 +155,7 @@ export default function MobileBottomTab() {
       aria-hidden={isKeyboardOpen}
     >
       <div className="flex items-center justify-around px-2 pt-0 pb-2">
-        {buildTabItems(pathname, isAdmin, includeAdvisor).map((item) => {
+        {buildTabItems(pathname, isAdmin, includeAdvisor, includeDebt).map((item) => {
           const Icon = item.icon;
           const isActive = item.isActive ? item.isActive(pathname) : pathname === item.href;
 

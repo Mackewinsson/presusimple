@@ -17,6 +17,7 @@ import {
   isBudgetAiAdvisorDetailPath,
   isBudgetAiAdvisorListPath,
   isBudgetAiAdvisorPath,
+  isBudgetDebtPath,
   isHistoryListPath,
   isHistorySubPath,
 } from "@/lib/budget-routes";
@@ -55,6 +56,7 @@ export default function MobileHeader({
     if (backHref) return backHref;
     if (isBudgetAddPath(pathname)) return budgetBase;
     if (pathname.startsWith(budgetBase + "/settings")) return budgetBase;
+    if (isBudgetDebtPath(pathname)) return budgetBase;
     if (isBudgetAiAdvisorDetailPath(pathname)) {
       return getBudgetAiAdvisorPath(pathname);
     }
@@ -71,6 +73,7 @@ export default function MobileHeader({
     return (
       isBudgetAddPath(pathname) ||
       pathname.startsWith(budgetBase + "/settings") ||
+      isBudgetDebtPath(pathname) ||
       isBudgetAiAdvisorDetailPath(pathname) ||
       isHistoryListPath(pathname) ||
       isHistorySubPath(pathname)
@@ -81,6 +84,7 @@ export default function MobileHeader({
     if (title) return title;
     if (isBudgetAddPath(pathname)) return t("addTransaction");
     if (pathname.startsWith(budgetBase + "/settings")) return t("settings");
+    if (isBudgetDebtPath(pathname)) return t("debtTab");
     if (isBudgetAiAdvisorDetailPath(pathname)) return t("aiAdvisorPlan");
     if (isBudgetAiAdvisorPath(pathname)) return t("aiAdvisorTitle");
     if (pathname.startsWith("/history") || pathname.startsWith("/es/history")) {
