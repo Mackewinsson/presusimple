@@ -7,7 +7,11 @@ import User from "@/models/User";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { clearCycleSavingsAndAccrueLifetime } from "@/lib/budget/clear-cycle-savings";
-import { CATEGORY_TYPE_SAVINGS } from "@/lib/constants/category-types";
+import {
+  CATEGORY_TYPE_DEBT,
+  CATEGORY_TYPE_RECEIVABLE,
+  CATEGORY_TYPE_SAVINGS,
+} from "@/lib/constants/category-types";
 
 /**
  * @swagger
@@ -74,7 +78,16 @@ export async function POST(request: NextRequest) {
 
     // Reset remaining (non-savings) categories: spent → 0
     await Category.updateMany(
-      { budgetId: budget._id, type: { $ne: CATEGORY_TYPE_SAVINGS } },
+      {
+        budgetId: budget._id,
+        type: {
+          $nin: [
+            CATEGORY_TYPE_SAVINGS,
+            CATEGORY_TYPE_DEBT,
+            CATEGORY_TYPE_RECEIVABLE,
+          ],
+        },
+      },
       { $set: { spent: 0 } }
     );
 

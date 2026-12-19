@@ -27,4 +27,20 @@ describe("category types", () => {
       "Fun",
     ]);
   });
+
+  it("pins receivables and debts after savings", () => {
+    const sorted = sortCategoriesWithSavingsFirst([
+      { name: "Food", type: "standard", order: 0 },
+      { name: "Visa", type: "debt", order: 3 },
+      { name: "Loan back", type: "receivable", order: 4 },
+      { name: "Savings", type: "savings", order: 5 },
+    ]);
+    expect(sorted.map((c) => c.name)).toEqual([
+      "Savings",
+      "Loan back",
+      "Visa",
+      "Food",
+    ]);
+  });
 });
+

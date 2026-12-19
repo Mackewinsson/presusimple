@@ -38,6 +38,7 @@ jest.mock('@/lib/hooks/useCurrencyQueries', () => ({
     isLoading: false,
   }),
   useCurrentCurrency: () => ({ code: 'USD', symbol: '$', name: 'US Dollar' }),
+  useCurrentDecimalSeparator: () => 'dot',
   currencies: [{ code: 'USD', symbol: '$', name: 'US Dollar' }],
 }));
 
