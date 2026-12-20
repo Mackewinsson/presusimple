@@ -47,7 +47,7 @@ Gate with `useIsMobileChrome()` (`max-width: 767px`). Desktop keeps the previous
 - **Splash**: cold-open logo splash in standalone PWA (`PWASplashScreen` + early-paint script in `app/layout.tsx`). Once per session; desktop/browser tabs skip it. iOS also has static `startupImage` splash assets under `public/splash/`.
 - **Safe area (top)**: `.safe-area-top` on `MobileHeader`; mobile-standalone `body` top inset when no header.
 - **Toasts**: `MobileAwareToaster` — bottom-center + tab offset below `md`; desktop keeps default Sonner placement.
-- **Keyboard**: `KeyboardAwareSticky` (+ optional `stickyOnMobile`) only lifts / pins when `useIsMobileChrome()`.
+- **Keyboard**: `KeyboardAvoidance` (root layout) keeps the focused field fully above the keyboard on mobile chrome; `KeyboardAwareSticky` (+ optional `stickyOnMobile`) lifts sticky CTAs. Bottom sheets sit on `--keyboard-inset`. Desktop is unchanged.
 - **Lists**: swipe-to-reveal delete on mobile only (`ExpenseItem`); desktop keeps icon delete.
 - **Refresh**: `PullToRefresh` is a no-op wrapper on desktop (children only).
 - **Haptics**: `lib/haptics.ts` — light feedback on save/delete/confirm; no-op when Vibration API is unavailable.
