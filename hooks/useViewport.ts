@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { viewportUtils } from '@/lib/viewport';
-import { isKeyboardOpenFromHeights } from '@/lib/constants/keyboard';
 import { getKeyboardInset } from '@/lib/keyboard/avoidance';
+import { readKeyboardOpenState } from '@/lib/keyboard/viewport-keyboard';
 
 /**
  * Custom hook for viewport detection and utilities
@@ -148,6 +148,7 @@ export function useViewportHeight() {
   const [height, setHeight] = useState(0);
   const [visualHeight, setVisualHeight] = useState(0);
   const [offsetTop, setOffsetTop] = useState(0);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -156,6 +157,7 @@ export function useViewportHeight() {
       setHeight(window.innerHeight);
       setVisualHeight(window.visualViewport?.height || window.innerHeight);
       setOffsetTop(window.visualViewport?.offsetTop || 0);
+      setIsKeyboardOpen(readKeyboardOpenState().isKeyboardOpen);
     };
 
     updateHeight();
@@ -190,7 +192,7 @@ export function useViewportHeight() {
     height,
     visualHeight,
     offsetTop,
-    isKeyboardOpen: isKeyboardOpenFromHeights(height, visualHeight),
+    isKeyboardOpen,
     keyboardHeight,
     keyboardInset,
   };

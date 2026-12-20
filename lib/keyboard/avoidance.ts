@@ -1,7 +1,5 @@
-import {
-  KEYBOARD_REVEAL_PADDING_PX,
-  isKeyboardOpenFromHeights,
-} from "@/lib/constants/keyboard";
+import { KEYBOARD_REVEAL_PADDING_PX } from "@/lib/constants/keyboard";
+import { readKeyboardOpenState } from "@/lib/keyboard/viewport-keyboard";
 
 const NON_TEXT_INPUT_TYPES = new Set([
   "button",
@@ -164,7 +162,7 @@ export function revealFieldFully(
   padding: number = KEYBOARD_REVEAL_PADDING_PX
 ): void {
   const metrics = readVisualViewportMetrics();
-  if (!isKeyboardOpenFromHeights(metrics.layoutHeight, metrics.visualHeight)) {
+  if (!readKeyboardOpenState().isKeyboardOpen) {
     return;
   }
 

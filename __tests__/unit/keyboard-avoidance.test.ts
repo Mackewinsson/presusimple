@@ -6,6 +6,7 @@ import {
   revealFieldFully,
 } from "@/lib/keyboard/avoidance";
 import { KEYBOARD_REVEAL_PADDING_PX } from "@/lib/constants/keyboard";
+import { resetRestingViewportHeight } from "@/lib/keyboard/viewport-keyboard";
 
 describe("getKeyboardInset", () => {
   it("uses the covered layout bottom, including visual-viewport pan", () => {
@@ -93,6 +94,10 @@ describe("isTextEntryElement", () => {
 describe("revealFieldFully", () => {
   const originalInnerHeight = window.innerHeight;
   const originalVisualViewport = window.visualViewport;
+
+  beforeEach(() => {
+    resetRestingViewportHeight();
+  });
 
   afterEach(() => {
     Object.defineProperty(window, "innerHeight", {

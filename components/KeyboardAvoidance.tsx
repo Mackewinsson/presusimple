@@ -7,8 +7,8 @@ import {
   KEYBOARD_OPEN_DATA_ATTR,
   VISUAL_VIEWPORT_HEIGHT_CSS_VAR,
   VISUAL_VIEWPORT_OFFSET_TOP_CSS_VAR,
-  isKeyboardOpenFromHeights,
 } from "@/lib/constants/keyboard";
+import { readKeyboardOpenState } from "@/lib/keyboard/viewport-keyboard";
 import {
   getKeyboardInset,
   isTextEntryElement,
@@ -29,10 +29,9 @@ function clearKeyboardCssVars(root: HTMLElement): void {
 
 function syncKeyboardCssVars(root: HTMLElement): boolean {
   const metrics = readVisualViewportMetrics();
-  const keyboardOpen = isKeyboardOpenFromHeights(
-    metrics.layoutHeight,
-    metrics.visualHeight
-  );
+  const keyboardOpen = readKeyboardOpenState().isKeyboardOpen;
+  // Android resize already shrinks the layout, so inset stays ~0.
+  // iOS overlays the keyboard, so inset lifts sheets and sticky actions.
   const inset = keyboardOpen ? getKeyboardInset(metrics) : 0;
 
   root.style.setProperty(KEYBOARD_INSET_CSS_VAR, `${inset}px`);
