@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { categoryApi, Category } from "../api";
+import { categoryApi, Category, type CategoryUpdates } from "../api";
 import { toast } from "sonner";
 
 // Query keys
@@ -55,7 +55,7 @@ export const useUpdateCategory = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, updates }: { id: string; updates: Partial<Category> }) =>
+    mutationFn: ({ id, updates }: { id: string; updates: CategoryUpdates }) =>
       categoryApi.updateCategory(id, updates),
     onSuccess: (data, variables) => {
       // Update the cache directly
