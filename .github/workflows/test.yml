@@ -32,6 +32,14 @@ jobs:
     - name: Run type check
       run: npm run type-check
 
+    - name: Build app for keyboard e2e
+      run: npm run build
+      env:
+        MONGODB_URI: mongodb://127.0.0.1:27017/sinfuga-e2e
+        NEXTAUTH_URL: http://127.0.0.1:3017
+        NEXTAUTH_SECRET: keyboard-e2e-secret
+        NEXT_PUBLIC_APP_URL: http://127.0.0.1:3017
+
     - name: Run tests
       run: npm test -- --coverage --watchAll=false
 

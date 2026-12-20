@@ -17,6 +17,15 @@ const BASE_URL =
   process.env.KEYBOARD_E2E_BASE_URL || `http://127.0.0.1:${PORT}`;
 
 jest.setTimeout(60000);
+
+const SERVER_ENV = {
+  ...process.env,
+  NEXTAUTH_URL: BASE_URL,
+  NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || "keyboard-e2e-secret",
+  MONGODB_URI:
+    process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/sinfuga-e2e",
+  NEXT_PUBLIC_APP_URL: BASE_URL,
+};
 const REGISTER_PATH = "/auth/register";
 const SHORT_FIELD_HEIGHT_PX = 32;
 const REVEAL_PADDING_PX = 16;
@@ -51,9 +60,18 @@ function ping(url: string): Promise<boolean> {
   });
 }
 
-async function waitForServer(url: string, timeoutMs = 60000): Promise<void> {
+async function waitForServer(
+  url: string,
+  child: ChildProcess | null,
+  timeoutMs = 60000
+): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
+    if (child && child.exitCode !== null) {
+      throw new Error(
+        `Keyboard e2e server exited with code ${child.exitCode} before ${url} became ready`
+      );
+    }
     if (await ping(url)) {
       return;
     }
@@ -62,29 +80,50 @@ async function waitForServer(url: string, timeoutMs = 60000): Promise<void> {
   throw new Error(`Timed out waiting for ${url}`);
 }
 
+function ensureProductionBuild(): void {
+  if (existsSync(path.join(ROOT, ".next", "BUILD_ID"))) {
+    return;
+  }
+  execSync("npm run build", {
+    cwd: ROOT,
+    stdio: "inherit",
+    env: SERVER_ENV,
+  });
+}
+
 async function ensureAppServer(): Promise<void> {
   if (await ping(`${BASE_URL}${REGISTER_PATH}`)) {
     return;
   }
 
-  if (!existsSync(path.join(ROOT, ".next"))) {
-    execSync("npm run build", { cwd: ROOT, stdio: "inherit" });
-  }
+  ensureProductionBuild();
 
   const nextBin = path.join(ROOT, "node_modules", "next", "dist", "bin", "next");
-  server = spawn(process.execPath, [nextBin, "start", "-p", String(PORT)], {
-    cwd: ROOT,
-    env: {
-      ...process.env,
-      NEXTAUTH_URL: BASE_URL,
-      NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || "keyboard-e2e-secret",
-      MONGODB_URI:
-        process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/sinfuga-e2e",
-    },
-    stdio: "ignore",
+  let serverOutput = "";
+  server = spawn(
+    process.execPath,
+    [nextBin, "start", "-H", "127.0.0.1", "-p", String(PORT)],
+    {
+      cwd: ROOT,
+      env: SERVER_ENV,
+      stdio: ["ignore", "pipe", "pipe"],
+    }
+  );
+  server.stdout?.on("data", (chunk) => {
+    serverOutput += String(chunk);
+  });
+  server.stderr?.on("data", (chunk) => {
+    serverOutput += String(chunk);
   });
   startedServer = true;
-  await waitForServer(`${BASE_URL}${REGISTER_PATH}`);
+
+  try {
+    await waitForServer(`${BASE_URL}${REGISTER_PATH}`, server);
+  } catch (error) {
+    throw new Error(
+      `${error instanceof Error ? error.message : String(error)}\n${serverOutput}`
+    );
+  }
 }
 
 async function dismissCookieBanner(page: Page): Promise<void> {
@@ -206,7 +245,7 @@ describe("E2E: mobile keyboard avoidance", () => {
       headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
-  }, 120000);
+  }, 300000);
 
   afterAll(async () => {
     await browser?.close();
