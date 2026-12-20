@@ -9,6 +9,7 @@ import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import NotificationPrompt from "@/components/NotificationPrompt";
 import NotificationResync from "@/components/NotificationResync";
 import ViewportOptimizer from "@/components/ViewportOptimizer";
+import { KeyboardAvoidance } from "@/components/KeyboardAvoidance";
 import PWASplashScreen from "@/components/PWASplashScreen";
 import MobileBottomTab from "@/components/MobileBottomTab";
 import {
@@ -229,6 +230,7 @@ export default function RootLayout({
         <HtmlLangSetter />
         <GoogleAnalytics />
         <ViewportOptimizer />
+        <KeyboardAvoidance />
         <PWASplashScreen />
         <ThemeProvider>
           <PrivateModeProvider>

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { viewportUtils } from '@/lib/viewport';
-import { isKeyboardOpenFromHeights } from '@/lib/constants/keyboard';
+import { getKeyboardInset } from '@/lib/keyboard/avoidance';
+import { readKeyboardOpenState } from '@/lib/keyboard/viewport-keyboard';
 
 /**
  * Custom hook for viewport detection and utilities
@@ -146,6 +147,8 @@ export function usePWAViewport() {
 export function useViewportHeight() {
   const [height, setHeight] = useState(0);
   const [visualHeight, setVisualHeight] = useState(0);
+  const [offsetTop, setOffsetTop] = useState(0);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -153,6 +156,8 @@ export function useViewportHeight() {
     const updateHeight = () => {
       setHeight(window.innerHeight);
       setVisualHeight(window.visualViewport?.height || window.innerHeight);
+      setOffsetTop(window.visualViewport?.offsetTop || 0);
+      setIsKeyboardOpen(readKeyboardOpenState().isKeyboardOpen);
     };
 
     updateHeight();
@@ -162,6 +167,7 @@ export function useViewportHeight() {
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', updateHeight);
+      window.visualViewport.addEventListener('scroll', updateHeight);
     }
 
     return () => {
@@ -170,16 +176,24 @@ export function useViewportHeight() {
       
       if (window.visualViewport) {
         window.visualViewport.removeEventListener('resize', updateHeight);
+        window.visualViewport.removeEventListener('scroll', updateHeight);
       }
     };
   }, []);
 
   const keyboardHeight = Math.max(0, height - visualHeight);
+  const keyboardInset = getKeyboardInset({
+    layoutHeight: height,
+    visualHeight,
+    offsetTop,
+  });
 
   return {
     height,
     visualHeight,
-    isKeyboardOpen: isKeyboardOpenFromHeights(height, visualHeight),
+    offsetTop,
+    isKeyboardOpen,
     keyboardHeight,
+    keyboardInset,
   };
 }
