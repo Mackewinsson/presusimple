@@ -185,6 +185,7 @@ export async function POST(request: NextRequest) {
     const category = new Category({
       name: trimmedName,
       budgeted: budgetedAmount,
+      plannedBudgeted: budgetedAmount,
       spent: 0,
       budgetId,
       order: nextOrder,

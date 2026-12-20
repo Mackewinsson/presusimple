@@ -4,6 +4,10 @@ import Category from "@/models/Category";
 import Expense from "@/models/Expense";
 import Budget from "@/models/Budget";
 import { buildExactNameRegex } from "@/lib/utils/normalizeName";
+import {
+  buildCategoryBudgetAmounts,
+  shouldApplyBudgetChangeToNext,
+} from "@/lib/budget/planned-budget";
 
 const DUPLICATE_CATEGORY_NAME_ERROR = "A category with this name already exists";
 
@@ -25,7 +29,12 @@ export async function PUT(
       );
     }
 
-    const update: { name?: string; budgeted?: number; order?: number } = {};
+    const update: {
+      name?: string;
+      budgeted?: number;
+      plannedBudgeted?: number;
+      order?: number;
+    } = {};
     if (body.name !== undefined) {
       const trimmedName = body.name.trim();
       if (!trimmedName) {
@@ -50,7 +59,26 @@ export async function PUT(
 
       update.name = trimmedName;
     }
-    if (body.budgeted !== undefined) update.budgeted = body.budgeted;
+    if (body.budgeted !== undefined) {
+      if (
+        body.applyToNextBudget !== undefined &&
+        typeof body.applyToNextBudget !== "boolean"
+      ) {
+        return NextResponse.json(
+          { error: "applyToNextBudget must be a boolean" },
+          { status: 400 }
+        );
+      }
+
+      const amounts = buildCategoryBudgetAmounts({
+        currentBudgeted: existingCategory.budgeted,
+        currentPlannedBudgeted: existingCategory.plannedBudgeted,
+        nextBudgeted: Number(body.budgeted),
+        applyToNextBudget: shouldApplyBudgetChangeToNext(body.applyToNextBudget),
+      });
+      update.budgeted = amounts.budgeted;
+      update.plannedBudgeted = amounts.plannedBudgeted;
+    }
     if (body.order !== undefined) update.order = body.order;
 
     if (Object.keys(update).length === 0) {

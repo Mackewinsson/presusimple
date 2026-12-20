@@ -382,13 +382,35 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     }
   };
 
-  const handleTransferBudget = async (plan: {
-    sourceId: string;
-    targetId: string;
-    amount: number;
-    sourceNextBudgeted: number;
-    targetNextBudgeted: number;
-  }) => {
+  const handleRaiseBudgetFix = async (
+    categoryId: string,
+    nextBudgeted: number,
+    applyToNextBudget: boolean
+  ) => {
+    const category = categories.find(
+      (c) => c._id === categoryId || c.id === categoryId
+    );
+    if (!category) {
+      toast.error(t("coverOverageFailed"));
+      return;
+    }
+
+    await updateCategoryMutation.mutateAsync({
+      id: categoryId,
+      updates: { budgeted: nextBudgeted, applyToNextBudget },
+    });
+  };
+
+  const handleTransferBudget = async (
+    plan: {
+      sourceId: string;
+      targetId: string;
+      amount: number;
+      sourceNextBudgeted: number;
+      targetNextBudgeted: number;
+    },
+    applyToNextBudget: boolean
+  ) => {
     const source = categories.find(
       (c) => c._id === plan.sourceId || c.id === plan.sourceId
     );
@@ -403,11 +425,17 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     // Free budget on the source first, then raise the overspent target.
     await updateCategoryMutation.mutateAsync({
       id: plan.sourceId,
-      updates: { budgeted: plan.sourceNextBudgeted },
+      updates: {
+        budgeted: plan.sourceNextBudgeted,
+        applyToNextBudget,
+      },
     });
     await updateCategoryMutation.mutateAsync({
       id: plan.targetId,
-      updates: { budgeted: plan.targetNextBudgeted },
+      updates: {
+        budgeted: plan.targetNextBudgeted,
+        applyToNextBudget,
+      },
     });
   };
 
@@ -968,6 +996,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                                 date: e.date,
                                 type: e.type,
                               }))}
+                              onRaiseBudgetFix={handleRaiseBudgetFix}
                               onTransferBudget={handleTransferBudget}
                               dragHandleProps={
                                 savingsFeatureEnabled &&

@@ -8,6 +8,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { clearCycleSavingsAndAccrueLifetime } from "@/lib/budget/clear-cycle-savings";
 import { CATEGORY_TYPE_SAVINGS } from "@/lib/constants/category-types";
+import { resolveResetBudgeted } from "@/lib/budget/planned-budget";
 
 /**
  * @swagger
@@ -17,8 +18,8 @@ import { CATEGORY_TYPE_SAVINGS } from "@/lib/constants/category-types";
  *     description: >
  *       Save-and-reset for the single active budget. Clears expenses and spent,
  *       removes the savings category (no rollover of amount/percent), accrues
- *       that cycle's savings into User.lifetimeSavingsTotal, and keeps other
- *       category allocations.
+ *       that cycle's savings into User.lifetimeSavingsTotal, and restores each
+ *       remaining category to its planned amount for the next cycle.
  *     tags: [Budgets]
  *     security:
  *       - NextAuth: []
@@ -72,7 +73,9 @@ export async function POST(request: NextRequest) {
       budgetId: String(budget._id),
     });
 
-    // Reset remaining (non-savings) categories: spent → 0
+    // Reset remaining categories: spent → 0, budgeted → planned amount.
+    // Period-only overspend fixes keep the previous planned amount; fixes that
+    // also apply to the next budget persist the new amount.
     await Category.updateMany(
       { budgetId: budget._id, type: { $ne: CATEGORY_TYPE_SAVINGS } },
       { $set: { spent: 0 } }
@@ -81,10 +84,25 @@ export async function POST(request: NextRequest) {
     await Expense.deleteMany({ user: userId });
 
     const remainingCategories = await Category.find({ budgetId: budget._id });
-    const totalBudgetedFromCategories = remainingCategories.reduce(
-      (sum, cat) => sum + cat.budgeted,
-      0
-    );
+    let totalBudgetedFromCategories = 0;
+    for (const category of remainingCategories) {
+      if (category.type === CATEGORY_TYPE_SAVINGS) {
+        totalBudgetedFromCategories += category.budgeted;
+        continue;
+      }
+      const plannedBudgeted = resolveResetBudgeted(category);
+      if (
+        category.budgeted !== plannedBudgeted ||
+        category.plannedBudgeted !== plannedBudgeted
+      ) {
+        await Category.findByIdAndUpdate(category._id, {
+          budgeted: plannedBudgeted,
+          plannedBudgeted,
+          spent: 0,
+        });
+      }
+      totalBudgetedFromCategories += plannedBudgeted;
+    }
 
     // Preserve envelope size from pre-reset budget (before savings freed space)
     const totalBudgetAmount = budget.totalBudgeted + budget.totalAvailable;

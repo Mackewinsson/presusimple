@@ -15,6 +15,8 @@ export interface Category {
   id?: string;
   name: string;
   budgeted: number;
+  /** Amount restored when the budget resets. */
+  plannedBudgeted?: number | null;
   spent: number;
   budgetId: string;
   order?: number;
@@ -22,6 +24,11 @@ export interface Category {
   /** % of total envelope for savings categories (single-user budgets). */
   savingsPercent?: number | null;
 }
+
+export type CategoryUpdates = Partial<Category> & {
+  /** When false, the budgeted change applies only to the current period. */
+  applyToNextBudget?: boolean;
+};
 
 export interface Expense {
   _id: string;
@@ -239,7 +246,7 @@ export const categoryApi = {
   // Update category
   updateCategory: async (
     id: string,
-    updates: Partial<Category>
+    updates: CategoryUpdates
   ): Promise<Category> => {
     const response = await fetch(`/api/categories/${id}`, {
       method: "PUT",

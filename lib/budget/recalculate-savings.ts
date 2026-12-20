@@ -55,7 +55,10 @@ export async function recalculateSavingsForEnvelope(params: {
     };
   }
 
-  await Category.findByIdAndUpdate(savings._id, { budgeted: nextBudgeted });
+  await Category.findByIdAndUpdate(savings._id, {
+    budgeted: nextBudgeted,
+    plannedBudgeted: nextBudgeted,
+  });
 
   const totalBudgeted = otherBudgeted + nextBudgeted;
   const totalAvailable = Math.max(0, envelopeTotal - totalBudgeted);
