@@ -15,6 +15,9 @@ const Drawer = ({
   <DrawerPrimitive.Root
     shouldScaleBackground={shouldScaleBackground}
     {...props}
+    // App-owned keyboard avoidance lifts the sheet; Vaul's reposition jumps
+    // the whole drawer and can still leave a short input under the keyboard.
+    repositionInputs={false}
   />
 );
 Drawer.displayName = 'Drawer';
@@ -55,7 +58,9 @@ const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        `fixed inset-x-0 bottom-0 ${DRAWER_Z} mt-24 flex max-h-[92dvh] flex-col rounded-t-2xl border bg-background outline-none`,
+        `fixed inset-x-0 ${DRAWER_Z} mt-24 flex flex-col rounded-t-2xl border bg-background outline-none`,
+        'bottom-[var(--keyboard-inset,0px)]',
+        'max-h-[min(92dvh,calc(var(--visual-viewport-height,100dvh)-8px))]',
         'px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1.5',
         'overscroll-contain',
         className

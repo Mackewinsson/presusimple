@@ -113,7 +113,7 @@ export function AppBottomSheet({
     >
       <DrawerContent
         hideHandle={hideHandle}
-        className={cn('gap-0 overflow-hidden', contentClassName)}
+        className={cn('gap-0 overflow-y-auto', contentClassName)}
       >
         {!hideCloseButton && dismissible && (
           <DrawerClose className="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">

@@ -389,6 +389,18 @@
     .page-container {
       padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
+
+    /* Extra scroll room so a focused field can move fully above the keyboard. */
+    html[data-keyboard-open="true"] main {
+      padding-bottom: calc(24px + var(--keyboard-inset, 0px));
+    }
+
+    html[data-keyboard-open="true"] input,
+    html[data-keyboard-open="true"] textarea,
+    html[data-keyboard-open="true"] select {
+      scroll-margin-top: 16px;
+      scroll-margin-bottom: calc(var(--keyboard-inset, 0px) + 16px);
+    }
   }
 
   /* Mobile standalone only: notch padding before sticky header mounts (desktop untouched) */

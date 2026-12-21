@@ -27,6 +27,7 @@ export async function applyReallocations(params: {
     if (update.previousBudgeted === update.newBudgeted) continue;
     await Category.findByIdAndUpdate(update.categoryId, {
       budgeted: update.newBudgeted,
+      plannedBudgeted: update.newBudgeted,
     });
   }
 

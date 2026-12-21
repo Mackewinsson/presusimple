@@ -76,6 +76,7 @@ async function upsertLinkedCategory(params: {
     if (existing && String(existing.budgetId) === String(budget._id)) {
       existing.name = params.debt.name.trim();
       existing.budgeted = params.budgeted;
+      existing.plannedBudgeted = params.budgeted;
       existing.spent = paidAmount;
       existing.type = params.type;
       existing.debtId = String(params.debt._id);
@@ -97,6 +98,7 @@ async function upsertLinkedCategory(params: {
   const category = await Category.create({
     name: params.debt.name.trim(),
     budgeted: params.budgeted,
+    plannedBudgeted: params.budgeted,
     spent: paidAmount,
     budgetId: String(budget._id),
     order: (maxOrderCategory?.order ?? -1) + 1,

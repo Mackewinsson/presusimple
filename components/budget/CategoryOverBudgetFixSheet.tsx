@@ -6,6 +6,7 @@ import { ArrowLeftRight, Pencil, Scissors, Trash2, TrendingUp } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   AppBottomSheet,
   AppBottomSheetDescription,
@@ -56,8 +57,14 @@ interface CategoryOverBudgetFixSheetProps {
   expenses: FixSheetExpense[];
   totalAvailable: number;
   isSubmitting?: boolean;
-  onRaiseBudget: (nextBudgeted: number) => Promise<void> | void;
-  onConfirmTransfer: (plan: CoverOverageTransferPlan) => Promise<void> | void;
+  onRaiseBudget: (
+    nextBudgeted: number,
+    applyToNextBudget: boolean
+  ) => Promise<void> | void;
+  onConfirmTransfer: (
+    plan: CoverOverageTransferPlan,
+    applyToNextBudget: boolean
+  ) => Promise<void> | void;
 }
 
 export function CategoryOverBudgetFixSheet({
@@ -106,6 +113,9 @@ export function CategoryOverBudgetFixSheet({
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
   const [editExpenseAmount, setEditExpenseAmount] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [applyToNextBudget, setApplyToNextBudget] = useState<boolean | null>(
+    null
+  );
 
   const selectedSource = sources.find((s) => s.id === sourceId) ?? null;
 
@@ -116,6 +126,7 @@ export function CategoryOverBudgetFixSheet({
     setRaiseText(String(suggestedRaisedBudgeted(target)));
     setEditingExpenseId(null);
     setPendingDeleteId(null);
+    setApplyToNextBudget(null);
     const first = listOverageTransferSources({
       categories,
       targetId: target.id,
@@ -144,6 +155,7 @@ export function CategoryOverBudgetFixSheet({
     setErrorKey(null);
     setEditingExpenseId(null);
     setPendingDeleteId(null);
+    setApplyToNextBudget(null);
   };
 
   const reviewRaise = () => {
@@ -165,13 +177,19 @@ export function CategoryOverBudgetFixSheet({
       return;
     }
     setErrorKey(null);
+    setApplyToNextBudget(null);
     setStep("raise-confirm");
     triggerHaptic("light");
   };
 
   const confirmRaise = async () => {
+    if (applyToNextBudget === null) {
+      setErrorKey("scope_required");
+      triggerHaptic("error");
+      return;
+    }
     const next = parseDecimalInput(raiseText);
-    await onRaiseBudget(next);
+    await onRaiseBudget(next, applyToNextBudget);
     triggerHaptic("success");
     onOpenChange(false);
   };
@@ -189,6 +207,7 @@ export function CategoryOverBudgetFixSheet({
       return;
     }
     setErrorKey(null);
+    setApplyToNextBudget(null);
     setStep("transfer-confirm");
     triggerHaptic("light");
   };
@@ -205,7 +224,12 @@ export function CategoryOverBudgetFixSheet({
       setStep("transfer");
       return;
     }
-    await onConfirmTransfer(result.plan);
+    if (applyToNextBudget === null) {
+      setErrorKey("scope_required");
+      triggerHaptic("error");
+      return;
+    }
+    await onConfirmTransfer(result.plan, applyToNextBudget);
     triggerHaptic("success");
     onOpenChange(false);
   };
@@ -243,6 +267,8 @@ export function CategoryOverBudgetFixSheet({
             ? t("coverOverageRaiseDesc")
             : errorKey === "not_over_budget"
               ? t("coverOverageNotNeeded")
+            : errorKey === "scope_required"
+              ? t("coverOverageScopeRequired")
               : errorKey
                 ? t("coverOverageFailed")
                 : null;
@@ -375,6 +401,15 @@ export function CategoryOverBudgetFixSheet({
                   )}
                 </p>
               </div>
+            )}
+            {step === "raise-confirm" && (
+              <FixScopeChoice
+                value={applyToNextBudget}
+                onChange={setApplyToNextBudget}
+              />
+            )}
+            {step === "raise-confirm" && errorMessage && (
+              <p className="text-sm text-destructive">{errorMessage}</p>
             )}
           </div>
         )}
@@ -634,6 +669,15 @@ export function CategoryOverBudgetFixSheet({
                 </p>
               </div>
             )}
+            {step === "transfer-confirm" && (
+              <FixScopeChoice
+                value={applyToNextBudget}
+                onChange={setApplyToNextBudget}
+              />
+            )}
+            {step === "transfer-confirm" && errorMessage && (
+              <p className="text-sm text-destructive">{errorMessage}</p>
+            )}
           </div>
         )}
       </div>
@@ -677,7 +721,7 @@ export function CategoryOverBudgetFixSheet({
               type="button"
               className="w-full sm:w-auto"
               onClick={confirmRaise}
-              disabled={isSubmitting}
+              disabled={isSubmitting || applyToNextBudget === null}
             >
               {t("coverOverageConfirm")}
             </Button>
@@ -730,7 +774,7 @@ export function CategoryOverBudgetFixSheet({
             <Button
               type="button"
               className="w-full sm:w-auto"
-              disabled={isSubmitting}
+              disabled={isSubmitting || applyToNextBudget === null}
               onClick={confirmTransfer}
             >
               {t("coverOverageConfirm")}
@@ -748,5 +792,50 @@ export function CategoryOverBudgetFixSheet({
         )}
       </AppBottomSheetFooter>
     </AppBottomSheet>
+  );
+}
+
+function FixScopeChoice({
+  value,
+  onChange,
+}: {
+  value: boolean | null;
+  onChange: (next: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const selected = value === null ? undefined : value ? "next" : "period";
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">{t("coverOverageScopeQuestion")}</p>
+      <RadioGroup
+        value={selected}
+        onValueChange={(next) => onChange(next === "next")}
+        className="gap-2"
+      >
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
+          <RadioGroupItem value="period" id="fix-scope-period" className="mt-0.5" />
+          <span>
+            <span className="block text-sm font-medium">
+              {t("coverOverageScopePeriodOnly")}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {t("coverOverageScopePeriodOnlyDesc")}
+            </span>
+          </span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
+          <RadioGroupItem value="next" id="fix-scope-next" className="mt-0.5" />
+          <span>
+            <span className="block text-sm font-medium">
+              {t("coverOverageScopeNextBudget")}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {t("coverOverageScopeNextBudgetDesc")}
+            </span>
+          </span>
+        </label>
+      </RadioGroup>
+    </div>
   );
 }

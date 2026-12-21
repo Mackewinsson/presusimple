@@ -12,6 +12,11 @@ export type CategoryType = "standard" | "savings" | "debt" | "receivable";
 export interface ICategory extends Document {
   name: string;
   budgeted: number;
+  /**
+   * Amount restored on budget reset. Period-only overspend fixes change
+   * `budgeted` for the current cycle and leave this planned amount unchanged.
+   */
+  plannedBudgeted?: number | null;
   spent: number;
   budgetId: string;
   order: number;
@@ -36,6 +41,11 @@ const CategorySchema: Schema = new Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+    plannedBudgeted: {
+      type: Number,
+      min: 0,
+      default: null,
     },
     spent: {
       type: Number,

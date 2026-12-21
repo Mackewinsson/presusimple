@@ -264,6 +264,15 @@ const translations = {
     coverOverageFailed: "Could not complete the fix. Try again.",
     coverOverageTransferSuccess: "Budget transferred",
     coverOverageRaiseSuccess: "Budget updated",
+    coverOverageScopeQuestion:
+      "Should this amount apply only to this budget, or also become the amount for the next budget?",
+    coverOverageScopePeriodOnly: "Only this budget",
+    coverOverageScopePeriodOnlyDesc:
+      "The next budget goes back to the previous planned amount.",
+    coverOverageScopeNextBudget: "Also the next budget",
+    coverOverageScopeNextBudgetDesc:
+      "Keep this amount when the budget resets.",
+    coverOverageScopeRequired: "Choose whether this applies only to this budget or also to the next budget.",
     // Auth pages
     professionalBudgeting: "Professional Budgeting",
     enterpriseGradeTools: "Enterprise-grade tools for personal finance management",
@@ -988,6 +997,16 @@ const translations = {
     coverOverageFailed: "No se pudo completar el arreglo. Inténtalo de nuevo.",
     coverOverageTransferSuccess: "Presupuesto transferido",
     coverOverageRaiseSuccess: "Presupuesto actualizado",
+    coverOverageScopeQuestion:
+      "¿Este monto aplica solo a este presupuesto, o también será el monto del siguiente presupuesto?",
+    coverOverageScopePeriodOnly: "Solo este presupuesto",
+    coverOverageScopePeriodOnlyDesc:
+      "El siguiente presupuesto vuelve al monto planificado anterior.",
+    coverOverageScopeNextBudget: "También el siguiente presupuesto",
+    coverOverageScopeNextBudgetDesc:
+      "Conservar este monto cuando se reinicie el presupuesto.",
+    coverOverageScopeRequired:
+      "Elige si esto aplica solo a este presupuesto o también al siguiente.",
     // Auth pages
     professionalBudgeting: "Presupuestación Profesional",
     enterpriseGradeTools: "Herramientas de nivel empresarial para gestión de finanzas personales",

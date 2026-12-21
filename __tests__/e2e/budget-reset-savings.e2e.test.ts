@@ -10,6 +10,7 @@ const mockBudgetFindById = jest.fn();
 const mockCategoryFind = jest.fn();
 const mockCategoryUpdateMany = jest.fn();
 const mockCategoryDeleteMany = jest.fn();
+const mockCategoryFindByIdAndUpdate = jest.fn();
 const mockExpenseFind = jest.fn();
 const mockExpenseDeleteMany = jest.fn();
 const mockUserFindById = jest.fn();
@@ -49,6 +50,8 @@ jest.mock("@/models/Category", () => ({
     find: (...args: unknown[]) => mockCategoryFind(...args),
     updateMany: (...args: unknown[]) => mockCategoryUpdateMany(...args),
     deleteMany: (...args: unknown[]) => mockCategoryDeleteMany(...args),
+    findByIdAndUpdate: (...args: unknown[]) =>
+      mockCategoryFindByIdAndUpdate(...args),
   },
 }));
 
@@ -125,6 +128,7 @@ describe("E2E: Budget reset savings lifecycle", () => {
 
     mockCategoryDeleteMany.mockResolvedValue({ deletedCount: 1 });
     mockCategoryUpdateMany.mockResolvedValue({ modifiedCount: 1 });
+    mockCategoryFindByIdAndUpdate.mockResolvedValue({});
     mockExpenseFind.mockResolvedValue([
       { amount: 100, type: "expense" },
     ]);
@@ -159,5 +163,41 @@ describe("E2E: Budget reset savings lifecycle", () => {
     expect(budgetUpdate.totalBudgeted).toBe(600);
     expect(budgetUpdate.totalAvailable).toBe(400);
     expect(budgetUpdate.totalBudgeted + budgetUpdate.totalAvailable).toBe(1000);
+  });
+
+  it("restores the planned amount after a period-only overspend fix", async () => {
+    const remaining = [
+      {
+        _id: "c-food",
+        name: "Food",
+        budgeted: 180,
+        plannedBudgeted: 120,
+        spent: 0,
+        type: "standard",
+      },
+    ];
+
+    mockCategoryFind
+      .mockReset()
+      .mockResolvedValueOnce(remaining)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce(remaining);
+    mockCategoryDeleteMany.mockResolvedValue({ deletedCount: 0 });
+
+    const response = await POST({} as any);
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(mockCategoryFindByIdAndUpdate).toHaveBeenCalledWith(
+      "c-food",
+      expect.objectContaining({
+        budgeted: 120,
+        plannedBudgeted: 120,
+      })
+    );
+
+    const budgetUpdate = mockBudgetFindByIdAndUpdate.mock.calls.at(-1)?.[1];
+    expect(budgetUpdate.totalBudgeted).toBe(120);
+    expect(data.savedData.categories[0].budgeted).toBe(180);
   });
 });

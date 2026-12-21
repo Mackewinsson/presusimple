@@ -71,7 +71,15 @@ interface BudgetCategoryItemProps {
   siblingCategories?: TransferCategory[];
   /** Expenses used by the over-budget trim nudge. */
   categoryExpenses?: FixSheetExpense[];
-  onTransferBudget?: (plan: CoverOverageTransferPlan) => Promise<void> | void;
+  onTransferBudget?: (
+    plan: CoverOverageTransferPlan,
+    applyToNextBudget: boolean
+  ) => Promise<void> | void;
+  onRaiseBudgetFix?: (
+    categoryId: string,
+    nextBudgeted: number,
+    applyToNextBudget: boolean
+  ) => Promise<void> | void;
   dragHandleProps?: any;
   draggableProps?: any;
   innerRef?: (element: HTMLElement | null) => void;
@@ -88,6 +96,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   siblingCategories = [],
   categoryExpenses = [],
   onTransferBudget,
+  onRaiseBudgetFix,
   dragHandleProps,
   draggableProps,
   innerRef,
@@ -536,24 +545,29 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
           expenses={categoryExpenses}
           totalAvailable={totalAvailable}
           isSubmitting={isFixSubmitting}
-          onRaiseBudget={async (nextBudgeted) => {
+          onRaiseBudget={async (nextBudgeted, applyToNextBudget) => {
             setIsFixSubmitting(true);
             try {
-              await onUpdate(
-                category._id || category.id,
-                category.name,
-                nextBudgeted
-              );
+              const categoryId = category._id || category.id;
+              if (onRaiseBudgetFix) {
+                await onRaiseBudgetFix(
+                  categoryId,
+                  nextBudgeted,
+                  applyToNextBudget
+                );
+              } else {
+                await onUpdate(categoryId, category.name, nextBudgeted);
+              }
               toast.success(t("coverOverageRaiseSuccess"));
             } finally {
               setIsFixSubmitting(false);
             }
           }}
-          onConfirmTransfer={async (plan) => {
+          onConfirmTransfer={async (plan, applyToNextBudget) => {
             if (!onTransferBudget) return;
             setIsFixSubmitting(true);
             try {
-              await onTransferBudget(plan);
+              await onTransferBudget(plan, applyToNextBudget);
               toast.success(t("coverOverageTransferSuccess"));
             } finally {
               setIsFixSubmitting(false);
