@@ -4,6 +4,7 @@ import Category from "@/models/Category";
 import Expense from "@/models/Expense";
 import Budget from "@/models/Budget";
 import { buildExactNameRegex } from "@/lib/utils/normalizeName";
+import { isLinkedMoneyCategory } from "@/lib/constants/category-types";
 import {
   buildCategoryBudgetAmounts,
   shouldApplyBudgetChangeToNext,
@@ -145,6 +146,13 @@ export async function DELETE(
       return NextResponse.json(
         { error: "Category not found" },
         { status: 404 }
+      );
+    }
+
+    if (isLinkedMoneyCategory(categoryToDelete.type)) {
+      return NextResponse.json(
+        { error: "Delete this item from the Debt section" },
+        { status: 400 }
       );
     }
 

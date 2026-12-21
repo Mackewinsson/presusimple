@@ -8,7 +8,7 @@ export interface Budget {
   user: string;
 }
 
-export type CategoryType = "standard" | "savings";
+export type CategoryType = "standard" | "savings" | "debt" | "receivable";
 
 export interface Category {
   _id?: string;
@@ -23,6 +23,7 @@ export interface Category {
   type?: CategoryType;
   /** % of total envelope for savings categories (single-user budgets). */
   savingsPercent?: number | null;
+  debtId?: string | null;
 }
 
 export type CategoryUpdates = Partial<Category> & {
@@ -548,6 +549,95 @@ export const advisorApi = {
     });
     if (!response.ok) {
       await throwAdvisorApiError(response, "Failed to apply reallocations");
+    }
+    return response.json();
+  },
+};
+
+async function readApiError(response: Response, fallback: string) {
+  const data = await response.json().catch(() => ({}));
+  throw new Error(data.error || fallback);
+}
+
+export const debtApi = {
+  list: async (): Promise<import("@/lib/debt/client-types").Debt[]> => {
+    const response = await fetch("/api/debts", { cache: "no-store" });
+    if (!response.ok) await readApiError(response, "Failed to fetch debts");
+    return response.json();
+  },
+  create: async (
+    input: import("@/lib/debt/client-types").CreateDebtInput
+  ): Promise<import("@/lib/debt/client-types").Debt> => {
+    const response = await fetch("/api/debts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!response.ok) await readApiError(response, "Failed to create debt");
+    return response.json();
+  },
+  update: async (
+    id: string,
+    updates: Partial<import("@/lib/debt/client-types").CreateDebtInput>
+  ): Promise<import("@/lib/debt/client-types").Debt> => {
+    const response = await fetch(`/api/debts/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+    if (!response.ok) await readApiError(response, "Failed to update debt");
+    return response.json();
+  },
+  remove: async (id: string): Promise<void> => {
+    const response = await fetch(`/api/debts/${id}`, { method: "DELETE" });
+    if (!response.ok) await readApiError(response, "Failed to delete debt");
+  },
+  adjust: async (
+    id: string,
+    payload: { delta: number }
+  ): Promise<import("@/lib/debt/client-types").Debt> => {
+    const response = await fetch(`/api/debts/${id}/adjust`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) await readApiError(response, "Failed to adjust debt");
+    return response.json();
+  },
+  invite: async (
+    id: string,
+    payload: { email: string }
+  ): Promise<import("@/lib/debt/client-types").Debt> => {
+    const response = await fetch(`/api/debts/${id}/invite`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) await readApiError(response, "Failed to invite collaborator");
+    return response.json();
+  },
+  respond: async (
+    id: string,
+    accept: boolean
+  ): Promise<import("@/lib/debt/client-types").Debt | { message: string }> => {
+    const response = await fetch(`/api/debts/${id}/respond`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accept }),
+    });
+    if (!response.ok) {
+      await readApiError(response, "Failed to respond to invitation");
+    }
+    return response.json();
+  },
+  removeCollaborator: async (
+    id: string
+  ): Promise<import("@/lib/debt/client-types").Debt> => {
+    const response = await fetch(`/api/debts/${id}/collaborator`, {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      await readApiError(response, "Failed to remove collaborator");
     }
     return response.json();
   },

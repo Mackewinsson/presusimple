@@ -48,6 +48,11 @@ import {
   CategoryOverBudgetFixSheet,
   type FixSheetExpense,
 } from "@/components/budget/CategoryOverBudgetFixSheet";
+import {
+  isDebtCategory,
+  isLinkedMoneyCategory,
+  isReceivableCategory,
+} from "@/lib/constants/category-types";
 import type {
   CoverOverageTransferPlan,
   TransferCategory,
@@ -123,6 +128,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
 
   const handleStartEdit = () => {
     if (savingsFeatureEnabled && category.type === "savings") return;
+    if (isLinkedMoneyCategory(category.type)) return;
     beginEditing();
   };
 
@@ -182,7 +188,9 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     budgeted: category.budgeted,
   });
 
-  const isSavings = savingsFeatureEnabled && category.type === "savings";
+  const isLinkedMoney = isLinkedMoneyCategory(category.type);
+  const isSavings =
+    (savingsFeatureEnabled && category.type === "savings") || isLinkedMoney;
   const savingsGoalDone = isSavingsGoalAchieved({
     type: category.type,
     spent: category.spent,
@@ -356,9 +364,19 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                 <span className="truncate text-sm font-medium text-foreground sm:text-base">
                   {category.name}
                 </span>
-                {isSavings && (
+                {savingsFeatureEnabled && category.type === "savings" && (
                   <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
                     {t("categoryTypeSavingsBilingual")}
+                  </span>
+                )}
+                {isDebtCategory(category.type) && (
+                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                    {t("debtBadge")}
+                  </span>
+                )}
+                {isReceivableCategory(category.type) && (
+                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                    {t("receivableBadge")}
                   </span>
                 )}
                 <div
@@ -372,7 +390,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                     categoryName={category.name}
                     collaboratorsCount={category.collaborators?.length || 0}
                   />
-                  {isSavings ? (
+                  {isLinkedMoney ? null : savingsFeatureEnabled && category.type === "savings" ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
@@ -414,6 +432,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                       <Edit2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </Button>
                   )}
+                  {!isLinkedMoney && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
@@ -446,6 +465,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
+                  )}
                 </div>
               </>
             )}

@@ -85,9 +85,12 @@ import type { CategoryType } from "@/lib/api";
 import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 import {
   CATEGORY_TYPE_SAVINGS,
+  isLinkedMoneyCategory,
   isSavingsCategory,
   sortCategoriesWithSavingsFirst,
 } from "@/lib/constants/category-types";
+import { useDebts } from "@/lib/hooks/useDebtQueries";
+import { useDebtFeatureEnabled } from "@/lib/hooks/useDebtFeatureEnabled";
 
 interface Category {
   _id?: string;
@@ -98,6 +101,7 @@ interface Category {
   budgetId: string;
   type?: CategoryType;
   order?: number;
+  debtId?: string | null;
 }
 
 
@@ -200,6 +204,8 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   const [showSavingsPrompt, setShowSavingsPrompt] = useState(false);
   const [creatingSavings, setCreatingSavings] = useState(false);
   const savingsFeatureEnabled = useSavingsCategoryFeatureEnabled();
+  const debtFeatureEnabled = useDebtFeatureEnabled();
+  const { data: debts = [] } = useDebts(debtFeatureEnabled);
 
   // Calculate spent for each category; pin savings first when feature is on
   const categoriesWithSpentBase = categories.map((category) => {
@@ -210,11 +216,21 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
         if (exp.type === "income") return sum - exp.amount;
         return sum;
       }, 0);
+    if (isLinkedMoneyCategory(category.type) && category.debtId) {
+      const linkedDebt = debts.find((debt) => debt._id === category.debtId);
+      if (linkedDebt) {
+        return {
+          ...category,
+          spent: linkedDebt.paidAmount,
+          budgeted: linkedDebt.originalAmount,
+        };
+      }
+    }
     return { ...category, spent };
   });
-  const categoriesWithSpent = savingsFeatureEnabled
-    ? sortCategoriesWithSavingsFirst(categoriesWithSpentBase)
-    : categoriesWithSpentBase;
+  const categoriesWithSpent = sortCategoriesWithSavingsFirst(
+    categoriesWithSpentBase
+  );
   const hasSavingsCategory = categoriesWithSpent.some((c) =>
     isSavingsCategory(c.type)
   );
@@ -966,8 +982,9 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                           draggableId={category._id || category.id || `cat-${index}`}
                           index={index}
                           isDragDisabled={
-                            savingsFeatureEnabled &&
-                            isSavingsCategory(category.type)
+                            (savingsFeatureEnabled &&
+                              isSavingsCategory(category.type)) ||
+                            isLinkedMoneyCategory(category.type)
                           }
                         >
                           {(draggableProvided) => (
@@ -999,8 +1016,9 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                               onRaiseBudgetFix={handleRaiseBudgetFix}
                               onTransferBudget={handleTransferBudget}
                               dragHandleProps={
-                                savingsFeatureEnabled &&
-                                isSavingsCategory(category.type)
+                                (savingsFeatureEnabled &&
+                                  isSavingsCategory(category.type)) ||
+                                isLinkedMoneyCategory(category.type)
                                   ? undefined
                                   : draggableProvided.dragHandleProps
                               }

@@ -7,6 +7,7 @@ import {
   CATEGORY_TYPE_SAVINGS,
   CATEGORY_TYPE_STANDARD,
   isCategoryType,
+  isLinkedMoneyCategory,
   sortCategoriesWithSavingsFirst,
 } from "@/lib/constants/category-types";
 
@@ -122,6 +123,12 @@ export async function POST(request: NextRequest) {
     }
 
     const type = isCategoryType(rawType) ? rawType : CATEGORY_TYPE_STANDARD;
+    if (isLinkedMoneyCategory(type)) {
+      return NextResponse.json(
+        { error: "Debt categories are created from the Debt section" },
+        { status: 400 }
+      );
+    }
 
     const trimmedName = name.trim();
     if (!trimmedName) {

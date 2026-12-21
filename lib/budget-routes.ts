@@ -6,9 +6,11 @@
 const BUDGET_BASE = "/budget";
 const BUDGET_ADD = "/budget/add";
 const BUDGET_AI_ADVISOR = "/budget/ai-advisor";
+const BUDGET_DEBT = "/budget/debt";
 const ES_BUDGET_BASE = "/es/budget";
 const ES_BUDGET_ADD = "/es/budget/add";
 const ES_BUDGET_AI_ADVISOR = "/es/budget/ai-advisor";
+const ES_BUDGET_DEBT = "/es/budget/debt";
 
 /**
  * Returns the budget base path for the current locale from pathname.
@@ -30,6 +32,14 @@ export function isBudgetAddPath(pathname: string): boolean {
  */
 export function getBudgetAiAdvisorPath(pathname: string): string {
   return pathname.startsWith("/es") ? ES_BUDGET_AI_ADVISOR : BUDGET_AI_ADVISOR;
+}
+
+export function getBudgetDebtPath(pathname: string): string {
+  return pathname.startsWith("/es") ? ES_BUDGET_DEBT : BUDGET_DEBT;
+}
+
+export function isBudgetDebtPath(pathname: string): boolean {
+  return pathname === BUDGET_DEBT || pathname === ES_BUDGET_DEBT;
 }
 
 /**

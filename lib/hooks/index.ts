@@ -70,3 +70,14 @@ export {
   useApplyAIAdvice,
   advisorKeys,
 } from "./useAIAdvisorQueries";
+export {
+  useDebts,
+  useCreateDebt,
+  useUpdateDebt,
+  useDeleteDebt,
+  useAdjustDebt,
+  useInviteDebtCollaborator,
+  useRespondDebtInvite,
+  useRemoveDebtCollaborator,
+  debtKeys,
+} from "./useDebtQueries";
