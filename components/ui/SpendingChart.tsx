@@ -11,7 +11,7 @@ import {
   type TooltipItem,
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/ThemeProvider";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useTranslation } from "@/lib/i18n";
 import { useCurrentDecimalSeparator } from "@/lib/hooks";
@@ -220,13 +220,12 @@ export function SpendingChart({
               ticks: {
                 color: mutedColor,
                 font: {
-                  size: data.length > 6 ? 9 : 11,
+                  size: data.length > 6 ? 10 : 11,
                   weight: 'normal',
                 },
                 maxRotation: 45,
                 minRotation: 0,
-                autoSkip: true,
-                maxTicksLimit: data.length > 6 ? 4 : 6,
+                autoSkip: false,
               },
               border: {
                 display: false,
