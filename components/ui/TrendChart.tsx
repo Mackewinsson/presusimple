@@ -13,7 +13,7 @@ import {
   type TooltipItem,
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/ThemeProvider";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useTranslation } from "@/lib/i18n";
 import { useCurrentDecimalSeparator } from "@/lib/hooks";
