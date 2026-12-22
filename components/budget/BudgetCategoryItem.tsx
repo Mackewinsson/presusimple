@@ -392,7 +392,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                       }}
                       title={t("moveCategoryUp")}
                       aria-label={t("moveCategoryUp")}
-                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30 sm:h-4 sm:w-5"
+                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30 sm:h-6 sm:w-6"
                     >
                       <ChevronUp className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                     </Button>
@@ -407,7 +407,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                       }}
                       title={t("moveCategoryDown")}
                       aria-label={t("moveCategoryDown")}
-                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30 sm:h-4 sm:w-5"
+                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30 sm:h-6 sm:w-6"
                     >
                       <ChevronDown className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                     </Button>

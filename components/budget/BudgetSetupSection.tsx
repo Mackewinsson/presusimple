@@ -331,8 +331,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   };
 
   const isCategoryPinned = (category: { type?: string }) =>
-    (savingsFeatureEnabled && isSavingsCategory(category.type)) ||
-    isLinkedMoneyCategory(category.type);
+    isSavingsCategory(category.type) || isLinkedMoneyCategory(category.type);
 
   const firstMovableIndex = categoriesWithSpent.findIndex(
     (category) => !isCategoryPinned(category)
@@ -344,26 +343,30 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   ) => {
     if (!budget || !userId || sourceIndex === destinationIndex) return;
 
+    // Match server contract (`POST /api/categories/reorder` and `GET /api/categories`
+    // always pin savings, then receivables, then debts ahead of standard categories).
     const reordered = reorderCategories(
       categoriesWithSpent,
       sourceIndex,
       destinationIndex,
-      { pinSavingsFirst: savingsFeatureEnabled }
+      { pinSavingsFirst: true }
     );
     if (reordered === categoriesWithSpent) return;
 
+    const budgetIdStr = String(budget._id);
     const categoryIds = reordered
       .map((c) => c._id || c.id)
       .filter(Boolean) as string[];
     const listQueryKey = categoryKeys.list(userId);
-    const budgetQueryKey = categoryKeys.listByBudget(String(budget._id));
+    const budgetQueryKey = categoryKeys.listByBudget(budgetIdStr);
 
     const previousCategories =
       queryClient.getQueryData<Category[]>(listQueryKey) ?? categories;
     const previousBudgetCategories =
       queryClient.getQueryData<Category[]>(budgetQueryKey);
 
-    const buildReorderedCache = (source: Category[]) =>
+    const orderById = new Map(categoryIds.map((id, index) => [id, index]));
+    const reorderSubset = (source: Category[]) =>
       categoryIds
         .map((id, index) => {
           const match = source.find((c) => (c._id || c.id) === id);
@@ -371,18 +374,24 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
         })
         .filter(Boolean) as Category[];
 
-    const reorderedRaw = buildReorderedCache(previousCategories);
-    queryClient.setQueryData(listQueryKey, reorderedRaw);
+    // Preserve categories from other budgets in the shared user list cache.
+    const otherBudgetCategories = previousCategories.filter(
+      (c) => String(c.budgetId) !== budgetIdStr && !orderById.has(c._id || c.id || "")
+    );
+    queryClient.setQueryData(listQueryKey, [
+      ...otherBudgetCategories,
+      ...reorderSubset(previousCategories),
+    ]);
     if (previousBudgetCategories) {
       queryClient.setQueryData(
         budgetQueryKey,
-        buildReorderedCache(previousBudgetCategories)
+        reorderSubset(previousBudgetCategories)
       );
     }
 
     try {
       await reorderCategoriesMutation.mutateAsync({
-        budgetId: String(budget._id),
+        budgetId: budgetIdStr,
         categoryIds,
       });
     } catch (error) {
