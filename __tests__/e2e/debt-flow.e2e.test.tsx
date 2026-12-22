@@ -14,11 +14,19 @@ import { PrivateModeProvider } from "@/components/PrivateModeProvider";
 import { LifetimeDebtCard } from "@/components/budget/LifetimeDebtCard";
 import { DebtProgressRow } from "@/components/debt/DebtProgressRow";
 import { DebtCreateForm } from "@/components/debt/DebtCreateForm";
+import { DebtAdjustSheet } from "@/components/debt/DebtAdjustSheet";
 import { LIFETIME_DEBT_CARD_HIDDEN_KEY } from "@/lib/constants/lifetime-debt-privacy";
+import type { Debt } from "@/lib/debt/client-types";
+
+const mockAdjust = jest.fn().mockResolvedValue({});
 
 jest.mock("@/lib/hooks/useDebtQueries", () => ({
   useCreateDebt: () => ({
     mutateAsync: jest.fn().mockResolvedValue({}),
+    isPending: false,
+  }),
+  useAdjustDebt: () => ({
+    mutateAsync: mockAdjust,
     isPending: false,
   }),
 }));
@@ -73,6 +81,48 @@ describe("E2E: Debt flows", () => {
     );
     expect(screen.getByText("Visa")).toBeInTheDocument();
     expect(screen.getByText("25%")).toBeInTheDocument();
+  });
+
+  it("opens a modal to add or subtract an amount on a chosen debt", async () => {
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+
+    const debts = [
+      {
+        _id: "debt-1",
+        name: "Papi",
+        remainingAmount: 2000,
+        originalAmount: 2000,
+      },
+      {
+        _id: "debt-2",
+        name: "Mami",
+        remainingAmount: 2000,
+        originalAmount: 2000,
+      },
+    ] as Debt[];
+
+    renderWithProviders(
+      <DebtAdjustSheet open onOpenChange={jest.fn()} debts={debts} />
+    );
+
+    expect(await screen.findByText("Adjust debt")).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount"), {
+      target: { value: "150" },
+    });
+    const paymentButtons = screen.getAllByRole("button", {
+      name: "Record payment",
+    });
+    fireEvent.click(paymentButtons[paymentButtons.length - 1]);
+    expect(mockAdjust).toHaveBeenCalledWith({ id: "debt-1", delta: -150 });
   });
 
   it("hides the debt card total by default like the savings card", async () => {

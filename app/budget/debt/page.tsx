@@ -7,23 +7,18 @@ import { useSession } from "next-auth/react";
 import { MobileAppShell } from "@/components/MobileAppShell";
 import { AppLoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DebtAdjustSheet } from "@/components/debt/DebtAdjustSheet";
 import { DebtCreateForm } from "@/components/debt/DebtCreateForm";
 import { DebtInvitePrompt } from "@/components/debt/DebtInvitePrompt";
 import { DebtProgressRow } from "@/components/debt/DebtProgressRow";
 import { LifetimeDebtCard } from "@/components/budget/LifetimeDebtCard";
 import { useDebtFeatureEnabled } from "@/lib/hooks/useDebtFeatureEnabled";
-import {
-  useAdjustDebt,
-  useDebts,
-  useDeleteDebt,
-} from "@/lib/hooks/useDebtQueries";
+import { useDebts, useDeleteDebt } from "@/lib/hooks/useDebtQueries";
 import { useBudgetPageData } from "@/lib/hooks";
 import { sumViewerDebtRemaining } from "@/lib/debt/progress";
 import { getBudgetBasePath } from "@/lib/budget-routes";
 import { useTranslation } from "@/lib/i18n";
-import { toMoneyAmount } from "@/lib/debt/progress";
 
 export default function DebtPage() {
   const { t } = useTranslation();
@@ -36,9 +31,8 @@ export default function DebtPage() {
   const { data: debts = [], isLoading: debtsLoading } = useDebts(
     debtEnabled && status === "authenticated"
   );
-  const adjustDebt = useAdjustDebt();
   const deleteDebt = useDeleteDebt();
-  const [payAmount, setPayAmount] = useState<Record<string, string>>({});
+  const [adjustOpen, setAdjustOpen] = useState(false);
 
   const ownedDebts = useMemo(
     () => debts.filter((debt) => debt.viewerRole === "owner"),
@@ -88,6 +82,16 @@ export default function DebtPage() {
             <DebtCreateForm />
           )}
 
+          {ownedDebts.length > 0 && (
+            <Button
+              type="button"
+              className="w-full sm:w-auto"
+              onClick={() => setAdjustOpen(true)}
+            >
+              {t("debtAdjustOpen")}
+            </Button>
+          )}
+
           <div className="rounded-2xl border border-border/60 bg-card/60 divide-y divide-border/50 overflow-hidden sm:rounded-none sm:border-0 sm:bg-transparent sm:divide-y-0 sm:space-y-4 sm:overflow-visible">
             {debtsLoading ? (
               <p className="p-4 text-sm text-muted-foreground">{t("debtLoading")}</p>
@@ -109,44 +113,7 @@ export default function DebtPage() {
                           : t("debtBadge")
                     }
                   />
-                  <div className="flex flex-col sm:flex-row gap-2 px-3.5 pb-3">
-                    <Input
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={payAmount[debt._id] || ""}
-                      onChange={(e) =>
-                        setPayAmount((prev) => ({
-                          ...prev,
-                          [debt._id]: e.target.value,
-                        }))
-                      }
-                      placeholder={t("debtPaymentPlaceholder")}
-                      className="h-9 sm:h-8"
-                    />
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        adjustDebt.mutate({
-                          id: debt._id,
-                          delta: -toMoneyAmount(payAmount[debt._id]),
-                        })
-                      }
-                    >
-                      {t("debtRecordPayment")}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        adjustDebt.mutate({
-                          id: debt._id,
-                          delta: toMoneyAmount(payAmount[debt._id]),
-                        })
-                      }
-                    >
-                      {t("debtAddAmount")}
-                    </Button>
+                  <div className="flex justify-end px-3.5 pb-3">
                     <Button
                       size="sm"
                       variant="ghost"
@@ -159,6 +126,12 @@ export default function DebtPage() {
               ))
             )}
           </div>
+
+          <DebtAdjustSheet
+            open={adjustOpen}
+            onOpenChange={setAdjustOpen}
+            debts={ownedDebts}
+          />
         </main>
       </div>
     </MobileAppShell>
