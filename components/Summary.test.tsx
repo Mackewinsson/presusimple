@@ -1,5 +1,10 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import Summary from './Summary';
+import { ThemeProvider } from './ThemeProvider';
+
+function renderSummary(ui: React.ReactElement) {
+  return render(<ThemeProvider>{ui}</ThemeProvider>);
+}
 
 // Mock the dependencies
 jest.mock('@/lib/hooks/useFormatMoney', () => ({
@@ -68,7 +73,7 @@ describe('Summary', () => {
   });
 
   it('renders summary information correctly', () => {
-    render(
+    renderSummary(
       <Summary
         budget={mockBudget}
         categories={mockCategories}
@@ -86,7 +91,7 @@ describe('Summary', () => {
   });
 
   it('shows export button', () => {
-    render(
+    renderSummary(
       <Summary
         budget={mockBudget}
         categories={mockCategories}
@@ -109,7 +114,7 @@ describe('Summary', () => {
     const emptyCategories: any[] = [];
     const emptyExpenses: any[] = [];
 
-    render(
+    renderSummary(
       <Summary
         budget={emptyBudget}
         categories={emptyCategories}
@@ -144,7 +149,7 @@ describe('Summary', () => {
       },
     ];
 
-    render(
+    renderSummary(
       <Summary
         budget={overBudget}
         categories={overSpentCategories}
@@ -160,7 +165,7 @@ describe('Summary', () => {
   it('handles zero expenses', () => {
     const zeroExpenses: any[] = [];
 
-    render(
+    renderSummary(
       <Summary
         budget={mockBudget}
         categories={mockCategories}
@@ -186,7 +191,7 @@ describe('Summary', () => {
       },
     ];
 
-    render(
+    renderSummary(
       <Summary
         budget={largeBudget}
         categories={largeCategories}
@@ -212,7 +217,7 @@ describe('Summary', () => {
       },
     ];
 
-    render(
+    renderSummary(
       <Summary
         budget={decimalBudget}
         categories={decimalCategories}
@@ -225,7 +230,7 @@ describe('Summary', () => {
   });
 
   it('shows chart when data is available', () => {
-    render(
+    renderSummary(
       <Summary
         budget={mockBudget}
         categories={mockCategories}
@@ -239,7 +244,7 @@ describe('Summary', () => {
   });
 
   it('shows chart title when data is available', () => {
-    render(
+    renderSummary(
       <Summary
         budget={mockBudget}
         categories={mockCategories}
