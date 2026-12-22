@@ -115,10 +115,14 @@ function buildCustomPayload(
         { action: "view", title: "View Details", url },
         { action: "dismiss", title: "Dismiss" },
       ]
-    ).map((action) => ({
-      ...action,
-      url: (action.url as string) || url,
-    })) as NotificationPayload["actions"],
+    ).map((action) =>
+      action.action === "dismiss"
+        ? { ...action }
+        : {
+            ...action,
+            url: (action.url as string) || url,
+          }
+    ) as NotificationPayload["actions"],
     requireInteraction: Boolean(notificationData.requireInteraction),
     silent: Boolean(notificationData.silent),
     tag: (notificationData.tag as string) || "budget-notification",

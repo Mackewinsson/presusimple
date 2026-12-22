@@ -16,15 +16,34 @@ export interface PushSubscriber {
 
 export async function getPushSubscribers(): Promise<PushSubscriber[]> {
   const users = await User.find(PUSH_SUBSCRIBER_FILTER)
-    .select("_id pushSubscription")
+    .select("_id pushSubscription lastNotificationUpdate")
+    .sort({ lastNotificationUpdate: -1 })
     .lean();
 
-  return users
-    .filter((user) => user.pushSubscription)
-    .map((user) => ({
+  const seenEndpoints = new Set<string>();
+  const subscribers: PushSubscriber[] = [];
+
+  for (const user of users) {
+    const subscription = user.pushSubscription as
+      | Record<string, unknown>
+      | undefined;
+    const endpoint =
+      typeof subscription?.endpoint === "string"
+        ? subscription.endpoint.trim()
+        : "";
+
+    if (!subscription || !endpoint || seenEndpoints.has(endpoint)) {
+      continue;
+    }
+
+    seenEndpoints.add(endpoint);
+    subscribers.push({
       userId: String(user._id),
-      subscription: user.pushSubscription as Record<string, unknown>,
-    }));
+      subscription,
+    });
+  }
+
+  return subscribers;
 }
 
 export async function countTotalPushSubscriptions(): Promise<number> {

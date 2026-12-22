@@ -12,6 +12,43 @@ self.__WB_DISABLE_DEV_LOGS = true;
 
 // ===== NOTIFICATION HANDLING =====
 
+// Legacy hosts that redirect to the canonical origin in middleware.ts.
+// Rewriting them to self.location.origin avoids cross-origin openWindow()
+// blank screens on mobile PWAs.
+const LEGACY_HOSTS = new Set([
+  'presusimple.com',
+  'www.presusimple.com',
+  'presusimple.online',
+  'www.presusimple.online',
+]);
+
+function resolveNotificationTargetUrl(rawUrl) {
+  const origin = self.location.origin;
+  const fallback = new URL('/', origin).href;
+  if (!rawUrl || typeof rawUrl !== 'string') {
+    return fallback;
+  }
+  try {
+    const parsed = new URL(rawUrl, origin);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return fallback;
+    }
+    const bareHost = parsed.hostname.toLowerCase();
+    const swHost = new URL(origin).hostname.toLowerCase();
+    if (
+      parsed.origin === origin ||
+      LEGACY_HOSTS.has(bareHost) ||
+      bareHost === `www.${swHost}` ||
+      `www.${bareHost}` === swHost
+    ) {
+      return `${origin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+    return parsed.href;
+  } catch {
+    return fallback;
+  }
+}
+
 // Gate registration with a flag to avoid duplicate listeners on rebuilds
 if (!self.__SB_PUSH_WIRED__) {
   self.__SB_PUSH_WIRED__ = true;
@@ -38,7 +75,9 @@ if (!self.__SB_PUSH_WIRED__) {
     })();
 
     const optionsData = data.options || {};
-    const defaultActionUrl = data.default_action_url || data.defaultActionUrl || data.url || optionsData.default_action_url || '/';
+    const defaultActionUrl = resolveNotificationTargetUrl(
+      data.default_action_url || data.defaultActionUrl || data.url || optionsData.default_action_url || '/'
+    );
     const declaredActions = Array.isArray(optionsData.actions) && optionsData.actions.some((action) => action && action.url)
       ? optionsData.actions
       : Array.isArray(data.actions)
@@ -53,8 +92,8 @@ if (!self.__SB_PUSH_WIRED__) {
     }));
 
     const actionUrlMap = declaredActions.reduce((map, action) => {
-      if (action && action.action) {
-        map[action.action] = action.url || defaultActionUrl;
+      if (action && action.action && action.action !== 'dismiss') {
+        map[action.action] = resolveNotificationTargetUrl(action.url || defaultActionUrl);
       }
       return map;
     }, {});
@@ -62,7 +101,7 @@ if (!self.__SB_PUSH_WIRED__) {
     const mergedData = {
       ...data.data,
       ...(optionsData.data || {}),
-      url: data.url || optionsData.data?.url || defaultActionUrl,
+      url: resolveNotificationTargetUrl(data.url || optionsData.data?.url || defaultActionUrl),
       defaultActionUrl,
       actionUrls: Object.keys(actionUrlMap).length > 0 ? actionUrlMap : (data.data?.actionUrls || optionsData.data?.actionUrls || {})
     };
@@ -108,34 +147,71 @@ if (!self.__SB_PUSH_WIRED__) {
   self.addEventListener('notificationclick', (event) => {
     console.log('🔔 Notification clicked:', event.notification.title);
     event.notification.close();
-    
+
+    const action = event.action;
+    if (action === 'dismiss') {
+      console.log('🔕 Notification dismissed');
+      return;
+    }
+
     const actionUrls = event.notification.data?.actionUrls || {};
     const fallbackUrl = event.notification.data?.defaultActionUrl || event.notification.data?.url || '/';
-    const action = event.action;
-    const targetUrl = action && actionUrls[action] ? actionUrls[action] : fallbackUrl;
-    
+    const rawTargetUrl = action && actionUrls[action] ? actionUrls[action] : fallbackUrl;
+    const targetUrl = resolveNotificationTargetUrl(rawTargetUrl);
+    const targetParsed = new URL(targetUrl);
+    const isSameOriginTarget = targetParsed.origin === self.location.origin;
+
     event.waitUntil((async () => {
-      // Handle notification actions
-      if (action === 'dismiss') {
-        console.log('🔕 Notification dismissed');
-        return;
-      }
-      
-      if (!action || action === 'view' || actionUrls[action]) {
-        // Try to focus existing window or open new one
+      try {
         const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
-        // Look for existing window with the same URL
+        // 1. Prefer an existing client already showing the exact target URL.
         for (const client of all) {
-          if (client.url.includes(targetUrl) || targetUrl === '/') {
-            console.log('🔄 Focusing existing window:', client.url);
-            return client.focus();
+          try {
+            const clientParsed = new URL(client.url);
+            if (
+              clientParsed.origin === targetParsed.origin &&
+              clientParsed.pathname === targetParsed.pathname &&
+              clientParsed.search === targetParsed.search
+            ) {
+              console.log('🔄 Focusing existing matching window:', client.url);
+              return await client.focus();
+            }
+          } catch {
+            // Ignore malformed client URLs
           }
         }
-        
-        // Open new window if no existing window found
+
+        // 2. Otherwise reuse an existing same-origin PWA window via navigate()
+        // to avoid spawning a blank window on mobile standalone PWAs.
+        if (isSameOriginTarget) {
+          for (const client of all) {
+            try {
+              const clientParsed = new URL(client.url);
+              if (clientParsed.origin === self.location.origin) {
+                if (typeof client.navigate === 'function') {
+                  console.log('🧭 Navigating existing window:', targetUrl);
+                  const navigated = await client.navigate(targetUrl);
+                  if (navigated && typeof navigated.focus === 'function') {
+                    return await navigated.focus();
+                  }
+                }
+                return await client.focus();
+              }
+            } catch (navError) {
+              console.warn('⚠️ Failed to navigate existing window, falling back to openWindow:', navError);
+            }
+          }
+        }
+
+        // 3. Fallback: open a new window at the normalized URL.
         if (self.clients.openWindow) {
           console.log('🆕 Opening new window:', targetUrl);
+          return await self.clients.openWindow(targetUrl);
+        }
+      } catch (error) {
+        console.error('❌ Failed to handle notification click:', error);
+        if (self.clients.openWindow) {
           return self.clients.openWindow(targetUrl);
         }
       }

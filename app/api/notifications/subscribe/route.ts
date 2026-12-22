@@ -30,6 +30,22 @@ export async function POST(request: NextRequest) {
     // Connect to database
     await dbConnect();
 
+    // Ensure a browser/device endpoint belongs to only one user account.
+    // Otherwise switching accounts on the same device sends duplicate pushes.
+    await User.updateMany(
+      {
+        email: { $ne: session.user.email },
+        "pushSubscription.endpoint": subscription.endpoint,
+      },
+      {
+        $unset: { pushSubscription: 1 },
+        $set: {
+          notificationEnabled: false,
+          lastNotificationUpdate: new Date(),
+        },
+      }
+    );
+
     // Update user with push subscription
     console.log('💾 Saving subscription to database...');
     const updatedUser = await User.findOneAndUpdate(

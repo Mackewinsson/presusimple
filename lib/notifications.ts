@@ -99,7 +99,7 @@ export function buildWebPushPayload(payload: NotificationPayload) {
   const resolvedDefaultUrl = resolveNotificationUrl(defaultActionUrl ?? url);
 
   const actionUrlMap = actions.reduce<Record<string, string>>((map, current) => {
-    if (current.action) {
+    if (current.action && current.action !== 'dismiss') {
       map[current.action] = current.url
         ? resolveNotificationUrl(current.url)
         : resolvedDefaultUrl;
@@ -117,7 +117,7 @@ export function buildWebPushPayload(payload: NotificationPayload) {
     action,
     title,
     ...(icon ? { icon } : {}),
-    ...(url || resolvedDefaultUrl
+    ...(action !== 'dismiss' && (url || resolvedDefaultUrl)
       ? { url: url ? resolveNotificationUrl(url) : resolvedDefaultUrl }
       : {}),
   }));
