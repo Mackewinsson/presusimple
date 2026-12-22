@@ -3,6 +3,11 @@
  * across the SinFuga PWA application
  */
 
+import {
+  MOBILE_LOCKED_VIEWPORT_CONTENT,
+  MOBILE_ZOOM_LOCK_MEDIA_QUERY,
+} from '@/lib/constants/mobile-zoom';
+
 // Viewport breakpoints matching Tailwind CSS
 export const VIEWPORT_BREAKPOINTS = {
   sm: 640,
@@ -107,12 +112,13 @@ export const preloadViewportResources = (): void => {
   criticalCSS.href = '/globals.css';
   document.head.appendChild(criticalCSS);
   
-  // Preload viewport meta tag
-  const viewportMeta = document.createElement('meta');
-  viewportMeta.name = 'viewport';
-  viewportMeta.content =
-    'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content';
-  document.head.appendChild(viewportMeta);
+  // Keep a single viewport meta. On mobile, lock scale so the app cannot pinch-zoom.
+  if (window.matchMedia(MOBILE_ZOOM_LOCK_MEDIA_QUERY).matches) {
+    const existing = document.querySelector('meta[name="viewport"]');
+    if (existing) {
+      existing.setAttribute('content', MOBILE_LOCKED_VIEWPORT_CONTENT);
+    }
+  }
 };
 
 // Viewport optimization for PWA

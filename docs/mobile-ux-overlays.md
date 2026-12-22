@@ -48,6 +48,7 @@ Gate with `useIsMobileChrome()` (`max-width: 767px`). Desktop keeps the previous
 - **Safe area (top)**: `.safe-area-top` on `MobileHeader`; mobile-standalone `body` top inset when no header.
 - **Toasts**: `MobileAwareToaster` — bottom-center + tab offset below `md`; desktop keeps default Sonner placement.
 - **Keyboard**: `KeyboardAvoidance` (root layout) keeps the focused field fully above the keyboard on mobile chrome; `KeyboardAwareSticky` (+ optional `stickyOnMobile`) lifts sticky CTAs. Bottom sheets sit on `--keyboard-inset`. Desktop is unchanged.
+- **Zoom**: `MobileZoomLock` blocks pinch-zoom and multitouch resize on mobile chrome so the installed app stays at 1x. Desktop browser zoom is unchanged.
 - **Lists**: swipe-to-reveal delete on mobile only (`ExpenseItem`); desktop keeps icon delete.
 - **Refresh**: `PullToRefresh` is a no-op wrapper on desktop (children only).
 - **Haptics**: `lib/haptics.ts` — light feedback on save/delete/confirm; no-op when Vibration API is unavailable.
