@@ -121,4 +121,30 @@ describe("push notification deduplication and action safety", () => {
       }
     );
   });
+
+  it.each([
+    ["MongoDB operator object", { $ne: null }],
+    ["whitespace string", "   "],
+    ["invalid URL", "not-a-valid-url"],
+    ["non-http protocol", "javascript:alert(1)"],
+  ])(
+    "rejects invalid subscribe endpoint (%s) without touching database",
+    async (_label, badEndpoint) => {
+      mockGetServerSession.mockResolvedValue({
+        user: { email: "user@example.com" },
+      });
+
+      const req = {
+        json: async () => ({
+          endpoint: badEndpoint,
+          keys: { p256dh: "k1", auth: "a1" },
+        }),
+      } as any;
+
+      const res = await subscribePost(req);
+      expect(res.status).toBe(400);
+      expect(mockUpdateMany).not.toHaveBeenCalled();
+      expect(mockFindOneAndUpdate).not.toHaveBeenCalled();
+    }
+  );
 });

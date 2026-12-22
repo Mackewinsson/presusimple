@@ -212,7 +212,11 @@ if (!self.__SB_PUSH_WIRED__) {
       } catch (error) {
         console.error('❌ Failed to handle notification click:', error);
         if (self.clients.openWindow) {
-          return self.clients.openWindow(targetUrl);
+          try {
+            return await self.clients.openWindow(targetUrl);
+          } catch (openError) {
+            console.error('❌ Fallback openWindow failed:', openError);
+          }
         }
       }
     })());
