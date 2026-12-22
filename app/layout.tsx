@@ -10,6 +10,8 @@ import NotificationPrompt from "@/components/NotificationPrompt";
 import NotificationResync from "@/components/NotificationResync";
 import ViewportOptimizer from "@/components/ViewportOptimizer";
 import { KeyboardAvoidance } from "@/components/KeyboardAvoidance";
+import { MobileZoomLock } from "@/components/MobileZoomLock";
+import { MOBILE_LOCKED_VIEWPORT_CONTENT } from "@/lib/constants/mobile-zoom";
 import PWASplashScreen from "@/components/PWASplashScreen";
 import MobileBottomTab from "@/components/MobileBottomTab";
 import {
@@ -191,6 +193,11 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(t);}catch(e){}})();`,
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(!window.matchMedia('(max-width: 767px)').matches)return;var m=document.querySelector('meta[name="viewport"]');if(m)m.setAttribute('content',${JSON.stringify(MOBILE_LOCKED_VIEWPORT_CONTENT)});}catch(e){}})();`,
+          }}
+        />
         {/* Theme will be handled by ThemeProvider to prevent hydration mismatches */}
         {/* iOS-specific meta tags */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -231,6 +238,7 @@ export default function RootLayout({
         <GoogleAnalytics />
         <ViewportOptimizer />
         <KeyboardAvoidance />
+        <MobileZoomLock />
         <PWASplashScreen />
         <ThemeProvider>
           <PrivateModeProvider>
