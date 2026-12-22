@@ -69,3 +69,63 @@ export function sortCategoriesWithSavingsFirst<T>(categories: T[]): T[] {
     return aTime - bTime;
   });
 }
+
+/**
+ * Reorder categories from `sourceIndex` to `destinationIndex` while keeping
+ * pinned groups (savings when enabled, then receivables, then debts) ahead of
+ * standard categories and reassigning sequential `order` values so subsequent
+ * `sortCategoriesWithSavingsFirst` calls preserve the new order.
+ */
+export function reorderCategories<
+  T extends { type?: string; order?: number }
+>(
+  categories: T[],
+  sourceIndex: number,
+  destinationIndex: number,
+  options: { pinSavingsFirst?: boolean } = {}
+): T[] {
+  if (
+    sourceIndex === destinationIndex ||
+    sourceIndex < 0 ||
+    destinationIndex < 0 ||
+    sourceIndex >= categories.length ||
+    destinationIndex >= categories.length
+  ) {
+    return categories;
+  }
+
+  const { pinSavingsFirst = true } = options;
+  const moved = categories[sourceIndex];
+  if (
+    (pinSavingsFirst && isSavingsCategory(moved.type)) ||
+    isLinkedMoneyCategory(moved.type)
+  ) {
+    return categories;
+  }
+
+  const spliced = [...categories];
+  const [removed] = spliced.splice(sourceIndex, 1);
+  spliced.splice(destinationIndex, 0, removed);
+
+  const savings: T[] = [];
+  const receivables: T[] = [];
+  const debts: T[] = [];
+  const rest: T[] = [];
+
+  for (const cat of spliced) {
+    if (pinSavingsFirst && isSavingsCategory(cat.type)) {
+      savings.push(cat);
+    } else if (isReceivableCategory(cat.type)) {
+      receivables.push(cat);
+    } else if (isDebtCategory(cat.type)) {
+      debts.push(cat);
+    } else {
+      rest.push(cat);
+    }
+  }
+
+  return [...savings, ...receivables, ...debts, ...rest].map((cat, index) => ({
+    ...cat,
+    order: index,
+  }));
+}
