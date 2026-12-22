@@ -62,6 +62,23 @@ describe("getCategoryProgressBarClass", () => {
     ).toBe("danger-over");
   });
 
+  it("returns credit class for standard categories with negative spend", () => {
+    expect(
+      getCategoryProgressBarClass({
+        percentage: 0,
+        isSavings: false,
+        isCredit: true,
+      })
+    ).toBe("credit");
+    expect(
+      getCategoryProgressBarClass({
+        percentage: 0,
+        isSavings: true,
+        isCredit: true,
+      })
+    ).toBe("savings-rainbow");
+  });
+
   it("treats non-finite percentage as empty green", () => {
     expect(
       getCategoryProgressBarClass({
@@ -98,5 +115,14 @@ describe("getCategoryProgressLabelTone", () => {
         isSavingsDone: false,
       })
     ).toBe("danger-over");
+    expect(
+      getCategoryProgressLabelTone({
+        percentage: 0,
+        isFullySpent: false,
+        isOverBudget: false,
+        isSavingsDone: false,
+        isCredit: true,
+      })
+    ).toBe("success");
   });
 });

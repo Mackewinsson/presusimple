@@ -20,6 +20,7 @@ export const CATEGORY_PROGRESS_THRESHOLDS = {
 
 export type CategoryProgressBarClass =
   | "success"
+  | "credit"
   | "caution"
   | "warning"
   | "danger"
@@ -28,16 +29,22 @@ export type CategoryProgressBarClass =
 
 /**
  * CSS modifier class for `.budget-progress-bar`.
- * Savings always use the rainbow; standard categories use the GYOR ladder
- * plus a distinct over-budget red when spending exceeds the budget.
+ * Savings always use the rainbow; standard categories use credit green for
+ * negative net spend, the GYOR ladder, and a distinct over-budget red when
+ * spending exceeds the budget.
  */
 export function getCategoryProgressBarClass(params: {
   percentage: number;
   isSavings: boolean;
   isOverBudget?: boolean;
+  isCredit?: boolean;
 }): CategoryProgressBarClass {
   if (params.isSavings) {
     return "savings-rainbow";
+  }
+
+  if (params.isCredit) {
+    return "credit";
   }
 
   if (params.isOverBudget) {
@@ -68,8 +75,10 @@ export function getCategoryProgressLabelTone(params: {
   isFullySpent: boolean;
   isOverBudget: boolean;
   isSavingsDone: boolean;
+  isCredit?: boolean;
 }): "success" | "caution" | "warning" | "danger" | "danger-over" | "muted" {
   if (params.isSavingsDone) return "success";
+  if (params.isCredit) return "success";
   if (params.isOverBudget) return "danger-over";
   if (params.isFullySpent) return "danger";
 

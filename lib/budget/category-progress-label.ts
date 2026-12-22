@@ -14,6 +14,12 @@ export function isCategoryFullySpent(params: {
   return params.budgeted > 0 && params.spent >= params.budgeted;
 }
 
+/** True when net spend is negative (refund / credit exceeds spending). */
+export function isCategoryCredit(params: { spent: number }): boolean {
+  const spent = Number.isFinite(params.spent) ? params.spent : 0;
+  return spent < 0;
+}
+
 /** Spending strictly past a positive budget, or any spend against a zero/negative budget. */
 export function isCategoryOverBudget(params: {
   spent: number;

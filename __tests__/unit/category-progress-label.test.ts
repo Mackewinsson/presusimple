@@ -1,6 +1,7 @@
 import {
   getCategoryConsumptionPercent,
   getCategoryOverageAmount,
+  isCategoryCredit,
   isCategoryFullySpent,
   isCategoryOverBudget,
   isSavingsGoalAchieved,
@@ -12,6 +13,15 @@ describe("isCategoryFullySpent", () => {
     expect(isCategoryFullySpent({ spent: 120, budgeted: 100 })).toBe(true);
     expect(isCategoryFullySpent({ spent: 99, budgeted: 100 })).toBe(false);
     expect(isCategoryFullySpent({ spent: 0, budgeted: 0 })).toBe(false);
+  });
+});
+
+describe("isCategoryCredit", () => {
+  it("is true only when spent is strictly negative", () => {
+    expect(isCategoryCredit({ spent: -47.37 })).toBe(true);
+    expect(isCategoryCredit({ spent: 0 })).toBe(false);
+    expect(isCategoryCredit({ spent: 10 })).toBe(false);
+    expect(isCategoryCredit({ spent: Number.NaN })).toBe(false);
   });
 });
 

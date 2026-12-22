@@ -509,6 +509,17 @@
   @apply bg-emerald-500;
 }
 
+/* Standard categories with negative net spend (refund / credit) */
+.budget-progress-bar.credit {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(16 185 129 / 0.35),
+    rgb(16 185 129 / 0.35) 6px,
+    rgb(16 185 129 / 0.65) 6px,
+    rgb(16 185 129 / 0.65) 12px
+  );
+}
+
 .budget-progress-bar.caution {
   @apply bg-yellow-400;
 }

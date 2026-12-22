@@ -155,6 +155,33 @@ describe('BudgetCategoryItem', () => {
     expect(document.querySelector('.budget-progress-bar.success')).toBeTruthy();
   });
 
+  it('shows green credit state for categories with negative net spend (refund)', () => {
+    const refunded = {
+      ...mockCategory,
+      name: 'extra',
+      budgeted: 40,
+      spent: -47.37,
+    };
+
+    render(
+      <BudgetCategoryItem
+        category={refunded}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+      />
+    );
+
+    const creditAmount = screen.getByText('+$47.37');
+    expect(creditAmount).toHaveClass('text-success');
+    const creditLabel = screen.getByText('Credit');
+    expect(creditLabel).toHaveClass('text-success');
+    const bar = document.querySelector('.budget-progress-bar.credit') as HTMLElement | null;
+    expect(bar).toBeTruthy();
+    expect(bar?.style.width).toBe('100%');
+  });
+
   it('shows green done for a filled savings category, not 0% over', () => {
     const filledSavings = {
       ...mockCategory,
