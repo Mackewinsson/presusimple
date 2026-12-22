@@ -77,10 +77,12 @@ describe("E2E: Debt flows", () => {
         originalAmount={400}
         remainingAmount={300}
         badge="Debt"
+        canManage
       />
     );
     expect(screen.getByText("Visa")).toBeInTheDocument();
     expect(screen.getByText("25%")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 
   it("opens a modal to add or subtract an amount on a chosen debt", async () => {

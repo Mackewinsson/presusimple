@@ -14,7 +14,11 @@ import { DebtInvitePrompt } from "@/components/debt/DebtInvitePrompt";
 import { DebtProgressRow } from "@/components/debt/DebtProgressRow";
 import { LifetimeDebtCard } from "@/components/budget/LifetimeDebtCard";
 import { useDebtFeatureEnabled } from "@/lib/hooks/useDebtFeatureEnabled";
-import { useDebts, useDeleteDebt } from "@/lib/hooks/useDebtQueries";
+import {
+  useDebts,
+  useDeleteDebt,
+  useUpdateDebt,
+} from "@/lib/hooks/useDebtQueries";
 import { useBudgetPageData } from "@/lib/hooks";
 import { sumViewerDebtRemaining } from "@/lib/debt/progress";
 import { getBudgetBasePath } from "@/lib/budget-routes";
@@ -32,7 +36,9 @@ export default function DebtPage() {
     debtEnabled && status === "authenticated"
   );
   const deleteDebt = useDeleteDebt();
+  const updateDebt = useUpdateDebt();
   const [adjustOpen, setAdjustOpen] = useState(false);
+  const [isEditingDebts, setIsEditingDebts] = useState(false);
 
   const ownedDebts = useMemo(
     () => debts.filter((debt) => debt.viewerRole === "owner"),
@@ -92,6 +98,23 @@ export default function DebtPage() {
             </Button>
           )}
 
+          {ownedDebts.length > 0 && (
+            <div className="flex items-center justify-between px-1 sm:hidden">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t("debtTab")}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsEditingDebts((prev) => !prev)}
+                className="btn-compact h-7 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                {isEditingDebts ? t("doneEditing") : t("editCategories")}
+              </Button>
+            </div>
+          )}
+
           <div className="rounded-2xl border border-border/60 bg-card/60 divide-y divide-border/50 overflow-hidden sm:rounded-none sm:border-0 sm:bg-transparent sm:divide-y-0 sm:space-y-4 sm:overflow-visible">
             {debtsLoading ? (
               <p className="p-4 text-sm text-muted-foreground">{t("debtLoading")}</p>
@@ -99,30 +122,31 @@ export default function DebtPage() {
               <p className="p-4 text-sm text-muted-foreground">{t("debtEmpty")}</p>
             ) : (
               ownedDebts.map((debt) => (
-                <div key={debt._id} className="space-y-2">
-                  <DebtProgressRow
-                    name={debt.name}
-                    paidAmount={debt.paidAmount}
-                    originalAmount={debt.originalAmount}
-                    remainingAmount={debt.remainingAmount}
-                    badge={
-                      debt.collaborator?.status === "accepted"
-                        ? t("debtSharedBadge")
-                        : debt.collaborator?.status === "pending"
-                          ? t("debtPendingBadge")
-                          : t("debtBadge")
-                    }
-                  />
-                  <div className="flex justify-end px-3.5 pb-3">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => deleteDebt.mutate(debt._id)}
-                    >
-                      {t("delete")}
-                    </Button>
-                  </div>
-                </div>
+                <DebtProgressRow
+                  key={debt._id}
+                  name={debt.name}
+                  paidAmount={debt.paidAmount}
+                  originalAmount={debt.originalAmount}
+                  remainingAmount={debt.remainingAmount}
+                  badge={
+                    debt.collaborator?.status === "accepted"
+                      ? t("debtSharedBadge")
+                      : debt.collaborator?.status === "pending"
+                        ? t("debtPendingBadge")
+                        : t("debtBadge")
+                  }
+                  isEditMode={isEditingDebts}
+                  canManage
+                  onUpdate={async (name, originalAmount) => {
+                    await updateDebt.mutateAsync({
+                      id: debt._id,
+                      updates: { name, originalAmount },
+                    });
+                  }}
+                  onDelete={async () => {
+                    await deleteDebt.mutateAsync(debt._id);
+                  }}
+                />
               ))
             )}
           </div>
