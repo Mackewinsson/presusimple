@@ -20,22 +20,56 @@ export async function POST(request: NextRequest) {
     const subscription = await request.json();
     console.log('📱 Subscription data received:', subscription ? 'Valid' : 'Invalid');
     
-    if (!subscription || !subscription.endpoint) {
+    const rawEndpoint = subscription?.endpoint;
+    const endpoint = typeof rawEndpoint === 'string' ? rawEndpoint.trim() : '';
+
+    let isValidEndpoint = false;
+    if (endpoint) {
+      try {
+        const parsed = new URL(endpoint);
+        isValidEndpoint = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        isValidEndpoint = false;
+      }
+    }
+
+    if (!subscription || typeof subscription !== 'object' || !isValidEndpoint) {
       return NextResponse.json(
         { error: 'Invalid subscription data' },
         { status: 400 }
       );
     }
 
+    const normalizedSubscription = {
+      ...subscription,
+      endpoint,
+    };
+
     // Connect to database
     await dbConnect();
+
+    // Ensure a browser/device endpoint belongs to only one user account.
+    // Otherwise switching accounts on the same device sends duplicate pushes.
+    await User.updateMany(
+      {
+        email: { $ne: session.user.email },
+        "pushSubscription.endpoint": endpoint,
+      },
+      {
+        $unset: { pushSubscription: 1 },
+        $set: {
+          notificationEnabled: false,
+          lastNotificationUpdate: new Date(),
+        },
+      }
+    );
 
     // Update user with push subscription
     console.log('💾 Saving subscription to database...');
     const updatedUser = await User.findOneAndUpdate(
       { email: session.user.email },
       {
-        pushSubscription: subscription,
+        pushSubscription: normalizedSubscription,
         notificationEnabled: true,
         lastNotificationUpdate: new Date(),
       },
