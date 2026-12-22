@@ -12,7 +12,7 @@ import puppeteer, { type Browser, type Page } from "puppeteer";
 import { MOBILE_LOCKED_VIEWPORT_CONTENT } from "@/lib/constants/mobile-zoom";
 
 const ROOT = path.resolve(__dirname, "../..");
-const PORT = Number(process.env.ZOOM_E2E_PORT || 3018);
+const PORT = Number(process.env.ZOOM_E2E_PORT || 3021);
 const BASE_URL = process.env.ZOOM_E2E_BASE_URL || `http://127.0.0.1:${PORT}`;
 const REGISTER_PATH = "/auth/register";
 
