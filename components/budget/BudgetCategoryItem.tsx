@@ -7,7 +7,17 @@ import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { useFormatMoney } from "@/lib/hooks/useFormatMoney";
 import { useCurrentCurrency, useCurrentDecimalSeparator } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import { Edit2, Trash2, Check, X, GripVertical, Lock, Save } from "lucide-react";
+import {
+  Edit2,
+  Trash2,
+  Check,
+  X,
+  GripVertical,
+  Lock,
+  Save,
+  ChevronUp,
+  ChevronDown,
+} from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { toast } from "sonner";
 import { useTranslation } from "@/lib/i18n";
@@ -83,6 +93,10 @@ interface BudgetCategoryItemProps {
   dragHandleProps?: any;
   draggableProps?: any;
   innerRef?: (element: HTMLElement | null) => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
 const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
@@ -100,6 +114,10 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   dragHandleProps,
   draggableProps,
   innerRef,
+  canMoveUp = false,
+  canMoveDown = false,
+  onMoveUp,
+  onMoveDown,
 }) => {
   const { t } = useTranslation();
   const currentCurrency = useCurrentCurrency();
@@ -345,16 +363,56 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
       <div className="space-y-1.5 sm:space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
-            {dragHandleProps && (
+            {(dragHandleProps || onMoveUp || onMoveDown) && (
               <div
-                {...dragHandleProps}
                 className={cn(
-                  "flex-shrink-0 cursor-grab touch-none rounded p-1 -m-1 text-muted-foreground hover:text-foreground active:cursor-grabbing",
-                  !isEditMode && "hidden sm:block"
+                  "flex-shrink-0 items-center gap-0.5",
+                  isEditMode ? "flex" : "hidden sm:flex"
                 )}
-                aria-label="Drag to reorder"
               >
-                <GripVertical className="h-4 w-4" />
+                {dragHandleProps && (
+                  <div
+                    {...dragHandleProps}
+                    className="cursor-grab touch-none rounded p-1 -m-1 text-muted-foreground hover:text-foreground active:cursor-grabbing"
+                    aria-label="Drag to reorder"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </div>
+                )}
+                {(onMoveUp || onMoveDown) && (
+                  <div className="flex items-center sm:flex-col sm:gap-0">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={!canMoveUp}
+                      onClick={() => {
+                        triggerHaptic("light");
+                        onMoveUp?.();
+                      }}
+                      title={t("moveCategoryUp")}
+                      aria-label={t("moveCategoryUp")}
+                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30 sm:h-6 sm:w-6"
+                    >
+                      <ChevronUp className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={!canMoveDown}
+                      onClick={() => {
+                        triggerHaptic("light");
+                        onMoveDown?.();
+                      }}
+                      title={t("moveCategoryDown")}
+                      aria-label={t("moveCategoryDown")}
+                      className="btn-compact h-7 w-7 p-0 text-muted-foreground hover:text-foreground disabled:opacity-30 sm:h-6 sm:w-6"
+                    >
+                      <ChevronDown className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
             {isEditing && !useNativeEditSheet ? (

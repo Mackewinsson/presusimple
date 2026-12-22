@@ -87,6 +87,7 @@ import {
   CATEGORY_TYPE_SAVINGS,
   isLinkedMoneyCategory,
   isSavingsCategory,
+  reorderCategories,
   sortCategoriesWithSavingsFirst,
 } from "@/lib/constants/category-types";
 import { useDebts } from "@/lib/hooks/useDebtQueries";
@@ -329,42 +330,82 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
     }
   };
 
-  const handleDragEnd = async (result: DropResult) => {
-    if (!result.destination || !budget || !userId) return;
-    const { source, destination } = result;
-    if (source.index === destination.index) return;
+  const isCategoryPinned = (category: { type?: string }) =>
+    isSavingsCategory(category.type) || isLinkedMoneyCategory(category.type);
 
-    // Savings categories are drag-disabled when the feature is on
-    const moved = categoriesWithSpent[source.index];
-    if (savingsFeatureEnabled && isSavingsCategory(moved?.type)) return;
+  const firstMovableIndex = categoriesWithSpent.findIndex(
+    (category) => !isCategoryPinned(category)
+  );
 
-    const reordered = [...categoriesWithSpent];
-    const [removed] = reordered.splice(source.index, 1);
-    reordered.splice(destination.index, 0, removed);
-    const pinned = savingsFeatureEnabled
-      ? sortCategoriesWithSavingsFirst(reordered)
-      : reordered;
+  const applyCategoryReorder = async (
+    sourceIndex: number,
+    destinationIndex: number
+  ) => {
+    if (!budget || !userId || sourceIndex === destinationIndex) return;
 
-    const categoryIds = pinned.map((c) => c._id || c.id).filter(Boolean) as string[];
-    const queryKey = categoryKeys.list(userId);
+    // Match server contract (`POST /api/categories/reorder` and `GET /api/categories`
+    // always pin savings, then receivables, then debts ahead of standard categories).
+    const reordered = reorderCategories(
+      categoriesWithSpent,
+      sourceIndex,
+      destinationIndex,
+      { pinSavingsFirst: true }
+    );
+    if (reordered === categoriesWithSpent) return;
+
+    const budgetIdStr = String(budget._id);
+    const categoryIds = reordered
+      .map((c) => c._id || c.id)
+      .filter(Boolean) as string[];
+    const listQueryKey = categoryKeys.list(userId);
+    const budgetQueryKey = categoryKeys.listByBudget(budgetIdStr);
 
     const previousCategories =
-      queryClient.getQueryData<Category[]>(queryKey) ?? categories;
-    const reorderedRaw = categoryIds
-      .map((id) => previousCategories.find((c) => (c._id || c.id) === id))
-      .filter(Boolean) as Category[];
+      queryClient.getQueryData<Category[]>(listQueryKey) ?? categories;
+    const previousBudgetCategories =
+      queryClient.getQueryData<Category[]>(budgetQueryKey);
 
-    queryClient.setQueryData(queryKey, reorderedRaw);
+    const orderById = new Map(categoryIds.map((id, index) => [id, index]));
+    const reorderSubset = (source: Category[]) =>
+      categoryIds
+        .map((id, index) => {
+          const match = source.find((c) => (c._id || c.id) === id);
+          return match ? { ...match, order: index } : null;
+        })
+        .filter(Boolean) as Category[];
+
+    // Preserve categories from other budgets in the shared user list cache.
+    const otherBudgetCategories = previousCategories.filter(
+      (c) => String(c.budgetId) !== budgetIdStr && !orderById.has(c._id || c.id || "")
+    );
+    queryClient.setQueryData(listQueryKey, [
+      ...otherBudgetCategories,
+      ...reorderSubset(previousCategories),
+    ]);
+    if (previousBudgetCategories) {
+      queryClient.setQueryData(
+        budgetQueryKey,
+        reorderSubset(previousBudgetCategories)
+      );
+    }
 
     try {
       await reorderCategoriesMutation.mutateAsync({
-        budgetId: String(budget._id),
+        budgetId: budgetIdStr,
         categoryIds,
       });
     } catch (error) {
       console.error("Error reordering categories:", error);
-      queryClient.setQueryData(queryKey, previousCategories);
+      queryClient.setQueryData(listQueryKey, previousCategories);
+      if (previousBudgetCategories) {
+        queryClient.setQueryData(budgetQueryKey, previousBudgetCategories);
+      }
     }
+  };
+
+  const handleDragEnd = async (result: DropResult) => {
+    if (!result.destination) return;
+    await applyCategoryReorder(result.source.index, result.destination.index);
   };
 
   const handleUpdateCategory = async (
@@ -976,58 +1017,74 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                       {...provided.droppableProps}
                       className="rounded-2xl border border-border/60 bg-card/60 divide-y divide-border/50 overflow-hidden sm:rounded-none sm:border-0 sm:bg-transparent sm:divide-y-0 sm:space-y-4 sm:overflow-visible"
                     >
-                      {categoriesWithSpent.map((category, index) => (
-                        <Draggable
-                          key={category._id || category.id}
-                          draggableId={category._id || category.id || `cat-${index}`}
-                          index={index}
-                          isDragDisabled={
-                            (savingsFeatureEnabled &&
-                              isSavingsCategory(category.type)) ||
-                            isLinkedMoneyCategory(category.type)
-                          }
-                        >
-                          {(draggableProvided) => (
-                            <BudgetCategoryItem
-                              category={category}
-                              onRemove={handleRemoveCategory}
-                              onUpdate={handleUpdateCategory}
-                              totalAvailable={budget.totalAvailable}
-                              existingCategoryNames={existingCategoryNames}
-                              isEditMode={isEditingCategories}
-                              savingsFeatureEnabled={savingsFeatureEnabled}
-                              siblingCategories={categoriesWithSpent.map(
-                                (c) => ({
-                                  id: c._id || c.id || "",
-                                  name: c.name,
-                                  budgeted: c.budgeted,
-                                  spent: c.spent,
-                                  type: c.type,
-                                })
-                              )}
-                              categoryExpenses={expenses.map((e) => ({
-                                _id: e._id,
-                                categoryId: e.categoryId,
-                                amount: e.amount,
-                                description: e.description,
-                                date: e.date,
-                                type: e.type,
-                              }))}
-                              onRaiseBudgetFix={handleRaiseBudgetFix}
-                              onTransferBudget={handleTransferBudget}
-                              dragHandleProps={
-                                (savingsFeatureEnabled &&
-                                  isSavingsCategory(category.type)) ||
-                                isLinkedMoneyCategory(category.type)
-                                  ? undefined
-                                  : draggableProvided.dragHandleProps
-                              }
-                              draggableProps={draggableProvided.draggableProps}
-                              innerRef={draggableProvided.innerRef}
-                            />
-                          )}
-                        </Draggable>
-                      ))}
+                      {categoriesWithSpent.map((category, index) => {
+                        const pinned = isCategoryPinned(category);
+                        const canMoveUp =
+                          !pinned &&
+                          firstMovableIndex !== -1 &&
+                          index > firstMovableIndex;
+                        const canMoveDown =
+                          !pinned && index < categoriesWithSpent.length - 1;
+
+                        return (
+                          <Draggable
+                            key={category._id || category.id}
+                            draggableId={category._id || category.id || `cat-${index}`}
+                            index={index}
+                            isDragDisabled={pinned}
+                          >
+                            {(draggableProvided) => (
+                              <BudgetCategoryItem
+                                category={category}
+                                onRemove={handleRemoveCategory}
+                                onUpdate={handleUpdateCategory}
+                                totalAvailable={budget.totalAvailable}
+                                existingCategoryNames={existingCategoryNames}
+                                isEditMode={isEditingCategories}
+                                savingsFeatureEnabled={savingsFeatureEnabled}
+                                siblingCategories={categoriesWithSpent.map(
+                                  (c) => ({
+                                    id: c._id || c.id || "",
+                                    name: c.name,
+                                    budgeted: c.budgeted,
+                                    spent: c.spent,
+                                    type: c.type,
+                                  })
+                                )}
+                                categoryExpenses={expenses.map((e) => ({
+                                  _id: e._id,
+                                  categoryId: e.categoryId,
+                                  amount: e.amount,
+                                  description: e.description,
+                                  date: e.date,
+                                  type: e.type,
+                                }))}
+                                onRaiseBudgetFix={handleRaiseBudgetFix}
+                                onTransferBudget={handleTransferBudget}
+                                dragHandleProps={
+                                  pinned
+                                    ? undefined
+                                    : draggableProvided.dragHandleProps
+                                }
+                                draggableProps={draggableProvided.draggableProps}
+                                innerRef={draggableProvided.innerRef}
+                                canMoveUp={canMoveUp}
+                                canMoveDown={canMoveDown}
+                                onMoveUp={
+                                  pinned
+                                    ? undefined
+                                    : () => applyCategoryReorder(index, index - 1)
+                                }
+                                onMoveDown={
+                                  pinned
+                                    ? undefined
+                                    : () => applyCategoryReorder(index, index + 1)
+                                }
+                              />
+                            )}
+                          </Draggable>
+                        );
+                      })}
                       {provided.placeholder}
                     </div>
                   )}
