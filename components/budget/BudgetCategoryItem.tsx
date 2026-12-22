@@ -46,6 +46,7 @@ import { CategoryCollaboratorsModal } from "./CategoryCollaboratorsModal";
 import {
   getCategoryConsumptionPercent,
   getCategoryOverageAmount,
+  isCategoryCredit,
   isCategoryFullySpent,
   isCategoryOverBudget,
   isSavingsGoalAchieved,
@@ -219,6 +220,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     spent: category.spent,
     budgeted: category.budgeted,
   });
+  const categoryCredit = !isSavings && isCategoryCredit({ spent: category.spent });
   const categoryOverBudget =
     !isSavings &&
     isCategoryOverBudget({
@@ -237,12 +239,14 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     percentage: safePercentage,
     isSavings,
     isOverBudget: categoryOverBudget,
+    isCredit: categoryCredit,
   });
   const progressLabelTone = getCategoryProgressLabelTone({
     percentage: safePercentage,
     isFullySpent: categoryFullySpent && !isSavings && !categoryOverBudget,
     isOverBudget: categoryOverBudget,
     isSavingsDone: savingsGoalDone,
+    isCredit: categoryCredit,
   });
   const progressLabelToneClass =
     progressLabelTone === "success"
@@ -536,8 +540,19 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                 isPrivateMode && "sensitive-amount"
               )}
             >
-              {formatAmount(category.spent, currentCurrency, decimalSeparator)} of{" "}
-              {formatAmount(category.budgeted, currentCurrency, decimalSeparator)}
+              {categoryCredit ? (
+                <>
+                  <span className="text-success">
+                    +{formatAmount(Math.abs(category.spent), currentCurrency, decimalSeparator)}
+                  </span>{" "}
+                  of {formatAmount(category.budgeted, currentCurrency, decimalSeparator)}
+                </>
+              ) : (
+                <>
+                  {formatAmount(category.spent, currentCurrency, decimalSeparator)} of{" "}
+                  {formatAmount(category.budgeted, currentCurrency, decimalSeparator)}
+                </>
+              )}
             </span>
           )}
         </div>
@@ -547,7 +562,9 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
             <div
               className={`budget-progress-bar ${progressBarClass}`}
               style={{
-                width: `${Math.min(100, Math.max(0, safePercentage))}%`,
+                width: categoryCredit
+                  ? "100%"
+                  : `${Math.min(100, Math.max(0, safePercentage))}%`,
               }}
             />
           </div>
@@ -578,11 +595,13 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
                 progressLabelToneClass
               )}
             >
-              {showDoneLabel
-                ? t("savingsGoalDone")
-                : isPrivateMode
-                  ? formatPercent(category.spent, category.budgeted)
-                  : `${safePercentage.toFixed(0)}%`}
+              {categoryCredit
+                ? t("categoryCreditLabel")
+                : showDoneLabel
+                  ? t("savingsGoalDone")
+                  : isPrivateMode
+                    ? formatPercent(category.spent, category.budgeted)
+                    : `${safePercentage.toFixed(0)}%`}
             </span>
           )}
         </div>

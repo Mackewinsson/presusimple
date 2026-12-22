@@ -699,6 +699,8 @@ const translations = {
     savingsWholeUnitsHint: "Amount snaps to whole currency units (no cents).",
     /** Savings category only: filled goal shows "done" (green), never "0% over". */
     savingsGoalDone: "done",
+    /** Standard category with negative net spend (refund / credit). */
+    categoryCreditLabel: "Credit",
     lifetimeSavings: "Lifetime savings",
     lifetimeSavingsHint:
       "Total set aside across every closed budget cycle. Hidden by default so it stays out of sight.",
@@ -1443,6 +1445,8 @@ const translations = {
     savingsWholeUnitsHint: "El monto se redondea a unidades enteras (sin centavos).",
     /** Solo categoría ahorros: meta llena muestra "listo" en verde, nunca "0% sobre". */
     savingsGoalDone: "listo",
+    /** Categoría estándar con gasto neto negativo (reembolso / crédito). */
+    categoryCreditLabel: "Reembolso",
     lifetimeSavings: "Ahorros de por vida",
     lifetimeSavingsHint:
       "Total reservado en cada ciclo cerrado. Oculto por defecto para no tentarte a gastarlo.",
