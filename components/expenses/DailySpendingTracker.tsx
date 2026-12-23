@@ -20,6 +20,7 @@ import { AITransactionInput } from "./AITransactionInput";
 import { useFeatureFlags } from "@/lib/hooks/useFeatureFlags";
 import type { Budget } from "@/lib/api";
 import { useTranslation } from "@/lib/i18n";
+import { getBudgetTotalSpent } from "@/lib/budget/category-spent";
 
 interface Category {
   _id?: string;
@@ -28,6 +29,7 @@ interface Category {
   budgeted: number;
   spent: number;
   budgetId: string;
+  type?: string;
 }
 
 interface Expense {
@@ -56,11 +58,7 @@ const DailySpendingTracker: React.FC<DailySpendingTrackerProps> = ({
   const { hasFeatureAccess, isLoading: isLoadingPlan } = useFeatureFlags();
   const canUseAIInput = hasFeatureAccess("transactionTextInput");
 
-  const totalSpent = expenses.reduce((sum, expense) => {
-    return (
-      sum + (expense.type === "expense" ? expense.amount : -expense.amount)
-    );
-  }, 0);
+  const totalSpent = getBudgetTotalSpent({ categories, expenses });
 
   const totalBudgeted = categories.reduce((sum, cat) => sum + cat.budgeted, 0);
   const remaining = totalBudgeted - totalSpent;

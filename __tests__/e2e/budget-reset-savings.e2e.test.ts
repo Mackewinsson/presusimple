@@ -63,6 +63,13 @@ jest.mock("@/models/Expense", () => ({
   },
 }));
 
+jest.mock("@/models/Debt", () => ({
+  __esModule: true,
+  default: {
+    findById: jest.fn().mockResolvedValue(null),
+  },
+}));
+
 import { POST } from "@/app/api/budgets/reset/route";
 
 describe("E2E: Budget reset savings lifecycle", () => {

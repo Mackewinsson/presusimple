@@ -147,7 +147,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
 
   const handleStartEdit = () => {
     if (savingsFeatureEnabled && category.type === "savings") return;
-    if (isLinkedMoneyCategory(category.type)) return;
+    if (isReceivableCategory(category.type)) return;
     beginEditing();
   };
 

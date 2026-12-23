@@ -4,6 +4,7 @@ import Budget from "@/models/Budget";
 import Category from "@/models/Category";
 import Expense from "@/models/Expense";
 import User from "@/models/User";
+import Debt from "@/models/Debt";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { clearCycleSavingsAndAccrueLifetime } from "@/lib/budget/clear-cycle-savings";
@@ -105,14 +106,30 @@ export async function POST(request: NextRequest) {
       }
       // Debt and receivable rows keep the cycle allocation across resets.
       // Spent is this budget's payments, so it starts over with the new cycle.
+      // Paid-off debts stop reserving money for the next cycle.
       if (
         category.type === CATEGORY_TYPE_DEBT ||
         category.type === CATEGORY_TYPE_RECEIVABLE
       ) {
-        if (category.spent !== 0) {
-          await Category.findByIdAndUpdate(category._id, { spent: 0 });
+        let nextBudgeted = category.budgeted;
+        if (category.type === CATEGORY_TYPE_DEBT && category.debtId) {
+          const debt = await Debt.findById(category.debtId);
+          if (!debt || Number(debt.remainingAmount) <= 0) {
+            nextBudgeted = 0;
+            if (debt && Number(debt.cyclePayment) !== 0) {
+              debt.cyclePayment = 0;
+              await debt.save();
+            }
+          }
         }
-        totalBudgetedFromCategories += category.budgeted;
+        if (category.spent !== 0 || category.budgeted !== nextBudgeted) {
+          await Category.findByIdAndUpdate(category._id, {
+            spent: 0,
+            budgeted: nextBudgeted,
+            plannedBudgeted: nextBudgeted,
+          });
+        }
+        totalBudgetedFromCategories += nextBudgeted;
         continue;
       }
       const plannedBudgeted = resolveResetBudgeted(category);

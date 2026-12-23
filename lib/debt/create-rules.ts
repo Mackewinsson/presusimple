@@ -19,15 +19,9 @@ export function validateDebtCreate(input: DebtCreateInput): string | null {
   const originalAmount = toMoneyAmount(input.originalAmount);
   if (originalAmount <= 0) return "Original amount must be greater than 0";
 
-  if (
-    input.cyclePayment !== undefined &&
-    input.cyclePayment !== null &&
-    input.cyclePayment !== ""
-  ) {
-    const cyclePayment = Number(input.cyclePayment);
-    if (!Number.isFinite(cyclePayment) || cyclePayment < 0) {
-      return "Monthly payment cannot be negative";
-    }
+  const cyclePayment = toMoneyAmount(input.cyclePayment);
+  if (cyclePayment <= 0) {
+    return "Amount for this budget is required";
   }
 
   if (!input.hasActiveBudget) {

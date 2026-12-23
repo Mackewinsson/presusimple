@@ -38,6 +38,13 @@ jest.mock("@/models/Category", () => {
   return { __esModule: true, default: MockCategory };
 });
 
+jest.mock("@/models/Expense", () => ({
+  __esModule: true,
+  default: {
+    find: jest.fn(),
+  },
+}));
+
 jest.mock("@/models/Budget", () => ({
   __esModule: true,
   default: {

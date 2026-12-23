@@ -4,6 +4,8 @@ import Expense from "../../../models/Expense";
 import User from "../../../models/User";
 import mongoose from "mongoose";
 import { startOfDay, differenceInDays } from "date-fns";
+import Category from "../../../models/Category";
+import { isLinkedMoneyCategory } from "@/lib/constants/category-types";
 
 /**
  * @swagger
@@ -188,6 +190,14 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       return NextResponse.json(
         { error: "Invalid user or budget ID format" },
+        { status: 400 }
+      );
+    }
+
+    const category = await Category.findById(categoryId);
+    if (category && isLinkedMoneyCategory(category.type)) {
+      return NextResponse.json(
+        { error: "Record debt payments from the Debt section" },
         { status: 400 }
       );
     }

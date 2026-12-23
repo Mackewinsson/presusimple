@@ -12,7 +12,7 @@ import {
   toWholeUnits,
 } from "@/lib/debt/progress";
 import { serializeDebt } from "@/lib/debt/serialize";
-import { recordDebtCycleAdjustment } from "@/lib/debt/cycle-expense";
+import { applyDebtCycleSpent } from "@/lib/debt/cycle-spent";
 import { syncDebtBudgetCategory } from "@/lib/debt/sync-budget-category";
 
 export async function POST(
@@ -71,9 +71,7 @@ export async function POST(
 
     try {
       await syncDebtBudgetCategory(debt);
-      await recordDebtCycleAdjustment({
-        ownerId: String(debt.ownerId),
-        debtName: debt.name,
+      await applyDebtCycleSpent({
         linkedCategoryId: debt.linkedCategoryId,
         delta,
       });

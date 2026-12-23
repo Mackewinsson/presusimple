@@ -23,6 +23,10 @@ import { LoadingButton } from "@/components/ui/loading-skeleton";
 import type { Budget } from "@/lib/api";
 import { useTranslation } from "@/lib/i18n";
 import { hasDuplicateName } from "@/lib/utils/normalizeName";
+import {
+  getBudgetTotalSpent,
+  getCategorySpent,
+} from "@/lib/budget/category-spent";
 import { triggerHaptic } from "@/lib/haptics";
 
 interface Category {
@@ -32,6 +36,7 @@ interface Category {
   budgeted: number;
   spent: number;
   budgetId: string;
+  type?: string;
 }
 
 interface Expense {
@@ -93,23 +98,12 @@ const ResetButton: React.FC<ResetButtonProps> = ({
     try {
       triggerHaptic("medium");
       // Calculate total spent from expenses
-      const totalSpent = expenses.reduce((sum, expense) => {
-        return (
-          sum + (expense.type === "expense" ? expense.amount : -expense.amount)
-        );
-      }, 0);
+      const totalSpent = getBudgetTotalSpent({ categories, expenses });
 
-      // Calculate spent for each category from expenses
-      const categoriesWithSpent = categories.map((category) => {
-        const spent = expenses
-          .filter((exp) => exp.categoryId === (category._id || category.id))
-          .reduce((sum, exp) => {
-            if (exp.type === "expense") return sum + exp.amount;
-            if (exp.type === "income") return sum - exp.amount;
-            return sum;
-          }, 0);
-        return { ...category, spent };
-      });
+      const categoriesWithSpent = categories.map((category) => ({
+        ...category,
+        spent: getCategorySpent({ category, expenses }),
+      }));
 
       // Convert month number to month name
       const monthNames = [

@@ -10,6 +10,7 @@ import {
   isLinkedMoneyCategory,
   sortCategoriesWithSavingsFirst,
 } from "@/lib/constants/category-types";
+import { migrateDebtCategoryCycleSpent } from "@/lib/debt/migrate-cycle-spent";
 
 const DUPLICATE_CATEGORY_NAME_ERROR = "A category with this name already exists";
 const SAVINGS_ALREADY_EXISTS_ERROR =
@@ -71,6 +72,7 @@ export async function GET(request: NextRequest) {
       const categories = await Category.find({
         budgetId: budget._id,
       }).lean();
+      await migrateDebtCategoryCycleSpent(categories);
 
       return NextResponse.json(sortCategoriesWithSavingsFirst(categories));
     } else if (budgetId) {
@@ -84,6 +86,7 @@ export async function GET(request: NextRequest) {
       const categories = await Category.find({
         budgetId: budget._id,
       }).lean();
+      await migrateDebtCategoryCycleSpent(categories);
 
       return NextResponse.json(sortCategoriesWithSavingsFirst(categories));
     } else {

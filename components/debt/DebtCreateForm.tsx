@@ -132,6 +132,7 @@ export function DebtCreateForm({ disabled }: { disabled?: boolean }) {
               createDebt.isPending ||
               !name.trim() ||
               toMoneyAmount(amount) <= 0 ||
+              toMoneyAmount(cyclePayment) <= 0 ||
               (share && canShare && !shareEmail.trim())
             }
             className="h-9 sm:h-8 text-sm sm:text-base"

@@ -58,13 +58,17 @@ describe("E2E: Debt flows", () => {
     expect(screen.getByPlaceholderText("Debt name")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Amount owed")).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Allocate this budget (optional)")
+      screen.getByPlaceholderText("Allocate this budget")
     ).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Debt name"), {
       target: { value: "Visa" },
     });
     fireEvent.change(screen.getByPlaceholderText("Amount owed"), {
       target: { value: "400" },
+    });
+    expect(screen.getByRole("button", { name: "Add debt" })).toBeDisabled();
+    fireEvent.change(screen.getByPlaceholderText("Allocate this budget"), {
+      target: { value: "50" },
     });
     expect(screen.getByRole("button", { name: "Add debt" })).toBeEnabled();
   });

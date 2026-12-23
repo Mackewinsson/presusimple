@@ -91,6 +91,7 @@ import {
   reorderCategories,
   sortCategoriesWithSavingsFirst,
 } from "@/lib/constants/category-types";
+import { getCategorySpent } from "@/lib/budget/category-spent";
 
 interface Category {
   _id?: string;
@@ -210,16 +211,10 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   // Receivable rows are shown in ReceivableBudgetList.
   const categoriesWithSpentBase = categories
     .filter((category) => !isReceivableCategory(category.type))
-    .map((category) => {
-      const spent = expenses
-        .filter((exp) => exp.categoryId === (category._id || category.id))
-        .reduce((sum, exp) => {
-          if (exp.type === "expense") return sum + exp.amount;
-          if (exp.type === "income") return sum - exp.amount;
-          return sum;
-        }, 0);
-      return { ...category, spent };
-    });
+    .map((category) => ({
+      ...category,
+      spent: getCategorySpent({ category, expenses }),
+    }));
   const categoriesWithSpent = sortCategoriesWithSavingsFirst(
     categoriesWithSpentBase
   );

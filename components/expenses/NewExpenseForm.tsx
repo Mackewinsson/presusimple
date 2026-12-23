@@ -21,6 +21,7 @@ import { parseDecimalInput } from "@/lib/utils/formatMoney";
 import { KeyboardAwareSticky } from "@/components/ui/keyboard-aware";
 import { triggerHaptic } from "@/lib/haptics";
 import { QuickPresetChips } from "./QuickPresetChips";
+import { isSpendableExpenseCategory } from "@/lib/budget/category-spent";
 
 interface Budget {
   _id: string;
@@ -35,6 +36,7 @@ interface Category {
   budgeted: number;
   spent: number;
   budgetId: string;
+  type?: string;
 }
 
 interface Expense {
@@ -213,14 +215,16 @@ const NewExpenseForm: React.FC<NewExpenseFormProps> = ({
               <SelectValue placeholder={t('selectACategory')} />
             </SelectTrigger>
             <SelectContent>
-              {categories.map((category) => (
-                <SelectItem
-                  key={category._id || category.id}
-                  value={category._id || category.id || ""}
-                >
-                  {category.name}
-                </SelectItem>
-              ))}
+              {categories
+                .filter((category) => isSpendableExpenseCategory(category.type))
+                .map((category) => (
+                  <SelectItem
+                    key={category._id || category.id}
+                    value={category._id || category.id || ""}
+                  >
+                    {category.name}
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         </div>

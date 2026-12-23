@@ -4,7 +4,12 @@ import Category from "@/models/Category";
 import Expense from "@/models/Expense";
 import Budget from "@/models/Budget";
 import { buildExactNameRegex } from "@/lib/utils/normalizeName";
-import { isLinkedMoneyCategory } from "@/lib/constants/category-types";
+import {
+  isDebtCategory,
+  isLinkedMoneyCategory,
+} from "@/lib/constants/category-types";
+import Debt from "@/models/Debt";
+import { toMoneyAmount } from "@/lib/debt/progress";
 import {
   buildCategoryBudgetAmounts,
   shouldApplyBudgetChangeToNext,
@@ -27,6 +32,16 @@ export async function PUT(
       return NextResponse.json(
         { error: "Category not found" },
         { status: 404 }
+      );
+    }
+
+    if (
+      isLinkedMoneyCategory(existingCategory.type) &&
+      !isDebtCategory(existingCategory.type)
+    ) {
+      return NextResponse.json(
+        { error: "Update this item from the Debt section" },
+        { status: 400 }
       );
     }
 
@@ -87,6 +102,30 @@ export async function PUT(
         { error: "At least one field required: name, budgeted, order" },
         { status: 400 }
       );
+    }
+
+    if (isDebtCategory(existingCategory.type) && existingCategory.debtId) {
+      const debt = await Debt.findById(existingCategory.debtId);
+      if (debt) {
+        if (update.name) {
+          const duplicateDebt = await Debt.findOne({
+            ownerId: debt.ownerId,
+            _id: { $ne: debt._id },
+            name: buildExactNameRegex(update.name),
+          });
+          if (duplicateDebt) {
+            return NextResponse.json(
+              { error: "A debt with this name already exists" },
+              { status: 409 }
+            );
+          }
+          debt.name = update.name;
+        }
+        if (update.budgeted !== undefined) {
+          debt.cyclePayment = toMoneyAmount(update.budgeted);
+        }
+        await debt.save();
+      }
     }
 
     const updatedCategory = await Category.findByIdAndUpdate(
