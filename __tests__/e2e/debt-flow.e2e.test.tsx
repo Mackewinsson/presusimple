@@ -58,7 +58,7 @@ describe("E2E: Debt flows", () => {
     expect(screen.getByPlaceholderText("Debt name")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Amount owed")).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Monthly payment (optional)")
+      screen.getByPlaceholderText("Allocate this budget (optional)")
     ).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText("Debt name"), {
       target: { value: "Visa" },

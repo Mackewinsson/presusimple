@@ -209,7 +209,8 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
 
   const isLinkedMoney = isLinkedMoneyCategory(category.type);
   const isSavings =
-    (savingsFeatureEnabled && category.type === "savings") || isLinkedMoney;
+    (savingsFeatureEnabled && category.type === "savings") ||
+    isReceivableCategory(category.type);
   const savingsGoalDone = isSavingsGoalAchieved({
     type: category.type,
     spent: category.spent,

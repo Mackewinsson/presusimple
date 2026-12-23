@@ -103,11 +103,15 @@ export async function POST(request: NextRequest) {
         totalBudgetedFromCategories += category.budgeted;
         continue;
       }
-      // Debt and receivable rows keep payoff progress across resets.
+      // Debt and receivable rows keep the cycle allocation across resets.
+      // Spent is this budget's payments, so it starts over with the new cycle.
       if (
         category.type === CATEGORY_TYPE_DEBT ||
         category.type === CATEGORY_TYPE_RECEIVABLE
       ) {
+        if (category.spent !== 0) {
+          await Category.findByIdAndUpdate(category._id, { spent: 0 });
+        }
         totalBudgetedFromCategories += category.budgeted;
         continue;
       }

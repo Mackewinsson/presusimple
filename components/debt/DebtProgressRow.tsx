@@ -43,11 +43,16 @@ interface DebtProgressRowProps {
   paidAmount: number;
   originalAmount: number;
   remainingAmount: number;
+  cyclePayment?: number;
   badge?: string;
   positive?: boolean;
   isEditMode?: boolean;
   canManage?: boolean;
-  onUpdate?: (name: string, originalAmount: number) => void | Promise<void>;
+  onUpdate?: (
+    name: string,
+    originalAmount: number,
+    cyclePayment: number
+  ) => void | Promise<void>;
   onDelete?: () => void | Promise<void>;
 }
 
@@ -56,6 +61,7 @@ export function DebtProgressRow({
   paidAmount,
   originalAmount,
   remainingAmount,
+  cyclePayment = 0,
   badge,
   positive = false,
   isEditMode = true,
@@ -72,6 +78,7 @@ export function DebtProgressRow({
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(name);
   const [editAmount, setEditAmount] = useState(String(originalAmount));
+  const [editCyclePayment, setEditCyclePayment] = useState(String(cyclePayment));
 
   const percentage = getDebtProgressPercent({
     originalAmount,
@@ -86,18 +93,21 @@ export function DebtProgressRow({
   const beginEditing = () => {
     setEditName(name);
     setEditAmount(String(originalAmount));
+    setEditCyclePayment(String(cyclePayment));
     setIsEditing(true);
   };
 
   const handleCancel = () => {
     setEditName(name);
     setEditAmount(String(originalAmount));
+    setEditCyclePayment(String(cyclePayment));
     setIsEditing(false);
   };
 
   const handleSave = async () => {
     const trimmedName = editName.trim();
     const nextAmount = toMoneyAmount(editAmount);
+    const nextCyclePayment = toMoneyAmount(editCyclePayment);
     if (!trimmedName) {
       toast.error(t("fillAllFields"));
       return;
@@ -106,7 +116,11 @@ export function DebtProgressRow({
       toast.error(t("enterValidAmount"));
       return;
     }
-    await onUpdate?.(trimmedName, nextAmount);
+    if (nextCyclePayment < 0) {
+      toast.error(t("enterValidAmount"));
+      return;
+    }
+    await onUpdate?.(trimmedName, nextAmount, nextCyclePayment);
     setIsEditing(false);
     triggerHaptic("success");
   };
@@ -151,6 +165,25 @@ export function DebtProgressRow({
           />
         </div>
       </div>
+      <div className="space-y-2">
+        <label className="text-sm font-medium">{t("debtAllocationLabel")}</label>
+        <div className="relative">
+          <Icon
+            size={16}
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="number"
+            inputMode="numeric"
+            value={editCyclePayment}
+            onChange={(e) => setEditCyclePayment(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="h-10 pl-9 text-sm"
+            min="0"
+            step="1"
+          />
+        </div>
+      </div>
     </div>
   );
 
@@ -180,6 +213,23 @@ export function DebtProgressRow({
             className="h-9 pl-9 text-sm"
             min="1"
             step="1"
+          />
+        </div>
+        <div className="relative flex-1">
+          <Icon
+            size={16}
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="number"
+            inputMode="numeric"
+            value={editCyclePayment}
+            onChange={(e) => setEditCyclePayment(e.target.value)}
+            onKeyDown={handleKeyDown}
+            className="h-9 pl-9 text-sm"
+            min="0"
+            step="1"
+            aria-label={t("debtAllocationLabel")}
           />
         </div>
         <Button

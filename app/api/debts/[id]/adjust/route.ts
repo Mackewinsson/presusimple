@@ -12,6 +12,7 @@ import {
   toWholeUnits,
 } from "@/lib/debt/progress";
 import { serializeDebt } from "@/lib/debt/serialize";
+import { recordDebtCycleAdjustment } from "@/lib/debt/cycle-expense";
 import { syncDebtBudgetCategory } from "@/lib/debt/sync-budget-category";
 
 export async function POST(
@@ -70,6 +71,12 @@ export async function POST(
 
     try {
       await syncDebtBudgetCategory(debt);
+      await recordDebtCycleAdjustment({
+        ownerId: String(debt.ownerId),
+        debtName: debt.name,
+        linkedCategoryId: debt.linkedCategoryId,
+        delta,
+      });
     } catch (syncError) {
       const message =
         syncError instanceof Error ? syncError.message : "Failed to adjust debt";

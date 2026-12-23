@@ -102,6 +102,7 @@ export function DebtCreateForm({ disabled }: { disabled?: boolean }) {
           placeholder={t("debtMonthlyPaymentOptional")}
           className="w-full h-9 sm:h-8 text-sm sm:text-base"
         />
+        <p className="text-xs text-muted-foreground">{t("debtAllocationHint")}</p>
         <p className="text-xs text-muted-foreground">{t("savingsWholeUnitsHint")}</p>
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="debt-share">{t("debtShareToggle")}</Label>

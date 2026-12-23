@@ -128,6 +128,7 @@ export default function DebtPage() {
                   paidAmount={debt.paidAmount}
                   originalAmount={debt.originalAmount}
                   remainingAmount={debt.remainingAmount}
+                  cyclePayment={debt.cyclePayment}
                   badge={
                     debt.collaborator?.status === "accepted"
                       ? t("debtSharedBadge")
@@ -137,10 +138,10 @@ export default function DebtPage() {
                   }
                   isEditMode={isEditingDebts}
                   canManage
-                  onUpdate={async (name, originalAmount) => {
+                  onUpdate={async (name, originalAmount, cyclePayment) => {
                     await updateDebt.mutateAsync({
                       id: debt._id,
-                      updates: { name, originalAmount },
+                      updates: { name, originalAmount, cyclePayment },
                     });
                   }}
                   onDelete={async () => {

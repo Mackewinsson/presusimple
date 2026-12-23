@@ -17,6 +17,7 @@ function invalidateDebtRelated(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: debtKeys.all });
   queryClient.invalidateQueries({ queryKey: ["categories"] });
   queryClient.invalidateQueries({ queryKey: ["budgets"] });
+  queryClient.invalidateQueries({ queryKey: ["expenses"] });
 }
 
 export function useDebts(enabled = true): UseQueryResult<Debt[]> {
