@@ -18,6 +18,10 @@ import { toast } from "sonner";
 import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Budget } from "@/lib/api";
+import {
+  getBudgetTotalSpent,
+  getCategorySpent,
+} from "@/lib/budget/category-spent";
 
 const EXCEL_SHEET_NAME_MAX_LENGTH = 31;
 
@@ -28,6 +32,7 @@ interface Category {
   budgeted: number;
   spent: number;
   budgetId: string;
+  type?: string;
 }
 
 interface Expense {
@@ -50,12 +55,8 @@ const Summary: React.FC<SummaryProps> = ({ budget, categories, expenses }) => {
   const { formatAmount, isPrivateMode } = useFormatMoney();
   const currentCurrency = useCurrentCurrency();
   const decimalSeparator = useCurrentDecimalSeparator();
-  // Calculate total spent from expenses
-  const totalSpent = expenses.reduce((sum, expense) => {
-    return (
-      sum + (expense.type === "expense" ? expense.amount : -expense.amount)
-    );
-  }, 0);
+  // Calculate total spent from expenses and debt cycle payments
+  const totalSpent = getBudgetTotalSpent({ categories, expenses });
 
   // Calculate total budgeted from categories (this should match database totalBudgeted)
   const calculatedTotalBudgeted = categories.reduce(
@@ -63,17 +64,11 @@ const Summary: React.FC<SummaryProps> = ({ budget, categories, expenses }) => {
     0
   );
 
-  // Calculate spent for each category from expenses
-  const categoriesWithSpent = categories.map((category) => {
-    const spent = expenses
-      .filter((exp) => exp.categoryId === (category._id || category.id))
-      .reduce((sum, exp) => {
-        if (exp.type === "expense") return sum + exp.amount;
-        if (exp.type === "income") return sum - exp.amount;
-        return sum;
-      }, 0);
-    return { ...category, spent };
-  });
+  // Calculate spent for each category from expenses, or stored cycle spent for debts
+  const categoriesWithSpent = categories.map((category) => ({
+    ...category,
+    spent: getCategorySpent({ category, expenses }),
+  }));
 
   // Get top spending categories for chart
   const chartExpenseInputs = expenses.map((e) => ({

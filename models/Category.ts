@@ -25,6 +25,8 @@ export interface ICategory extends Document {
   savingsPercent?: number | null;
   /** Linked Debt document when type is "debt" or "receivable". */
   debtId?: string | null;
+  /** True after debt cycle spent was migrated off lifetime payoff amounts. */
+  cycleSpentTracked?: boolean;
   collaborators?: ICategoryCollaborator[];
   createdAt: Date;
   updatedAt: Date;
@@ -74,6 +76,10 @@ const CategorySchema: Schema = new Schema(
     debtId: {
       type: String,
       default: null,
+    },
+    cycleSpentTracked: {
+      type: Boolean,
+      default: false,
     },
     collaborators: [
       {

@@ -86,12 +86,12 @@ import { AI_ADVISOR_REMOTE_FLAG_KEY } from "@/lib/constants/ai-advisor";
 import {
   CATEGORY_TYPE_SAVINGS,
   isLinkedMoneyCategory,
+  isReceivableCategory,
   isSavingsCategory,
   reorderCategories,
   sortCategoriesWithSavingsFirst,
 } from "@/lib/constants/category-types";
-import { useDebts } from "@/lib/hooks/useDebtQueries";
-import { useDebtFeatureEnabled } from "@/lib/hooks/useDebtFeatureEnabled";
+import { getCategorySpent } from "@/lib/budget/category-spent";
 
 interface Category {
   _id?: string;
@@ -205,30 +205,16 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
   const [showSavingsPrompt, setShowSavingsPrompt] = useState(false);
   const [creatingSavings, setCreatingSavings] = useState(false);
   const savingsFeatureEnabled = useSavingsCategoryFeatureEnabled();
-  const debtFeatureEnabled = useDebtFeatureEnabled();
-  const { data: debts = [] } = useDebts(debtFeatureEnabled);
 
-  // Calculate spent for each category; pin savings first when feature is on
-  const categoriesWithSpentBase = categories.map((category) => {
-    const spent = expenses
-      .filter((exp) => exp.categoryId === (category._id || category.id))
-      .reduce((sum, exp) => {
-        if (exp.type === "expense") return sum + exp.amount;
-        if (exp.type === "income") return sum - exp.amount;
-        return sum;
-      }, 0);
-    if (isLinkedMoneyCategory(category.type) && category.debtId) {
-      const linkedDebt = debts.find((debt) => debt._id === category.debtId);
-      if (linkedDebt) {
-        return {
-          ...category,
-          spent: linkedDebt.paidAmount,
-          budgeted: linkedDebt.originalAmount,
-        };
-      }
-    }
-    return { ...category, spent };
-  });
+  // Calculate spent for each category; pin savings first when feature is on.
+  // Debt rows use the cycle allocation stored on the category (cyclePayment).
+  // Receivable rows are shown in ReceivableBudgetList.
+  const categoriesWithSpentBase = categories
+    .filter((category) => !isReceivableCategory(category.type))
+    .map((category) => ({
+      ...category,
+      spent: getCategorySpent({ category, expenses }),
+    }));
   const categoriesWithSpent = sortCategoriesWithSavingsFirst(
     categoriesWithSpentBase
   );

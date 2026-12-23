@@ -60,11 +60,16 @@ describe("debt creation rules", () => {
     hasActiveBudget: true,
     wantsShare: false,
     ownerIsPro: false,
+    cyclePayment: 25,
   };
 
-  it("allows optional monthly payment", () => {
-    expect(validateDebtCreate(base)).toBeNull();
-    expect(validateDebtCreate({ ...base, cyclePayment: 0 })).toBeNull();
+  it("requires an amount for this budget", () => {
+    expect(validateDebtCreate({ ...base, cyclePayment: undefined })).toBe(
+      "Amount for this budget is required"
+    );
+    expect(validateDebtCreate({ ...base, cyclePayment: 0 })).toBe(
+      "Amount for this budget is required"
+    );
     expect(validateDebtCreate({ ...base, cyclePayment: 25 })).toBeNull();
   });
 

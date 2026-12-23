@@ -96,9 +96,9 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    if (cyclePayment < 0) {
+    if (cyclePayment <= 0) {
       return NextResponse.json(
-        { error: "Monthly payment cannot be negative" },
+        { error: "Amount for this budget is required" },
         { status: 400 }
       );
     }

@@ -7,7 +7,7 @@ import {
 } from "@/lib/constants/category-types";
 import { recalculateBudgetTotals } from "@/lib/budget/recalculate-budget-totals";
 import { buildExactNameRegex } from "@/lib/utils/normalizeName";
-import { getDebtPaidAmount, toMoneyAmount } from "@/lib/debt/progress";
+import { toMoneyAmount } from "@/lib/debt/progress";
 import { getDebtPartyIds } from "@/lib/debt/parties";
 
 type SyncableDebt = {
@@ -42,11 +42,6 @@ async function upsertLinkedCategory(params: {
   const budget = await findUserActiveBudget(params.userId);
   if (!budget) return null;
 
-  const paidAmount = getDebtPaidAmount({
-    originalAmount: params.debt.originalAmount,
-    remainingAmount: params.debt.remainingAmount,
-  });
-
   const duplicate = await Category.findOne({
     budgetId: budget._id,
     name: buildExactNameRegex(params.debt.name.trim()),
@@ -77,7 +72,6 @@ async function upsertLinkedCategory(params: {
       existing.name = params.debt.name.trim();
       existing.budgeted = params.budgeted;
       existing.plannedBudgeted = params.budgeted;
-      existing.spent = paidAmount;
       existing.type = params.type;
       existing.debtId = String(params.debt._id);
       await existing.save();
@@ -99,7 +93,7 @@ async function upsertLinkedCategory(params: {
     name: params.debt.name.trim(),
     budgeted: params.budgeted,
     plannedBudgeted: params.budgeted,
-    spent: paidAmount,
+    spent: 0,
     budgetId: String(budget._id),
     order: (maxOrderCategory?.order ?? -1) + 1,
     type: params.type,
