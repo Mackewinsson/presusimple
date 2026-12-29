@@ -1019,7 +1019,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                             index={index}
                             isDragDisabled={pinned}
                           >
-                            {(draggableProvided) => (
+                            {(draggableProvided, draggableSnapshot) => (
                               <BudgetCategoryItem
                                 category={category}
                                 onRemove={handleRemoveCategory}
@@ -1054,6 +1054,7 @@ const BudgetSetupSection: React.FC<BudgetSetupSectionProps> = ({
                                 }
                                 draggableProps={draggableProvided.draggableProps}
                                 innerRef={draggableProvided.innerRef}
+                                isDragging={draggableSnapshot.isDragging}
                                 canMoveUp={canMoveUp}
                                 canMoveDown={canMoveDown}
                                 onMoveUp={

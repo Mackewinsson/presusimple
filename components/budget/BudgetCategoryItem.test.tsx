@@ -311,6 +311,28 @@ describe('BudgetCategoryItem', () => {
     expect(name.className).toContain('max-md:whitespace-normal');
     expect(name.className).toContain('max-md:break-words');
     expect(name.parentElement?.className).toContain('max-md:basis-full');
+    expect(name.className).toContain('text-foreground');
+  });
+
+  it('keeps the category name visible while the row is being moved', () => {
+    render(
+      <BudgetCategoryItem
+        category={{ ...mockCategory, name: 'Personal spending' }}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+        isEditMode
+        isDragging
+        onMoveUp={jest.fn()}
+        onMoveDown={jest.fn()}
+      />
+    );
+
+    const name = screen.getByText('Personal spending');
+    expect(name).toBeVisible();
+    expect(name.className).toContain('text-foreground');
+    expect(name.closest('.bg-card')).toBeTruthy();
   });
 
   it('handles decimal amounts correctly', () => {
