@@ -98,6 +98,8 @@ interface BudgetCategoryItemProps {
   canMoveDown?: boolean;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
+  /** True while this row is being dragged to a new position. */
+  isDragging?: boolean;
 }
 
 const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
@@ -119,6 +121,7 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
   canMoveDown = false,
   onMoveUp,
   onMoveDown,
+  isDragging = false,
 }) => {
   const { t } = useTranslation();
   const currentCurrency = useCurrentCurrency();
@@ -363,11 +366,24 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
     <div
       ref={innerRef}
       {...(draggableProps || {})}
-      className="px-3.5 py-2.5 transition-colors hover:bg-muted/20 sm:rounded-xl sm:border sm:bg-card/50 sm:p-4 sm:hover-card"
+      className={cn(
+        "px-3.5 py-2.5 text-foreground transition-colors hover:bg-muted/20 sm:rounded-xl sm:border sm:bg-card/50 sm:p-4 sm:hover-card",
+        isDragging && "rounded-xl border border-border bg-card text-foreground shadow-lg"
+      )}
     >
       <div className="space-y-1.5 sm:space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+        <div
+          className={cn(
+            "flex items-center justify-between gap-2",
+            isEditMode && "max-md:flex-col max-md:items-stretch"
+          )}
+        >
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2",
+              isEditMode && "max-md:flex-wrap"
+            )}
+          >
             {(dragHandleProps || onMoveUp || onMoveDown) && (
               <div
                 className={cn(
@@ -424,24 +440,37 @@ const BudgetCategoryItem: React.FC<BudgetCategoryItemProps> = ({
               desktopInlineEditor
             ) : (
               <>
-                <span className="truncate text-sm font-medium text-foreground sm:text-base">
-                  {category.name}
-                </span>
-                {savingsFeatureEnabled && category.type === "savings" && (
-                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
-                    {t("categoryTypeSavingsBilingual")}
+                <div
+                  className={cn(
+                    "flex min-w-0 items-center gap-1.5",
+                    isEditMode && "max-md:order-last max-md:w-full max-md:basis-full"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "truncate text-sm font-medium text-foreground sm:text-base",
+                      isEditMode &&
+                        "max-md:overflow-visible max-md:whitespace-normal max-md:break-words max-md:text-foreground"
+                    )}
+                  >
+                    {category.name}
                   </span>
-                )}
-                {isDebtCategory(category.type) && (
-                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
-                    {t("debtBadge")}
-                  </span>
-                )}
-                {isReceivableCategory(category.type) && (
-                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
-                    {t("receivableBadge")}
-                  </span>
-                )}
+                  {savingsFeatureEnabled && category.type === "savings" && (
+                    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                      {t("categoryTypeSavingsBilingual")}
+                    </span>
+                  )}
+                  {isDebtCategory(category.type) && (
+                    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                      {t("debtBadge")}
+                    </span>
+                  )}
+                  {isReceivableCategory(category.type) && (
+                    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+                      {t("receivableBadge")}
+                    </span>
+                  )}
+                </div>
                 <div
                   className={cn(
                     "items-center gap-0.5 shrink-0",
