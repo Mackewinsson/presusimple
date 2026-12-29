@@ -287,6 +287,32 @@ describe('BudgetCategoryItem', () => {
     expect(screen.getByText('Very Long Category Name That Should Be Truncated')).toBeInTheDocument();
   });
 
+  it('keeps the full category name readable while editing on a narrow screen', () => {
+    const longNameCategory = {
+      ...mockCategory,
+      name: 'Personal spending',
+    };
+
+    render(
+      <BudgetCategoryItem
+        category={longNameCategory}
+        onRemove={mockOnRemove}
+        onUpdate={mockOnUpdate}
+        totalAvailable={totalAvailable}
+        existingCategoryNames={[]}
+        isEditMode
+        onMoveUp={jest.fn()}
+        onMoveDown={jest.fn()}
+      />
+    );
+
+    const name = screen.getByText('Personal spending');
+    expect(name).toBeInTheDocument();
+    expect(name.className).toContain('max-md:whitespace-normal');
+    expect(name.className).toContain('max-md:break-words');
+    expect(name.parentElement?.className).toContain('max-md:basis-full');
+  });
+
   it('handles decimal amounts correctly', () => {
     const decimalCategory = {
       ...mockCategory,
